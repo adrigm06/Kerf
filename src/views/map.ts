@@ -17,6 +17,7 @@ import {
   relativeTime,
 } from '../format';
 import { icon } from '../icons';
+import { t } from '../i18n';
 import { selection } from '../store';
 import { state } from '../state';
 import type {
@@ -163,40 +164,40 @@ function railToSelectable(data: RailData): SelectableItem {
 }
 
 export function renderMapShell(): string {
-  return `<section class="view view-map" aria-label="Map" id="map-view">
+  return `<section class="view view-map" aria-label="${escapeHtml(t('Map'))}" id="map-view">
     <div class="map-toolbar">
-      <button type="button" class="icon-btn bordered map-nav-btn" data-map-action="back" title="Back" aria-label="Back" disabled>${icon('arrow-left', { size: 15 })}</button>
-      <button type="button" class="icon-btn bordered map-nav-btn" data-map-action="up" title="Up one level" aria-label="Up one level" disabled>${icon('arrow-up', { size: 15 })}</button>
-      <nav class="breadcrumb" id="map-breadcrumb" aria-label="Treemap path"></nav>
+      <button type="button" class="icon-btn bordered map-nav-btn" data-map-action="back" title="${escapeHtml(t('Back'))}" aria-label="${escapeHtml(t('Back'))}" disabled>${icon('arrow-left', { size: 15 })}</button>
+      <button type="button" class="icon-btn bordered map-nav-btn" data-map-action="up" title="${escapeHtml(t('Up one level'))}" aria-label="${escapeHtml(t('Up one level'))}" disabled>${icon('arrow-up', { size: 15 })}</button>
+      <nav class="breadcrumb" id="map-breadcrumb" aria-label="${escapeHtml(t('Treemap path'))}"></nav>
       <div class="map-spacer"></div>
-      <div class="map-toggle" title="Collapse smart groups into one tile">
-        <span>Collapse groups</span>
-        <button type="button" class="switch is-on" role="switch" aria-checked="true" aria-label="Collapse smart groups" data-map-action="toggle-grouping"><span class="switch-knob"></span></button>
+      <div class="map-toggle" title="${escapeHtml(t('Collapse smart groups into one tile'))}">
+        <span>${escapeHtml(t('Collapse groups'))}</span>
+        <button type="button" class="switch is-on" role="switch" aria-checked="true" aria-label="${escapeHtml(t('Collapse smart groups'))}" data-map-action="toggle-grouping"><span class="switch-knob"></span></button>
       </div>
-      <button type="button" class="icon-btn bordered map-rail-toggle" data-map-action="toggle-rail" aria-label="Toggle details" aria-expanded="false" title="Details">${icon('panel-right', { size: 15 })}</button>
-      <button type="button" class="icon-btn bordered" data-map-action="export" aria-label="Export map as SVG" title="Export SVG">${icon('download', { size: 15 })}</button>
+      <button type="button" class="icon-btn bordered map-rail-toggle" data-map-action="toggle-rail" aria-label="${escapeHtml(t('Toggle details'))}" aria-expanded="false" title="${escapeHtml(t('Details'))}">${icon('panel-right', { size: 15 })}</button>
+      <button type="button" class="icon-btn bordered" data-map-action="export" aria-label="${escapeHtml(t('Export map as SVG'))}" title="${escapeHtml(t('Export SVG'))}">${icon('download', { size: 15 })}</button>
     </div>
-    <div class="map-filters" id="map-filters" role="group" aria-label="Filter map by category"></div>
+    <div class="map-filters" id="map-filters" role="group" aria-label="${escapeHtml(t('Filter map by category'))}"></div>
     <div class="map-body">
       <div class="map-canvas-wrap" id="map-canvas-wrap">
-        <canvas id="map-canvas" tabindex="0" aria-label="Storage treemap" aria-describedby="map-instructions"></canvas>
-        <span class="sr-only" id="map-instructions">Use arrow keys to move between tiles. Press Space to select, Enter to open a folder, Escape to clear the selection.</span>
+        <canvas id="map-canvas" tabindex="0" aria-label="${escapeHtml(t('Storage treemap'))}" aria-describedby="map-instructions"></canvas>
+        <span class="sr-only" id="map-instructions">${escapeHtml(t('Use arrow keys to move between tiles. Press Space to select, Enter to open a folder, Escape to clear the selection.'))}</span>
         <span class="sr-only" id="map-live" aria-live="polite"></span>
         <div class="map-loading" id="map-loading">
           <span class="map-loading-line"></span>
-          <span>Laying out map…</span>
+          <span>${escapeHtml(t('Laying out map…'))}</span>
         </div>
         <div class="map-empty" id="map-empty" hidden>
           <span class="map-empty-icon">${icon('map', { size: 22 })}</span>
-          <h2>Nothing to draw here</h2>
-          <p>This folder has no visible children. Go up a level or run another scan.</p>
+          <h2>${escapeHtml(t('Nothing to draw here'))}</h2>
+          <p>${escapeHtml(t('This folder has no visible children. Go up a level or run another scan.'))}</p>
         </div>
         <div class="map-hidden" id="map-hidden" hidden></div>
       </div>
-      <aside class="map-rail" id="map-rail" aria-label="Map details">
+      <aside class="map-rail" id="map-rail" aria-label="${escapeHtml(t('Map details'))}">
         <div class="rail-placeholder">
           ${icon('crosshair', { size: 18 })}
-          <p>Hover or select a tile to inspect it.</p>
+          <p>${escapeHtml(t('Hover or select a tile to inspect it.'))}</p>
         </div>
       </aside>
     </div>
@@ -466,11 +467,7 @@ export class MapView {
       if (seq !== this.loadSeq) return;
       this.loading.classList.add('is-hidden');
       this.empty.hidden = false;
-      showToast({
-        kind: 'error',
-        title: 'Could not load this folder',
-        message: api.errorMessage(error),
-      });
+      showToast({ kind: 'error', title: t('Could not load this folder'), message: api.errorMessage(error) });
     }
   }
 
@@ -501,7 +498,7 @@ export class MapView {
   private async renderBreadcrumb(focus: NodeInfo): Promise<void> {
     const seq = ++this.breadcrumbSeq;
     const crumbs: { id: number; name: string; current: boolean }[] = [];
-    const rootName = state.overview?.summary.rootName ?? 'Scan root';
+    const rootName = state.overview?.summary.rootName ?? t('Scan root');
     const isRoot = focus.parent === null && !focus.isGroup;
     const focusIsRoot =
       (this.rootId !== null && focus.id === this.rootId) ||
@@ -558,7 +555,7 @@ export class MapView {
     if (this.result.focus.category) present.add(this.result.focus.category);
     const ordered = CATEGORY_ORDER.filter((category) => present.has(category));
     const allButton = `<button type="button" class="map-filter${this.categoryFilter === 'all' ? ' is-active' : ''}" data-map-category="all" aria-pressed="${this.categoryFilter === 'all'}">
-      <span class="map-filter-all"></span><span>All</span>
+      <span class="map-filter-all"></span><span>${escapeHtml(t('All'))}</span>
     </button>`;
     const categoryButtons = ordered
       .map(
@@ -573,7 +570,7 @@ export class MapView {
   private renderHidden(result: TreemapResult): void {
     if (result.hiddenBytes > 0 || result.hiddenNodes > 0) {
       this.hiddenLabel.hidden = false;
-      this.hiddenLabel.innerHTML = `${icon('eye', { size: 12 })}<span>hidden: ${formatBytes(result.hiddenBytes)} in ${formatCount(result.hiddenNodes)} ${result.hiddenNodes === 1 ? 'item' : 'items'}</span>`;
+      this.hiddenLabel.innerHTML = `${icon('eye', { size: 12 })}<span>${escapeHtml(t(result.hiddenNodes === 1 ? 'hidden: {size} in {n} item' : 'hidden: {size} in {n} items', { size: formatBytes(result.hiddenBytes), n: formatCount(result.hiddenNodes) }))}</span>`;
     } else {
       this.hiddenLabel.hidden = true;
     }
@@ -662,7 +659,7 @@ export class MapView {
         grouping: this.grouping,
       });
       if (!svg) {
-        showToast({ kind: 'error', title: 'Export failed', message: 'The map could not be exported right now.' });
+        showToast({ kind: 'error', title: t('Export failed'), message: t('The map could not be exported right now.') });
         return;
       }
       const blob = new Blob([svg], { type: 'image/svg+xml' });
@@ -674,9 +671,9 @@ export class MapView {
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
-      showToast({ kind: 'success', title: 'Map exported', message: 'The current map was saved as a standalone SVG.' });
+      showToast({ kind: 'success', title: t('Map exported'), message: t('The current map was saved as a standalone SVG.') });
     } catch (error) {
-      showToast({ kind: 'error', title: 'Export failed', message: api.errorMessage(error) });
+      showToast({ kind: 'error', title: t('Export failed'), message: api.errorMessage(error) });
     }
   }
 
@@ -723,11 +720,11 @@ export class MapView {
         subtitle: middleTruncate(tile.path, 68),
         color: categoryColor(tile.category),
         rows: [
-          { label: 'Size', value: formatBytes(tile.size) },
-          { label: 'Category', value: categoryLabel(tile.category) },
-          { label: 'Share', value: formatPercent(share) },
+          { label: t('Size'), value: formatBytes(tile.size) },
+          { label: t('Category'), value: categoryLabel(tile.category) },
+          { label: t('Share'), value: formatPercent(share) },
         ],
-        hint: tile.hasChildren ? 'Click to select · Double-click to open' : 'Click to select',
+        hint: t(tile.hasChildren ? 'Click to select · Double-click to open' : 'Click to select'),
       },
       clientX,
       clientY,
@@ -1088,7 +1085,7 @@ export class MapView {
     }
 
     if (!data) {
-      this.rail.innerHTML = `<div class="rail-placeholder">${icon('crosshair', { size: 18 })}<p>Hover or select a tile to inspect it.</p></div>`;
+      this.rail.innerHTML = `<div class="rail-placeholder">${icon('crosshair', { size: 18 })}<p>${escapeHtml(t('Hover or select a tile to inspect it.'))}</p></div>`;
       this.railData = null;
       return;
     }
@@ -1111,7 +1108,7 @@ export class MapView {
       (focus !== undefined && focus.id === data.id && focus.parent === null && !focus.isGroup);
     const isCurrentFocus = focus?.id === data.id;
     const canZoom = data.children > 0 && !isCurrentFocus && data.kind === 'dir';
-    const modeLabel = this.railMode === 'hover' ? 'Hovered item' : this.railMode === 'selection' ? 'Selected item' : 'Current folder';
+    const modeLabel = this.railMode === 'hover' ? t('Hovered item') : this.railMode === 'selection' ? t('Selected item') : t('Current folder');
     const previewImage = isPreviewableImage(data.category, data.name);
     const preview = previewImage
       ? `<div class="rail-preview"><div class="preview-photo" style="--cat:${categoryColor(data.category)}">${imagePreviewArt(data.name)}</div></div>`
@@ -1121,30 +1118,30 @@ export class MapView {
 
     this.rail.innerHTML = `
       <div class="rail-inner">
-        <div class="details-eyebrow rail-eyebrow"><span>${modeLabel}</span>${data.isGroup ? groupBadge : `<span class="rail-share">${formatPercent(share, 0)}</span>`}</div>
+        <div class="details-eyebrow rail-eyebrow"><span>${escapeHtml(modeLabel)}</span>${data.isGroup ? groupBadge : `<span class="rail-share">${formatPercent(share, 0)}</span>`}</div>
         ${preview}
         <h2 class="rail-name" title="${escapeHtml(data.name)}">${escapeHtml(data.name)}</h2>
         <div class="details-subline">${categoryBadge(data.category)}${data.isGroup && group ? `<span class="group-inline" style="--kind:${group.color}"><span class="kind-dot"></span>${escapeHtml(group.label)}</span>` : ''}</div>
         <div class="details-path-row">
           <span class="details-path" title="${escapeHtml(data.path)}">${escapeHtml(parentPath(data.path))}</span>
-          <button type="button" class="mini-icon-btn" data-map-rail-action="copy" aria-label="Copy full path" title="Copy full path">${icon('copy', { size: 13 })}</button>
+          <button type="button" class="mini-icon-btn" data-map-rail-action="copy" aria-label="${escapeHtml(t('Copy full path'))}" title="${escapeHtml(t('Copy full path'))}">${icon('copy', { size: 13 })}</button>
         </div>
         <div class="rail-size">${formatBytes(data.size)}</div>
         <div class="rail-meta-grid">
-          <div class="meta-cell"><span class="meta-label">Type</span><span class="meta-value">${data.isGroup ? 'Smart group' : TYPE_LABEL[data.kind]}</span></div>
-          <div class="meta-cell"><span class="meta-label">Children</span><span class="meta-value">${data.children > 0 ? formatCount(data.children) : '—'}</span></div>
-          <div class="meta-cell"><span class="meta-label">Files</span><span class="meta-value">${data.files > 0 ? formatCount(data.files) : '—'}</span></div>
-          <div class="meta-cell"><span class="meta-label">Share</span><span class="meta-value">${formatPercent(share)}</span></div>
+          <div class="meta-cell"><span class="meta-label">${escapeHtml(t('Type'))}</span><span class="meta-value">${escapeHtml(data.isGroup ? t('Smart group') : t(TYPE_LABEL[data.kind]))}</span></div>
+          <div class="meta-cell"><span class="meta-label">${escapeHtml(t('Children'))}</span><span class="meta-value">${data.children > 0 ? formatCount(data.children) : '—'}</span></div>
+          <div class="meta-cell"><span class="meta-label">${escapeHtml(t('Files'))}</span><span class="meta-value">${data.files > 0 ? formatCount(data.files) : '—'}</span></div>
+          <div class="meta-cell"><span class="meta-label">${escapeHtml(t('Share'))}</span><span class="meta-value">${formatPercent(share)}</span></div>
         </div>
-        ${isProtected ? `<div class="rail-protected">${icon('lock', { size: 12 })}<span>Scan root · protected</span></div>` : ''}
+        ${isProtected ? `<div class="rail-protected">${icon('lock', { size: 12 })}<span>${escapeHtml(t('Scan root · protected'))}</span></div>` : ''}
         <div class="rail-actions">
-          ${canZoom ? `<button type="button" class="btn btn-sm btn-secondary rail-primary" data-map-rail-action="zoom">${icon('folder-open', { size: 14 })}<span>Open folder</span></button>` : ''}
-          ${!isProtected ? `<button type="button" class="btn btn-sm btn-quiet ${selected ? 'is-pressed' : ''}" data-map-rail-action="select" aria-pressed="${selected}">${selected ? icon('check', { size: 13 }) : icon('plus', { size: 13 })}<span>${selected ? 'Selected' : 'Select'}</span></button>` : ''}
+          ${canZoom ? `<button type="button" class="btn btn-sm btn-secondary rail-primary" data-map-rail-action="zoom">${icon('folder-open', { size: 14 })}<span>${escapeHtml(t('Open folder'))}</span></button>` : ''}
+          ${!isProtected ? `<button type="button" class="btn btn-sm btn-quiet ${selected ? 'is-pressed' : ''}" data-map-rail-action="select" aria-pressed="${selected}">${selected ? icon('check', { size: 13 }) : icon('plus', { size: 13 })}<span>${escapeHtml(t(selected ? 'Selected' : 'Select'))}</span></button>` : ''}
         </div>
         <div class="rail-action-row">
-          <button type="button" class="icon-btn bordered" data-map-rail-action="reveal" aria-label="Reveal in Explorer" title="Reveal in Explorer">${icon('folder-open', { size: 14 })}</button>
-          ${!isProtected ? `<button type="button" class="icon-btn bordered danger" data-map-rail-action="delete" aria-label="Move to Recycle Bin" title="Move to Recycle Bin">${icon('trash', { size: 14 })}</button>` : ''}
-          <button type="button" class="icon-btn bordered" data-map-rail-action="copy" aria-label="Copy path" title="Copy path">${icon('copy', { size: 14 })}</button>
+          <button type="button" class="icon-btn bordered" data-map-rail-action="reveal" aria-label="${escapeHtml(t('Reveal in Explorer'))}" title="${escapeHtml(t('Reveal in Explorer'))}">${icon('folder-open', { size: 14 })}</button>
+          ${!isProtected ? `<button type="button" class="icon-btn bordered danger" data-map-rail-action="delete" aria-label="${escapeHtml(t('Move to Recycle Bin'))}" title="${escapeHtml(t('Move to Recycle Bin'))}">${icon('trash', { size: 14 })}</button>` : ''}
+          <button type="button" class="icon-btn bordered" data-map-rail-action="copy" aria-label="${escapeHtml(t('Copy path'))}" title="${escapeHtml(t('Copy path'))}">${icon('copy', { size: 14 })}</button>
           ${data.modified ? `<span class="rail-modified">${escapeHtml(relativeTime(data.modified))}</span>` : ''}
         </div>
       </div>
@@ -1165,14 +1162,14 @@ export class MapView {
     if (action === 'reveal') {
       void api.revealItem(data.id).then(() => {
         if (api.isDemoMode()) {
-          showToast({ title: 'Demo mode', message: `Would reveal ${middleTruncate(data.path, 56)} in Explorer.` });
+          showToast({ title: t('Demo mode'), message: t('Would reveal {path} in Explorer.', { path: middleTruncate(data.path, 56) }) });
         }
       });
       return;
     }
     if (action === 'copy') {
       void navigator.clipboard?.writeText(data.path).then(() => {
-        showToast({ kind: 'success', title: 'Path copied', message: middleTruncate(data.path, 64) });
+        showToast({ kind: 'success', title: t('Path copied'), message: middleTruncate(data.path, 64) });
       });
       return;
     }

@@ -234,11 +234,13 @@ the Chrome DevTools protocol:
 1. welcome screen with real drives;
 2. scan started through the actual UI (`scan-drive` action, overlay, polling);
 3. **custom group** added and removed through the backend;
-4. overview, files, folders and map screenshots;
+4. overview, files, folders, map, cleanup and apps screenshots;
 5. select `holiday.mp4` (5 MB) and `bundle.zip` (3 MB) → selection bar shows
    **2 items selected · 8 MB to free**;
 6. delete confirmation → Recycle Bin;
-7. verify the file count dropped 6 → 4 and both files are gone.
+7. verify the file count dropped 7 → 5 and both files are gone;
+8. switch the interface to Spanish, verify the nav reads **Resumen**, capture the
+   Spanish delete confirmation, then switch back to English.
 
 Result:
 
@@ -308,7 +310,17 @@ with a Steam game folder. These screenshots prove the backend integration, not m
 | ![Welcome](screenshots/welcome.png) | ![Overview](screenshots/overview.png) |
 | ![Selection](screenshots/files-selection.png) | ![Delete confirmation](screenshots/delete-confirm.png) |
 | ![After delete](screenshots/after-delete.png) | ![Folders](screenshots/folders.png) |
-| ![Map](screenshots/map.png) | ![Settings](screenshots/settings.png) |
+| ![Map](screenshots/map.png) | ![Cleanup](screenshots/cleanup.png) |
+| ![Apps](screenshots/apps.png) | ![Settings](screenshots/settings.png) |
+
+### Spanish UI
+
+| | |
+| --- | --- |
+| ![Resumen](screenshots/es-overview.png) | ![Archivos](screenshots/es-files.png) |
+| ![Carpetas](screenshots/es-folders.png) | ![Mapa](screenshots/es-map.png) |
+| ![Limpieza](screenshots/es-cleanup.png) | ![Aplicaciones](screenshots/es-apps.png) |
+| ![Ajustes](screenshots/es-settings.png) | ![Confirmación en español](screenshots/delete-confirm-es.png) |
 
 ### Real project scan (release app)
 

@@ -1,5 +1,6 @@
 import { escapeHtml } from '../format';
 import { icon } from '../icons';
+import { t } from '../i18n';
 import type { ToastOptions } from '../types';
 
 const timers = new Map<HTMLElement, number>();
@@ -27,7 +28,7 @@ export function showToast(options: ToastOptions): void {
       <div class="toast-title">${escapeHtml(options.title)}</div>
       ${options.message ? `<div class="toast-message">${escapeHtml(options.message)}</div>` : ''}
     </div>
-    <button type="button" class="toast-close" aria-label="Dismiss notification">${icon('x', { size: 13 })}</button>
+    <button type="button" class="toast-close" aria-label="${escapeHtml(t('Dismiss notification'))}">${icon('x', { size: 13 })}</button>
     <span class="toast-progress"></span>
   `;
 

@@ -311,6 +311,10 @@ Inner {
 - Selection is a `Map<id, FileItem>` with ancestor/descendant deduplication by path.
 - Treemap payloads are cached until focus/size/grouping changes; hover is pure local hit
   testing, no IPC per frame.
+- `i18n.ts` uses English source text as the translation key. Spanish is the default;
+  `language` is persisted in `settings.json` and switching re-renders the shell and the
+  active view without a reload. `format.ts` uses the active locale for numbers, percentages
+  and relative dates.
 
 ## 13. Security and safety
 

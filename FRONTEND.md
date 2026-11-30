@@ -50,6 +50,8 @@ demo snapshot. The status overlay polls at 250 ms, as the real integration will.
   actions, and the shared deletion modal.
 - Apps: registry-backed installed apps with scan-matched sizes, search, publisher/version/
   install date, open-folder and a confirmation modal showing the exact uninstall command.
+- Language: Spanish by default with an English switch in Settings; the shell and the current
+  view re-render immediately and the choice persists in the settings file.
 - Map: HiDPI Canvas treemap, squarified deterministic layout, containers/labels, hover
   tooltips, click/Ctrl-click selection, double-click zoom, breadcrumbs, up/back, group
   collapse toggle, category dimming, details rail, keyboard traversal, SVG export, hidden
@@ -113,8 +115,11 @@ group add/remove, selection, Recycle Bin deletion). See `docs/VERIFICATION.md` a
   `demo-files.png`, `demo-folders.png`, `demo-map.png`, `demo-settings.png`) at a
   1440×900 CSS viewport, plus real release-app captures (`welcome.png`, `overview.png`,
   `files-selection.png`, `delete-confirm.png`, `after-delete.png`, `folders.png`,
-  `map.png`, `settings.png`, `snapshot-overview.png`). Chrome/WebView2 reported a 1.33×
-  device pixel ratio, so the PNG pixel dimensions are larger; the CSS layout is 1440×900.
+  `map.png`, `settings.png`, `snapshot-overview.png`). Spanish captures (`es-overview.png`,
+  `es-files.png`, `es-folders.png`, `es-map.png`, `es-cleanup.png`, `es-apps.png`,
+  `es-settings.png`, `delete-confirm-es.png`) document the localized UI. Chrome/WebView2
+  reported a 1.33× device pixel ratio, so the PNG pixel dimensions are larger; the CSS
+  layout is 1440×900.
 
 ## Component / file map
 
@@ -126,6 +131,7 @@ src/
   mock.ts                 demo tree, aggregates, layouts, simulated scan/delete/settings
   types.ts                frozen API contract types
   state.ts                app state + helpers
+  i18n.ts                 English source keys + Spanish dictionary + locale helpers
   store.ts                selection store (root protection, folder/descendant dedupe)
   format.ts               bytes/counts/time/path formatting
   catalog.ts              category colors/labels, group kinds

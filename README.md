@@ -29,6 +29,8 @@ telemetry, no background service.
   and stale development caches, with risk levels and manual selection.
 - **Installed apps** - uninstall-registry entries matched to the scan, with real sizes and a
   confirmed vendor uninstall command.
+- **Spanish and English** - Spanish by default, with an immediate language switch in Settings
+  that persists across launches.
 - **Safe actions** - protected paths, dry-run mode and an append-only actions log.
 - **Real sizes** — logical or allocated/compressed bytes, hard-link deduplication and
   cloud placeholders counted as zero local bytes.

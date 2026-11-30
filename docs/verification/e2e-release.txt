@@ -21,6 +21,8 @@ Running CDP end-to-end flow...
 [e2e] screenshot docs\screenshots\cleanup.png
 [e2e] screenshot docs\screenshots\apps.png
 [e2e] screenshot docs\screenshots\settings.png
+[e2e] screenshot docs\screenshots\settings-es.png
+[e2e] screenshot docs\screenshots\delete-confirm-es.png
 [e2e] done
 Files before=7 after=5 (two moved to Recycle Bin)
 PASS

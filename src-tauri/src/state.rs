@@ -113,6 +113,8 @@ pub struct Settings {
     pub dry_run: bool,
     /// Additional user-protected paths.
     pub protected_paths: Vec<String>,
+    /// UI language: "en" or "es".
+    pub language: String,
 }
 
 impl Default for Settings {
@@ -127,6 +129,7 @@ impl Default for Settings {
             dedupe_hardlinks: true,
             dry_run: false,
             protected_paths: Vec::new(),
+            language: "es".to_string(),
         }
     }
 }
@@ -134,6 +137,11 @@ impl Default for Settings {
 impl Settings {
     pub fn sanitize(&mut self) {
         self.threads = self.threads.min(32);
+        self.language = if self.language == "en" {
+            "en".into()
+        } else {
+            "es".into()
+        };
         self.custom_groups.retain(|p| !p.trim().is_empty());
         let mut seen = Vec::new();
         self.custom_groups.retain(|p| {

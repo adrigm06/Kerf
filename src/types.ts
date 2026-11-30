@@ -203,6 +203,7 @@ export interface Settings {
   dedupeHardlinks: boolean;
   dryRun: boolean;
   protectedPaths: string[];
+  language: 'en' | 'es';
 }
 
 export interface RulesInfo {

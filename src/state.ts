@@ -67,6 +67,7 @@ export const state: AppState = {
     dedupeHardlinks: true,
     dryRun: false,
     protectedPaths: [],
+    language: 'es',
   },
   rulesInfo: null,
   files: [],

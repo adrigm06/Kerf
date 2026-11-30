@@ -9,7 +9,7 @@ adopted, and what remains.
 
 | Area | DiskMap | DiskManager (after this pass) |
 | --- | --- | --- |
-| Shell | egui, native, dense, Spanish | Tauri 2 + WebView2, premium dark UI, English |
+| Shell | egui, native, dense, Spanish | Tauri 2 + WebView2, premium dark UI, **Spanish + English** |
 | Scan | `FindFirstFileExW` + `FIND_FIRST_EX_LARGE_FETCH`, work-stealing workers + collector | `FindFirstFileExW` fast path + Rayon BFS collector |
 | Measured scan | 2.3M files / 290 GB in 27.8 s | 110k files / 675 GB in **273 ms**; 19.3k files / 8.8 GB in **70 ms** (warm cache) |
 | Sizes | Logical + allocated, cluster rounding, `GetCompressedFileSizeW`, hard-link dedup, cloud placeholders = 0 | Logical only (allocated/hard-link dedup not yet) |
@@ -24,7 +24,7 @@ adopted, and what remains.
 | Snapshots | bincode + zstd, manual save/load | **bincode + zstd, auto-save + auto-restore** |
 | Tests | 73 | 65 core + 8 backend |
 | Binary | 5.78 MB | 5.9 MB |
-| UI language | Spanish | English (localization pending) |
+| UI language | Spanish | **Spanish (default) + English switch** |
 
 ## 2. What DiskMap does better
 
@@ -121,8 +121,8 @@ screen.
 4. **Hard-link dedup and cloud placeholders.** Use the Win32 file ID for files above a
    threshold; already have the fast enumeration.
 5. **Protected paths + actions log + dry-run.** Safety polish without permanent deletion.
-6. **Spanish localization.** The user base is Spanish; an i18n dictionary over the existing
-   UI copy is straightforward.
+6. **Spanish localization.** The user base is Spanish; the UI ships in Spanish by default with an
+   English switch persisted in Settings.
 
 ## 7. Verification
 

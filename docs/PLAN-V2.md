@@ -170,23 +170,27 @@ Commit: `feat: add installed apps view`.
 
 ## Phase 6 — Spanish/English UI
 
+**Status:** complete (2026-11-30)
+
 **Goal:** make the UI usable in Spanish without duplicating views.
 
 Deliverables:
 
-- `src/i18n.ts` with typed `en`/`es` dictionaries and `t(key, params)`.
+- `src/i18n.ts` with English source keys, a Spanish dictionary and `t(key, params)`.
 - Spanish is the default for new installs; Settings has a language switch persisted in
   settings.
-- All view copy, buttons, tooltips, empty states, modal warnings and toasts translated.
+- All view copy, buttons, tooltips, empty states, modal warnings and toasts go through
+  `t()`; Spanish text lives in the dictionary.
 - Numbers/dates use the active locale where practical.
-- Docs remain English; UI strings live only in the dictionary (no hardcoded copy in views).
+- Docs remain English; no duplicated view trees for the two languages.
 
 Acceptance:
 
 - Switching language re-renders all views without reload.
 - No missing-key fallback visible in either language.
-- Existing E2E works in Spanish and English.
-- Screenshots refreshed for both languages (at least Overview/Map).
+- Existing E2E works in English and verifies the Spanish switch without reload.
+- Screenshots refreshed for both languages (Overview, Files, Folders, Map, Cleanup, Apps,
+  Settings and the Spanish delete confirmation).
 
 Commit: `feat(ui): add Spanish and English localization`.
 

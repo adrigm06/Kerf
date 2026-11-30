@@ -147,7 +147,8 @@
 }
 
 .cell-modified {
-  width: 86px;
+  width: 102px;
+  white-space: nowrap;
   text-align: right;
   font-size: 10.5px !important;
   color: var(--text-3) !important;

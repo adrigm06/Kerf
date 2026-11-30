@@ -183,6 +183,7 @@ interface Settings {
   dedupeHardlinks: boolean;
   dryRun: boolean;
   protectedPaths: string[];
+  language: 'en' | 'es';   // UI language, Spanish by default
 }
 
 interface RulesInfo {

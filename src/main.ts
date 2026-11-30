@@ -26,6 +26,7 @@ import {
   groupToSelectable,
   isTypingTarget,
   state,
+  VIEW_TITLES,
 } from './state';
 import type {
   Category,
@@ -36,6 +37,7 @@ import type {
   SortKey,
   ViewName,
 } from './types';
+import { getLanguage, setLanguage, t } from './i18n';
 import { openDeleteModal, openUninstallModal } from './ui/modal';
 import { showToast } from './ui/toast';
 import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
@@ -60,28 +62,29 @@ const NAV_ITEMS: { view: Exclude<ViewName, 'settings'>; label: string }[] = [
   { view: 'apps', label: 'Apps' },
 ];
 
-app.innerHTML = `<div class="app-shell">
+function shellMarkup(): string {
+  return `<div class="app-shell">
   <header class="topbar">
     <div class="shell-inner topbar-inner">
       <div class="brand" aria-label="Disk Manager">
         <span class="brand-mark">${logoMark(22)}</span>
         <span class="wordmark">Disk Manager</span>
       </div>
-      <nav class="nav" aria-label="Views">
+      <nav class="nav" aria-label="${escapeHtml(t('Views'))}">
         ${NAV_ITEMS.map(
           (item) =>
-            `<button type="button" class="nav-tab" data-action="navigate" data-view="${item.view}">${item.label}</button>`,
+            `<button type="button" class="nav-tab" data-action="navigate" data-view="${item.view}">${escapeHtml(t(item.label))}</button>`,
         ).join('')}
       </nav>
       <div class="topbar-spacer"></div>
-      <div class="free-pill" id="free-pill" title="Free space">
+      <div class="free-pill" id="free-pill" title="${escapeHtml(t('Free space'))}">
         ${icon('hard-drive', { size: 13 })}
-        <span id="free-text">— free</span>
+        <span id="free-text">— ${escapeHtml(t('free'))}</span>
       </div>
-      <button type="button" class="icon-btn top-settings" id="settings-button" data-action="open-settings" aria-label="Open settings" title="Settings">
+      <button type="button" class="icon-btn top-settings" id="settings-button" data-action="open-settings" aria-label="${escapeHtml(t('Open settings'))}" title="${escapeHtml(t('Settings'))}">
         ${icon('settings', { size: 16 })}
       </button>
-      <button type="button" class="btn btn-primary scan-button" id="scan-button" data-action="scan-primary">Scan</button>
+      <button type="button" class="btn btn-primary scan-button" id="scan-button" data-action="scan-primary">${escapeHtml(t('Scan'))}</button>
     </div>
   </header>
   <main class="main" id="main" tabindex="-1">
@@ -91,48 +94,83 @@ app.innerHTML = `<div class="app-shell">
     <div class="shell-inner footer-inner">
       <div class="footer-status">
         <span class="status-dot" id="status-dot" aria-hidden="true"></span>
-        <span id="status-text">Ready</span>
+        <span id="status-text">${escapeHtml(t('Ready'))}</span>
       </div>
-      <div class="footer-hints" aria-label="Keyboard shortcuts">
-        <span><kbd>Esc</kbd> clear</span>
+      <div class="footer-hints" aria-label="${escapeHtml(t('Keyboard shortcuts'))}">
+        <span><kbd>Esc</kbd> ${escapeHtml(t('clear'))}</span>
         <span class="hint-sep">·</span>
-        <span><kbd>F5</kbd> rescan</span>
+        <span><kbd>F5</kbd> ${escapeHtml(t('rescan'))}</span>
         <span class="hint-sep">·</span>
-        <span><kbd>Del</kbd> delete</span>
+        <span><kbd>Del</kbd> ${escapeHtml(t('delete'))}</span>
       </div>
-      <div class="footer-version">v0.1.0 <span class="hint-sep">·</span> local only</div>
+      <div class="footer-version">v0.1.0 <span class="hint-sep">·</span> ${escapeHtml(t('local only'))}</div>
     </div>
   </footer>
 </div>
-<div class="selection-bar" id="selection-bar" role="region" aria-label="Selection" aria-hidden="true">
+<div class="selection-bar" id="selection-bar" role="region" aria-label="${escapeHtml(t('Selection'))}" aria-hidden="true">
   <div class="sel-summary">
-    <span><strong id="sel-count">0</strong> <span id="sel-noun">items</span> selected</span>
+    <span><strong id="sel-count">0</strong> <span id="sel-noun">${escapeHtml(t('items'))}</span> <span id="sel-state">${escapeHtml(t('selected.many'))}</span></span>
     <span class="sel-dot" aria-hidden="true">·</span>
-    <span class="sel-free"><strong id="sel-bytes">0 B</strong> to free</span>
+    <span class="sel-free"><strong id="sel-bytes">0 B</strong> ${escapeHtml(t('to free'))}</span>
   </div>
   <div class="sel-actions">
-    <button type="button" class="btn btn-sm btn-quiet" data-action="clear-selection">Clear</button>
+    <button type="button" class="btn btn-sm btn-quiet" data-action="clear-selection">${escapeHtml(t('Clear'))}</button>
     <button type="button" class="btn btn-sm btn-danger-quiet" data-action="request-delete">
-      ${icon('trash', { size: 13 })}<span>Move to Recycle Bin</span>
+      ${icon('trash', { size: 13 })}<span>${escapeHtml(t('Move to Recycle Bin'))}</span>
     </button>
   </div>
 </div>
 <div id="modal-root"></div>
 <div id="scan-root"></div>`;
+}
 
-const mainEl = document.getElementById('main') as HTMLElement | null;
-const mainInner = document.getElementById('main-inner') as HTMLElement | null;
-const selectionBar = document.getElementById('selection-bar');
-const selCount = document.getElementById('sel-count');
-const selNoun = document.getElementById('sel-noun');
-const selBytes = document.getElementById('sel-bytes');
-const freeText = document.getElementById('free-text');
-const freePill = document.getElementById('free-pill');
-const scanButton = document.getElementById('scan-button') as HTMLButtonElement | null;
-const settingsButton = document.getElementById('settings-button');
-const statusText = document.getElementById('status-text');
-const statusDot = document.getElementById('status-dot');
-const scanRoot = document.getElementById('scan-root') as HTMLElement;
+app.innerHTML = shellMarkup();
+
+let mainEl = document.getElementById('main') as HTMLElement | null;
+let mainInner = document.getElementById('main-inner') as HTMLElement | null;
+let selectionBar = document.getElementById('selection-bar');
+let selCount = document.getElementById('sel-count');
+let selNoun = document.getElementById('sel-noun');
+let selState = document.getElementById('sel-state');
+let selBytes = document.getElementById('sel-bytes');
+let freeText = document.getElementById('free-text');
+let freePill = document.getElementById('free-pill');
+let scanButton = document.getElementById('scan-button') as HTMLButtonElement | null;
+let settingsButton = document.getElementById('settings-button');
+let statusText = document.getElementById('status-text');
+let statusDot = document.getElementById('status-dot');
+let scanRoot = document.getElementById('scan-root') as HTMLElement;
+
+function cacheShellRefs(): void {
+  mainEl = document.getElementById('main') as HTMLElement | null;
+  mainInner = document.getElementById('main-inner') as HTMLElement | null;
+  selectionBar = document.getElementById('selection-bar');
+  selCount = document.getElementById('sel-count');
+  selNoun = document.getElementById('sel-noun');
+  selState = document.getElementById('sel-state');
+  selBytes = document.getElementById('sel-bytes');
+  freeText = document.getElementById('free-text');
+  freePill = document.getElementById('free-pill');
+  scanButton = document.getElementById('scan-button') as HTMLButtonElement | null;
+  settingsButton = document.getElementById('settings-button');
+  statusText = document.getElementById('status-text');
+  statusDot = document.getElementById('status-dot');
+  scanRoot = document.getElementById('scan-root') as HTMLElement;
+}
+
+cacheShellRefs();
+
+function refreshShellMarkup(): void {
+  document.documentElement.lang = getLanguage();
+  if (!app) return;
+  app.innerHTML = shellMarkup();
+  cacheShellRefs();
+}
+
+function rebuildShell(): void {
+  refreshShellMarkup();
+  renderCurrentView();
+}
 
 if (!mainEl || !mainInner || !selectionBar) throw new Error('Shell not ready');
 
@@ -208,10 +246,10 @@ function updateChrome(): void {
   settingsButton?.setAttribute('aria-pressed', String(activeView === 'settings'));
 
   const free = currentFreeBytes();
-  if (freeText) freeText.textContent = free === null ? '— free' : `${formatBytes(free)} free`;
+  if (freeText) freeText.textContent = free === null ? `— ${t('free')}` : t('{size} free', { size: formatBytes(free) });
   if (freePill) {
     const root = state.overview?.summary.root ?? state.drives[0]?.mount ?? 'disk';
-    freePill.title = free === null ? 'Free space' : `${formatBytes(free)} free on ${root}`;
+    freePill.title = free === null ? t('Free space') : t('{size} free on {root}', { size: formatBytes(free), root });
     freePill.setAttribute('aria-label', freePill.title);
   }
 
@@ -219,17 +257,17 @@ function updateChrome(): void {
     scanButton.disabled = state.scanning || !state.booted;
     scanButton.classList.toggle('is-loading', state.scanning);
     scanButton.innerHTML = state.scanning
-      ? `<span class="button-spinner" aria-hidden="true"></span><span>Scanning…</span>`
-      : '<span>Scan</span>';
+      ? `<span class="button-spinner" aria-hidden="true"></span><span>${escapeHtml(t('Scanning…'))}</span>`
+      : `<span>${escapeHtml(t('Scan'))}</span>`;
   }
 
   if (statusText) {
     if (state.scanning && state.scanStatus) {
-      statusText.textContent = `Scanning · ${formatCount(state.scanStatus.files)} files`;
+      statusText.textContent = t('Scanning · {n} files', { n: formatCount(state.scanStatus.files) });
     } else if (state.scanning) {
-      statusText.textContent = 'Scanning…';
+      statusText.textContent = t('Scanning…');
     } else {
-      statusText.textContent = 'Ready';
+      statusText.textContent = t('Ready');
     }
   }
   statusDot?.classList.toggle('is-busy', state.scanning);
@@ -237,7 +275,7 @@ function updateChrome(): void {
   const title =
     activeView === 'overview'
       ? 'Disk Manager'
-      : `Disk Manager — ${activeView.charAt(0).toUpperCase()}${activeView.slice(1)}`;
+      : `Disk Manager — ${t(VIEW_TITLES[activeView])}`;
   document.title = title;
 }
 
@@ -251,7 +289,8 @@ function updateSelectionBar(): void {
     else selectionBar.setAttribute('inert', '');
   }
   if (selCount) selCount.textContent = String(count);
-  if (selNoun) selNoun.textContent = count === 1 ? 'item' : 'items';
+  if (selNoun) selNoun.textContent = t(count === 1 ? 'item' : 'items');
+  if (selState) selState.textContent = t(count === 1 ? 'selected.one' : 'selected.many');
   if (selBytes) selBytes.textContent = formatBytes(selection.bytes);
 }
 
@@ -422,7 +461,7 @@ async function loadFiles(): Promise<void> {
   state.filesLoading = true;
   updateFilesCount();
   const count = document.getElementById('files-count');
-  if (count) count.textContent = 'Searching…';
+  if (count) count.textContent = t('Searching…');
   try {
     const results = await api.getLargestFiles({
       limit: 500,
@@ -443,7 +482,7 @@ async function loadFiles(): Promise<void> {
     refreshFilesResults();
     showToast({
       kind: 'error',
-      title: 'Could not load files',
+      title: t('Could not load files'),
       message: api.errorMessage(error),
     });
   }
@@ -466,7 +505,7 @@ async function loadCleanup(): Promise<void> {
     state.cleanupLoaded = true;
     showToast({
       kind: 'error',
-      title: 'Could not load cleanup suggestions',
+      title: t('Could not load cleanup suggestions'),
       message: api.errorMessage(error),
     });
   } finally {
@@ -485,7 +524,7 @@ async function loadApps(): Promise<void> {
     state.appsLoaded = true;
     showToast({
       kind: 'error',
-      title: 'Could not read installed apps',
+      title: t('Could not read installed apps'),
       message: api.errorMessage(error),
     });
   } finally {
@@ -596,7 +635,7 @@ function scheduleSettingsSave(delay = 220): void {
       state.settings = saved;
       showSaved();
     } catch (error) {
-      showToast({ kind: 'error', title: 'Settings not saved', message: api.errorMessage(error) });
+      showToast({ kind: 'error', title: t('Settings not saved'), message: api.errorMessage(error) });
     }
   }, delay);
 }
@@ -627,12 +666,12 @@ async function addCustomGroupFlow(): Promise<void> {
     }
     showToast({
       kind: 'success',
-      title: 'Group added',
-      message: `${middleTruncate(path, 58)} now behaves like an app.`,
+      title: t('Group added'),
+      message: t('{path} now behaves like an app.', { path: middleTruncate(path, 58) }),
     });
     renderCurrentView();
   } catch (error) {
-    showToast({ kind: 'error', title: 'Could not add group', message: api.errorMessage(error) });
+    showToast({ kind: 'error', title: t('Could not add group'), message: api.errorMessage(error) });
   }
 }
 
@@ -643,10 +682,10 @@ async function removeCustomGroupFlow(path: string): Promise<void> {
     state.settings.customGroups = state.settings.customGroups.filter((entry) => !pathIsEqual(entry, path));
     if (state.overview) state.overview.groups = groups.slice(0, 6);
     await api.saveSettings(state.settings).catch(() => undefined);
-    showToast({ title: 'Group removed', message: middleTruncate(path, 64) });
+    showToast({ title: t('Group removed'), message: middleTruncate(path, 64) });
     renderCurrentView();
   } catch (error) {
-    showToast({ kind: 'error', title: 'Could not remove group', message: api.errorMessage(error) });
+    showToast({ kind: 'error', title: t('Could not remove group'), message: api.errorMessage(error) });
   }
 }
 
@@ -700,8 +739,8 @@ function requestDeleteSelection(): void {
         if (result.dryRun) {
           showToast({
             kind: 'info',
-            title: `Dry run: ${formatBytes(result.freed)} would be freed`,
-            message: `${items.length} ${items.length === 1 ? 'item was' : 'items were'} not touched.`,
+            title: t('Dry run: {size} would be freed', { size: formatBytes(result.freed) }),
+            message: t(items.length === 1 ? '{n} item was not touched.' : '{n} items were not touched.', { n: items.length }),
           });
         } else {
           selection.clear();
@@ -710,7 +749,7 @@ function requestDeleteSelection(): void {
           } catch (error) {
             showToast({
               kind: 'error',
-              title: 'Could not refresh the view',
+              title: t('Could not refresh the view'),
               message: api.errorMessage(error),
             });
           }
@@ -718,24 +757,26 @@ function requestDeleteSelection(): void {
             const permanent = mode === 'permanent';
             showToast({
               kind: 'success',
-              title: `Freed ${formatBytes(result.freed)}`,
-              message: `${result.deleted.length} ${
-                result.deleted.length === 1 ? 'item was' : 'items were'
-              } ${permanent ? 'permanently deleted' : 'moved to the Recycle Bin'}.`,
+              title: t('Freed {size}', { size: formatBytes(result.freed) }),
+              message: t(
+                result.deleted.length === 1 ? '{n} item was {action}.' : '{n} items were {action}.',
+                {
+                  n: result.deleted.length,
+                  action: t(permanent ? 'permanently deleted' : 'moved to the Recycle Bin'),
+                },
+              ),
             });
           }
         }
         if (result.failures.length > 0) {
           showToast({
             kind: 'error',
-            title: `${result.failures.length} ${
-              result.failures.length === 1 ? 'item was' : 'items were'
-            } not removed`,
-            message: result.failures[0]?.error ?? 'The item may be locked or already gone.',
+            title: t(result.failures.length === 1 ? '{n} item was not removed' : '{n} items were not removed', { n: result.failures.length }),
+            message: result.failures[0]?.error ?? t('The item may be locked or already gone.'),
           });
         }
       } catch (error) {
-        showToast({ kind: 'error', title: 'Deletion failed', message: api.errorMessage(error) });
+        showToast({ kind: 'error', title: t('Deletion failed'), message: api.errorMessage(error) });
         throw error;
       }
     },
@@ -746,7 +787,7 @@ function requestDeleteItem(id: number): void {
   const item = resolveSelectable(id);
   if (!item) return;
   if (selection.isProtected(item)) {
-    showToast({ kind: 'error', title: 'Protected item', message: 'The scan root cannot be deleted.' });
+    showToast({ kind: 'error', title: t('Protected item'), message: t('The scan root cannot be deleted.') });
     return;
   }
   selection.clear();
@@ -765,24 +806,24 @@ function createScanOverlay(root: string): void {
     <div class="scan-card">
       <span class="scan-sheen" aria-hidden="true"></span>
       <div class="scan-head">
-        <div class="scan-eyebrow"><span class="scan-pulse" aria-hidden="true"></span><span id="scan-title">Scanning</span></div>
+        <div class="scan-eyebrow"><span class="scan-pulse" aria-hidden="true"></span><span id="scan-title">${escapeHtml(t('Scanning'))}</span></div>
         <div class="scan-root" title="${escapeHtml(root)}">${icon('hard-drive', { size: 12 })}<span>${escapeHtml(middleTruncate(root, 56))}</span></div>
       </div>
-      <div class="scan-count"><strong id="scan-file-count">0</strong><span>files</span></div>
-      <div class="scan-current" id="scan-current-path">Preparing the walk…</div>
-      <div class="scan-progress${expected <= 0 ? ' is-indeterminate' : ''}" id="scan-progress" role="progressbar" aria-label="Scan progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="scan-count"><strong id="scan-file-count">0</strong><span>${escapeHtml(t('files'))}</span></div>
+      <div class="scan-current" id="scan-current-path">${escapeHtml(t('Preparing the walk…'))}</div>
+      <div class="scan-progress${expected <= 0 ? ' is-indeterminate' : ''}" id="scan-progress" role="progressbar" aria-label="${escapeHtml(t('Scan progress'))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
         <span id="scan-progress-fill"></span>
       </div>
       <div class="scan-meta">
         <span id="scan-bytes">0 B</span>
         <span class="scan-meta-dot" aria-hidden="true">·</span>
-        <span id="scan-dirs">0 folders</span>
+        <span id="scan-dirs">0 ${escapeHtml(t('folders'))}</span>
         <span class="scan-meta-dot" aria-hidden="true">·</span>
-        <span id="scan-elapsed">0.0s elapsed</span>
+        <span id="scan-elapsed">0.0s ${escapeHtml(t('elapsed'))}</span>
       </div>
       <div class="scan-actions">
-        <span class="scan-errors" id="scan-errors">${icon('shield-check', { size: 12 })}<span>Indexing locally</span></span>
-        <button type="button" class="btn btn-secondary" data-action="scan-cancel">Cancel scan</button>
+        <span class="scan-errors" id="scan-errors">${icon('shield-check', { size: 12 })}<span>${escapeHtml(t('Indexing locally'))}</span></span>
+        <button type="button" class="btn btn-secondary" data-action="scan-cancel">${escapeHtml(t('Cancel scan'))}</button>
       </div>
     </div>
   </div>`;
@@ -812,18 +853,18 @@ function updateScanVisual(status: ScanStatus): void {
 
   if (fileCount) fileCount.textContent = formatCount(status.files);
   if (currentPath) {
-    const path = status.currentPath ? middleTruncate(status.currentPath, 74) : 'Preparing the walk…';
+    const path = status.currentPath ? middleTruncate(status.currentPath, 74) : t('Preparing the walk…');
     currentPath.textContent = path;
     currentPath.title = status.currentPath;
   }
   if (bytes) bytes.textContent = formatBytes(status.bytes);
-  if (dirs) dirs.textContent = `${formatCount(status.dirs)} folders`;
-  if (elapsed) elapsed.textContent = `${(status.elapsedMs / 1000).toFixed(1)}s elapsed`;
+  if (dirs) dirs.textContent = t('{n} folders', { n: formatCount(status.dirs) });
+  if (elapsed) elapsed.textContent = t('{time}s elapsed', { time: (status.elapsedMs / 1000).toFixed(1) });
   if (errors) {
     errors.innerHTML =
       status.errors > 0
-        ? `${icon('circle-alert', { size: 12 })}<span>${formatCount(status.errors)} inaccessible ${status.errors === 1 ? 'item' : 'items'}</span>`
-        : `${icon('shield-check', { size: 12 })}<span>Indexing locally</span>`;
+        ? `${icon('circle-alert', { size: 12 })}<span>${escapeHtml(t('{n} inaccessible items', { n: formatCount(status.errors) }))}</span>`
+        : `${icon('shield-check', { size: 12 })}<span>${escapeHtml(t('Indexing locally'))}</span>`;
   }
 
   const expected = state.scanExpectedBytes;
@@ -860,7 +901,7 @@ function failScan(message: string): void {
   cleanupScan();
   state.scanStatus = null;
   updateChrome();
-  showToast({ kind: 'error', title: 'Scan failed', message });
+  showToast({ kind: 'error', title: t('Scan failed'), message });
 }
 
 async function pollScan(): Promise<void> {
@@ -880,7 +921,7 @@ async function pollScan(): Promise<void> {
       if (status.cancelled) {
         cleanupScan();
         updateChrome();
-        showToast({ title: 'Scan cancelled', message: 'The previous snapshot was kept.' });
+        showToast({ title: t('Scan cancelled'), message: t('The previous snapshot was kept.') });
         return;
       }
       if (status.done) {
@@ -942,11 +983,11 @@ async function finishScanFlow(status: ScanStatus): Promise<void> {
     const files = overview?.summary.files ?? status.files;
     showToast({
       kind: 'success',
-      title: 'Scan complete',
-      message: `${formatCount(files)} files · ${formatBytes(bytes)} indexed.`,
+      title: t('Scan complete'),
+      message: t('{files} files · {size} indexed.', { files: formatCount(files), size: formatBytes(bytes) }),
     });
   } catch (error) {
-    showToast({ kind: 'error', title: 'Scan finished, but the view could not refresh', message: api.errorMessage(error) });
+    showToast({ kind: 'error', title: t('Scan finished, but the view could not refresh'), message: api.errorMessage(error) });
   } finally {
     scanFinishing = false;
     scanPreviousFocus?.focus({ preventScroll: true });
@@ -989,7 +1030,7 @@ async function startScanFlow(path: string): Promise<void> {
   } catch (error) {
     cleanupScan();
     updateChrome();
-    showToast({ kind: 'error', title: 'Scan could not start', message: api.errorMessage(error) });
+    showToast({ kind: 'error', title: t('Scan could not start'), message: api.errorMessage(error) });
   }
 }
 
@@ -1006,7 +1047,7 @@ async function cancelScanFlow(): Promise<void> {
   cleanupScan();
   state.scanStatus = null;
   updateChrome();
-  showToast({ title: 'Scan cancelled', message: 'The previous snapshot was kept.' });
+  showToast({ title: t('Scan cancelled'), message: t('The previous snapshot was kept.') });
 }
 
 /* ------------------------------------------------------------------ */
@@ -1026,20 +1067,20 @@ async function loadRulesInfo(notify = false): Promise<void> {
       if (state.rulesInfo.errors.length > 0) {
         showToast({
           kind: 'error',
-          title: 'Rules need attention',
+          title: t('Rules need attention'),
           message: state.rulesInfo.errors[0],
         });
       } else {
         showToast({
-          title: 'Rules reloaded',
-          message: 'Changes apply on the next scan.',
+          title: t('Rules reloaded'),
+          message: t('Changes apply on the next scan.'),
         });
       }
     }
   } catch (error) {
     showToast({
       kind: 'error',
-      title: 'Could not read rules',
+      title: t('Could not read rules'),
       message: api.errorMessage(error),
     });
   }
@@ -1048,11 +1089,11 @@ async function loadRulesInfo(notify = false): Promise<void> {
 async function openRulesFolder(): Promise<void> {
   try {
     await api.openRulesFolder();
-    showToast({ title: 'Rules folder opened', message: 'Edit the TOML files, then rescan.' });
+    showToast({ title: t('Rules folder opened'), message: t('Edit the TOML files, then rescan.') });
   } catch (error) {
     showToast({
       kind: 'error',
-      title: 'Could not open the rules folder',
+      title: t('Could not open the rules folder'),
       message: api.errorMessage(error),
     });
   }
@@ -1064,11 +1105,11 @@ async function addProtectedPathFlow(): Promise<void> {
     if (!path) return;
     state.settings = await api.addProtectedPath(path);
     renderCurrentView();
-    showToast({ title: 'Path protected', message: 'Deletions under this path are now blocked.' });
+    showToast({ title: t('Path protected'), message: t('Deletions under this path are now blocked.') });
   } catch (error) {
     showToast({
       kind: 'error',
-      title: 'Could not protect the folder',
+      title: t('Could not protect the folder'),
       message: api.errorMessage(error),
     });
   }
@@ -1078,11 +1119,11 @@ async function removeProtectedPathFlow(path: string): Promise<void> {
   try {
     state.settings = await api.removeProtectedPath(path);
     renderCurrentView();
-    showToast({ title: 'Protection removed', message: middleTruncate(path, 64) });
+    showToast({ title: t('Protection removed'), message: middleTruncate(path, 64) });
   } catch (error) {
     showToast({
       kind: 'error',
-      title: 'Could not remove the protection',
+      title: t('Could not remove the protection'),
       message: api.errorMessage(error),
     });
   }
@@ -1094,7 +1135,7 @@ async function openActionsLog(): Promise<void> {
   } catch (error) {
     showToast({
       kind: 'error',
-      title: 'Could not open the actions log',
+      title: t('Could not open the actions log'),
       message: api.errorMessage(error),
     });
   }
@@ -1121,7 +1162,7 @@ async function scanFolder(): Promise<void> {
     const path = await api.pickFolder();
     if (path) void startScanFlow(path);
   } catch (error) {
-    showToast({ kind: 'error', title: 'Folder picker failed', message: api.errorMessage(error) });
+    showToast({ kind: 'error', title: t('Folder picker failed'), message: api.errorMessage(error) });
   }
 }
 
@@ -1139,9 +1180,9 @@ async function copyPath(path: string): Promise<void> {
       document.execCommand('copy');
       area.remove();
     }
-    showToast({ kind: 'success', title: 'Path copied', message: middleTruncate(path, 64) });
+    showToast({ kind: 'success', title: t('Path copied'), message: middleTruncate(path, 64) });
   } catch {
-    showToast({ kind: 'error', title: 'Could not copy path', message: 'Clipboard access is not available.' });
+    showToast({ kind: 'error', title: t('Could not copy path'), message: t('Clipboard access is not available.') });
   }
 }
 
@@ -1150,12 +1191,12 @@ function revealItem(id: number): void {
   void api.revealItem(id).then(() => {
     if (api.isDemoMode()) {
       showToast({
-        title: 'Demo mode',
-        message: `Would reveal ${middleTruncate(item?.path ?? 'this item', 58)} in Explorer.`,
+        title: t('Demo mode'),
+        message: t('Would reveal {path} in Explorer.', { path: middleTruncate(item?.path ?? t('this item'), 58) }),
       });
     }
   }).catch((error) => {
-    showToast({ kind: 'error', title: 'Could not reveal item', message: api.errorMessage(error) });
+    showToast({ kind: 'error', title: t('Could not reveal item'), message: api.errorMessage(error) });
   });
 }
 
@@ -1164,12 +1205,12 @@ function openItem(id: number): void {
   void api.openItem(id).then(() => {
     if (api.isDemoMode()) {
       showToast({
-        title: 'Demo mode',
-        message: `Would open ${middleTruncate(item?.name ?? 'this item', 52)} with its default app.`,
+        title: t('Demo mode'),
+        message: t('Would open {name} with its default app.', { name: middleTruncate(item?.name ?? t('this item'), 52) }),
       });
     }
   }).catch((error) => {
-    showToast({ kind: 'error', title: 'Could not open item', message: api.errorMessage(error) });
+    showToast({ kind: 'error', title: t('Could not open item'), message: api.errorMessage(error) });
   });
 }
 
@@ -1274,13 +1315,13 @@ function handleAction(action: string, element: HTMLElement): void {
         try {
           await api.uninstallApp(name, version);
           showToast({
-            title: 'Uninstaller started',
-            message: `${app.name} is being removed by its own uninstaller.`,
+            title: t('Uninstaller started'),
+            message: t('{name} is being removed by its own uninstaller.', { name: app.name }),
           });
         } catch (error) {
           showToast({
             kind: 'error',
-            title: 'Could not start uninstaller',
+            title: t('Could not start uninstaller'),
             message: api.errorMessage(error),
           });
           throw error;
@@ -1374,6 +1415,19 @@ function handleAction(action: string, element: HTMLElement): void {
       scheduleSettingsSave(80);
       break;
     }
+    case 'set-language': {
+      const next = element.dataset.language === 'en' ? 'en' : 'es';
+      if (getLanguage() === next) break;
+      setLanguage(next);
+      state.settings.language = next;
+      scheduleSettingsSave(80);
+      rebuildShell();
+      showToast({
+        title: t('Language changed'),
+        message: t(next === 'es' ? 'The interface is now in Spanish.' : 'The interface is now in English.'),
+      });
+      break;
+    }
     case 'toggle-setting': {
       const setting = element.dataset.setting;
       if (
@@ -1397,8 +1451,8 @@ function handleAction(action: string, element: HTMLElement): void {
       scheduleSettingsSave(120);
       renderCurrentView();
       showToast({
-        title: allocated ? 'Logical sizes' : 'Size on disk',
-        message: 'Rescan to apply the new measurement.',
+        title: t(allocated ? 'Logical sizes' : 'Size on disk'),
+        message: t('Rescan to apply the new measurement.'),
       });
       break;
     }
@@ -1508,12 +1562,12 @@ document.addEventListener('pointerover', (event) => {
         title: model.label,
         color: model.color,
         rows: [
-          { label: 'Bytes', value: model.bytes },
-          { label: 'Share', value: model.share },
-          { label: 'Files', value: model.files },
-          { label: 'Largest', value: model.items },
+          { label: t('Bytes'), value: model.bytes },
+          { label: t('Share'), value: model.share },
+          { label: t('Files'), value: model.files },
+          { label: t('Largest'), value: model.items },
         ],
-        hint: 'Click to filter this category',
+        hint: t('Click to filter this category'),
       },
       event.clientX,
       event.clientY,
@@ -1647,6 +1701,12 @@ async function init(): Promise<void> {
     const [drives, settings] = await Promise.all([api.listDrives(), api.getSettings()]);
     state.drives = drives;
     state.settings = settings;
+    const language = settings.language === 'en' ? 'en' : 'es';
+    if (getLanguage() !== language) {
+      setLanguage(language);
+      refreshShellMarkup();
+    }
+    document.documentElement.lang = getLanguage();
 
     const overview = await api.getOverview();
     state.overview = overview;
@@ -1669,7 +1729,7 @@ async function init(): Promise<void> {
     app?.setAttribute('aria-busy', 'false');
     showToast({
       kind: 'error',
-      title: 'Could not start Disk Manager',
+      title: t('Could not start Disk Manager'),
       message: api.errorMessage(error),
     });
   }

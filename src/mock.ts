@@ -360,6 +360,7 @@ const DEFAULT_SETTINGS: Settings = {
   dedupeHardlinks: true,
   dryRun: false,
   protectedPaths: [],
+  language: 'es',
 };
 
 const FILLER_POOLS: Record<Category, { prefixes: string[]; extensions: string[] }> = {
@@ -650,6 +651,7 @@ function loadSettings(): Settings {
       protectedPaths: Array.isArray(parsed.protectedPaths)
         ? parsed.protectedPaths.filter((entry): entry is string => typeof entry === 'string')
         : fallback.protectedPaths,
+      language: parsed.language === 'en' ? 'en' : fallback.language,
     };
   } catch {
     return fallback;
@@ -1304,6 +1306,7 @@ export async function saveSettings(next: Settings): Promise<Settings> {
     dedupeHardlinks: Boolean(next.dedupeHardlinks),
     dryRun: Boolean(next.dryRun),
     protectedPaths: [...new Set(next.protectedPaths.map((entry) => entry.trim()).filter(Boolean))],
+    language: next.language === 'en' ? 'en' : 'es',
   };
   persistSettings();
   return { ...settings, customGroups: [...settings.customGroups] };

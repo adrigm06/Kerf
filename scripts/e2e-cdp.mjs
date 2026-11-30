@@ -347,6 +347,30 @@ async function main() {
   await sleep(700);
   await screenshot(cdp, 'settings.png');
 
+  // Language switch: Spanish re-renders the shell without a reload.
+  await cdp.eval(`document.querySelector('[data-action="set-language"][data-language="es"]')?.click()`);
+  await sleep(600);
+  const spanishNav = await cdp.eval(`document.querySelector('[data-view="overview"]')?.textContent || ''`);
+  if (String(spanishNav).trim() !== 'Resumen') {
+    throw new Error(`Spanish switch failed: nav reads "${spanishNav}"`);
+  }
+  await screenshot(cdp, 'settings-es.png');
+
+  // Spanish delete confirmation, then back to English.
+  await cdp.eval(`document.querySelector('[data-view="files"]')?.click()`);
+  await sleep(700);
+  await cdp.eval(`document.querySelector('[data-action="toggle-select"]')?.click()`);
+  await sleep(300);
+  await cdp.eval(`document.querySelector('[data-action="request-delete"]')?.click()`);
+  await waitFor(cdp, `!!document.querySelector('[data-modal-confirm]')`, 'Spanish delete modal', 5000);
+  await screenshot(cdp, 'delete-confirm-es.png');
+  await cdp.eval(`document.querySelector('[data-modal-cancel]')?.click()`);
+  await sleep(300);
+  await cdp.eval(`document.querySelector('#settings-button')?.click()`);
+  await sleep(600);
+  await cdp.eval(`document.querySelector('[data-action="set-language"][data-language="en"]')?.click()`);
+  await sleep(600);
+
   if (!keepOpen) cdp.close();
   log('done');
 }

@@ -1,11 +1,30 @@
+import { locale, t } from './i18n';
+
 const GB = 1_000_000_000;
 const MB = 1_000_000;
 const KB = 1_000;
 
-const countFormatter = new Intl.NumberFormat('en-US');
+let countLocale = '';
+let countFormatter = new Intl.NumberFormat('en-US');
+
+function numberFormatter(): Intl.NumberFormat {
+  const current = locale();
+  if (current !== countLocale) {
+    countLocale = current;
+    countFormatter = new Intl.NumberFormat(current);
+  }
+  return countFormatter;
+}
+
+function decimal(value: number, digits: number, fixed = false): string {
+  return new Intl.NumberFormat(locale(), {
+    minimumFractionDigits: fixed ? digits : 0,
+    maximumFractionDigits: digits,
+  }).format(value);
+}
 
 export function formatCount(value: number): string {
-  return countFormatter.format(Math.round(value));
+  return numberFormatter().format(Math.round(value));
 }
 
 export interface ByteOptions {
@@ -36,55 +55,54 @@ export function formatBytes(bytes: number, options: ByteOptions = {}): string {
 
   const autoDigits = unit === 'GB' || unit === 'TB' ? (scaled >= 100 ? 0 : 1) : 0;
   const digits = options.digits ?? autoDigits;
-  const formatted = scaled.toFixed(options.fixed ? digits : digits);
-  const trimmed = options.fixed ? formatted : formatted.replace(/\.0+$/, '');
-  return `${trimmed} ${unit}`;
+  const formatted = decimal(scaled, digits, Boolean(options.fixed));
+  return `${formatted} ${unit}`;
 }
 
 export function formatCompactBytes(bytes: number): string {
   if (bytes >= GB) {
     const value = bytes / GB;
-    return `${value >= 100 ? value.toFixed(0) : value.toFixed(1).replace(/\.0$/, '')} GB`;
+    return `${decimal(value, value >= 100 ? 0 : 1)} GB`;
   }
-  if (bytes >= MB) return `${Math.round(bytes / MB)} MB`;
+  if (bytes >= MB) return `${decimal(bytes / MB, 0)} MB`;
   return formatBytes(bytes);
 }
 
 export function formatPercent(fraction: number, digits = 1): string {
   const pct = Math.max(0, Math.min(1, fraction)) * 100;
-  return `${pct.toFixed(digits).replace(/\.0$/, '')}%`;
+  return `${decimal(pct, digits)}%`;
 }
 
 export function relativeTime(timestamp: number | null | undefined): string {
   if (!timestamp) return '—';
   const now = Date.now();
   const diff = now - timestamp;
-  if (diff < 0) return 'just now';
+  if (diff < 0) return t('just now');
 
   const minute = 60_000;
   const hour = 60 * minute;
   const day = 24 * hour;
 
-  if (diff < 2 * minute) return 'just now';
+  if (diff < 2 * minute) return t('just now');
   if (diff < hour) {
     const mins = Math.floor(diff / minute);
-    return `${mins} min ago`;
+    return t('{n} min ago', { n: mins });
   }
   if (diff < day) {
     const hours = Math.floor(diff / hour);
-    return hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+    return hours === 1 ? t('1 hour ago') : t('{n} hours ago', { n: hours });
   }
   const days = Math.floor(diff / day);
-  if (days === 1) return 'yesterday';
-  if (days < 7) return `${days} days ago`;
-  if (days < 14) return 'last week';
-  if (days < 31) return `${Math.floor(days / 7)} weeks ago`;
+  if (days === 1) return t('yesterday');
+  if (days < 7) return t('{n} days ago', { n: days });
+  if (days < 14) return t('last week');
+  if (days < 31) return t('{n} weeks ago', { n: Math.floor(days / 7) });
   if (days < 365) {
     const months = Math.floor(days / 30);
-    return months === 1 ? 'last month' : `${months} months ago`;
+    return months === 1 ? t('last month') : t('{n} months ago', { n: months });
   }
   const years = Math.floor(days / 365);
-  return years === 1 ? 'last year' : `${years} years ago`;
+  return years === 1 ? t('last year') : t('{n} years ago', { n: years });
 }
 
 export function formatDuration(ms: number): string {

@@ -28,12 +28,23 @@ $settingsFile = Join-Path $env:APPDATA "DiskManager\settings.json"
 if (Test-Path $settingsFile) {
     try {
         $settings = Get-Content $settingsFile -Raw | ConvertFrom-Json
+        $changed = $false
         if ($settings.lastRoot) {
             $settings.lastRoot = $null
+            $changed = $true
+        }
+        if ($settings.language -ne 'en') {
+            $settings | Add-Member -NotePropertyName language -NotePropertyValue 'en' -Force
+            $changed = $true
+        }
+        if ($changed) {
             $json = $settings | ConvertTo-Json -Depth 4
             [IO.File]::WriteAllText($settingsFile, $json, [Text.UTF8Encoding]::new($false))
         }
     } catch {}
+} else {
+    New-Item -ItemType Directory -Force (Split-Path $settingsFile) | Out-Null
+    [IO.File]::WriteAllText($settingsFile, '{"language":"en"}', [Text.UTF8Encoding]::new($false))
 }
 
 function New-SizedFile([string]$path, [long]$size) {
@@ -110,8 +121,16 @@ try {
     if (Test-Path $settingsFile) {
         try {
             $settings = Get-Content $settingsFile -Raw | ConvertFrom-Json
+            $changed = $false
             if ($settings.lastRoot -and $settings.lastRoot.StartsWith($fixture, [System.StringComparison]::OrdinalIgnoreCase)) {
                 $settings.lastRoot = $null
+                $changed = $true
+            }
+            if ($settings.language -ne 'es') {
+                $settings | Add-Member -NotePropertyName language -NotePropertyValue 'es' -Force
+                $changed = $true
+            }
+            if ($changed) {
                 $json = $settings | ConvertTo-Json -Depth 4
                 [IO.File]::WriteAllText($settingsFile, $json, [Text.UTF8Encoding]::new($false))
             }

@@ -1,0 +1,645 @@
+/**
+ * Minimal typed-by-convention i18n layer.
+ *
+ * English source text doubles as the key, so a missing translation falls back
+ * to readable English instead of a raw identifier. Spanish is the default for
+ * new installs; the choice is persisted in Settings.
+ */
+
+export type Language = 'en' | 'es';
+
+const ES: Record<string, string> = {
+  /* Shell and navigation */
+  Overview: 'Resumen',
+  Files: 'Archivos',
+  Folders: 'Carpetas',
+  Map: 'Mapa',
+  Cleanup: 'Limpieza',
+  Apps: 'Aplicaciones',
+  Settings: 'Ajustes',
+  Scan: 'Analizar',
+  'Scanning.': 'Analizando…',
+  'Scanning · {n} files': 'Analizando · {n} archivos',
+  Ready: 'Listo',
+  'Free space': 'Espacio libre',
+  '{size} free': '{size} libres',
+  'Move to Recycle Bin': 'Mover a la Papelera',
+  Clear: 'Limpiar',
+  'Keyboard shortcuts': 'Atajos de teclado',
+  'clear': 'limpiar',
+  'rescan': 'reanalizar',
+  'delete': 'eliminar',
+  'local only': 'solo local',
+  'Open settings': 'Abrir ajustes',
+  '{n} items selected': '{n} elementos seleccionados',
+  '{size} to free': '{size} para liberar',
+  'Views': 'Vistas',
+  'selected': 'seleccionados',
+  'selected.one': 'seleccionado',
+  'selected.many': 'seleccionados',
+  'to free': 'para liberar',
+  'Preparing the walk.': 'Preparando el recorrido.',
+  'Scan progress': 'Progreso del análisis',
+  'Indexing locally': 'Indexando localmente',
+  'Cancel scan': 'Cancelar análisis',
+  'Scanning…': 'Analizando…',
+  '{size} free on {root}': '{size} libres en {root}',
+  'Scan cancelled': 'Análisis cancelado',
+  'The previous snapshot was kept.': 'Se conservó la instantánea anterior.',
+  'Scan failed': 'Error en el análisis',
+  'Scan could not start': 'No se pudo iniciar el análisis',
+  'Scan complete': 'Análisis completado',
+  '{files} files · {size} indexed.': '{files} archivos · {size} indexados.',
+  'Scan finished, but the view could not refresh': 'El análisis terminó, pero la vista no se pudo actualizar',
+  'Could not refresh the view': 'No se pudo actualizar la vista',
+  'Could not load files': 'No se pudieron cargar los archivos',
+  'Could not load cleanup suggestions': 'No se pudieron cargar las sugerencias de limpieza',
+  'Could not read installed apps': 'No se pudieron leer las aplicaciones instaladas',
+  'Settings not saved': 'Ajustes no guardados',
+  'Could not start Disk Manager': 'No se pudo iniciar Disk Manager',
+
+  /* Shared words */
+  'Collapse groups': 'Contraer grupos',
+  'Laying out map…': 'Componiendo el mapa…',
+  'Nothing to draw here': 'Nada que dibujar aquí',
+  'Map details': 'Detalles del mapa',
+  'All': 'Todos',
+  'All categories': 'Todas las categorías',
+  'File': 'Archivo',
+  'Folder': 'Carpeta',
+  'file': 'archivo',
+  'files': 'archivos',
+  'item': 'elemento',
+  'items': 'elementos',
+  'group': 'grupo',
+  'groups': 'grupos',
+  'suggestion': 'sugerencia',
+  'suggestions': 'sugerencias',
+  'app': 'aplicación',
+  'apps': 'aplicaciones',
+  'game': 'juego',
+  'games': 'juegos',
+  'project': 'proyecto',
+  'projects': 'proyectos',
+  'title': 'título',
+  'titles': 'títulos',
+  'workspace': 'espacio de trabajo',
+  'workspaces': 'espacios de trabajo',
+  'used': 'usado',
+  'free': 'libres',
+  'total': 'total',
+  'of': 'de',
+  'this item': 'este elemento',
+  'unknown': 'desconocido',
+  'just now': 'ahora mismo',
+  '{n} min ago': 'hace {n} min',
+  '1 hour ago': 'hace 1 hora',
+  '{n} hours ago': 'hace {n} horas',
+  'yesterday': 'ayer',
+  '{n} days ago': 'hace {n} días',
+  'last week': 'la semana pasada',
+  '{n} weeks ago': 'hace {n} semanas',
+  'last month': 'el mes pasado',
+  '{n} months ago': 'hace {n} meses',
+  'last year': 'el año pasado',
+  '{n} years ago': 'hace {n} años',
+  'Admin': 'Admin',
+  'est.': 'est.',
+  'Open': 'Abrir',
+  'Open folder': 'Abrir carpeta',
+  'Open map': 'Abrir mapa',
+  'Open in map': 'Abrir en el mapa',
+  'Select': 'Seleccionar',
+  'Selected': 'Seleccionado',
+  'Clear filter': 'Quitar filtro',
+  'View all': 'Ver todo',
+  'Back': 'Atrás',
+  'Up one level': 'Subir un nivel',
+  'Details': 'Detalles',
+  'Actions': 'Acciones',
+  'Name': 'Nombre',
+  'Category': 'Categoría',
+  'Location': 'Ubicación',
+  'Modified': 'Modificado',
+  'Size': 'Tamaño',
+  'Type': 'Tipo',
+  'Children': 'Elementos',
+  'Share': 'Proporción',
+  'Reveal in Explorer': 'Mostrar en el Explorador',
+  'Copy full path': 'Copiar ruta completa',
+  'Copy path': 'Copiar ruta',
+  'Dismiss notification': 'Descartar notificación',
+  'Cancel': 'Cancelar',
+  'Close': 'Cerrar',
+  'Working…': 'Procesando…',
+
+  /* Categories */
+  Video: 'Vídeo',
+  Audio: 'Audio',
+  Images: 'Imágenes',
+  Documents: 'Documentos',
+  Archives: 'Archivos comprimidos',
+  Development: 'Desarrollo',
+  Applications: 'Aplicaciones',
+  Games: 'Juegos',
+  'App data': 'Datos de aplicaciones',
+  'AI models': 'Modelos de IA',
+  System: 'Sistema',
+  Other: 'Otros',
+  'Docs': 'Documentos',
+  'Dev': 'Desarrollo',
+
+  /* Group kinds */
+  Steam: 'Steam',
+  'Epic Games': 'Epic Games',
+  GOG: 'GOG',
+  EA: 'EA',
+  Ubisoft: 'Ubisoft',
+  Xbox: 'Xbox',
+  'Battle.net': 'Battle.net',
+  Riot: 'Riot',
+  Amazon: 'Amazon',
+  'itch.io': 'itch.io',
+  Project: 'Proyecto',
+  Projects: 'Proyectos',
+  Custom: 'Personalizado',
+
+  /* Welcome */
+  'Welcome': 'Bienvenido',
+  'Local disk explorer': 'Explorador de disco local',
+  'See where your space went.': 'Descubre adónde fue tu espacio.',
+  'Pick a drive or folder. Disk Manager maps every byte by category, surfaces the largest files and lets you reclaim space without leaving the Recycle Bin behind.':
+    'Elige una unidad o carpeta. Disk Manager asigna cada byte a una categoría, muestra los archivos más grandes y te permite recuperar espacio sin renunciar a la Papelera de reciclaje.',
+  'Available drives': 'Unidades disponibles',
+  'or choose a folder': 'o elige una carpeta',
+  'Everything stays on this device. No telemetry, no network requests.':
+    'Todo permanece en este equipo. Sin telemetría ni solicitudes de red.',
+  'Local disk': 'Disco local',
+  'Scan {mount} {label}': 'Analizar {mount} {label}',
+  '{size} total': '{size} en total',
+  'Scan a drive': 'Analizar una unidad',
+  'Choose folder': 'Elegir carpeta',
+  'No snapshot': 'Sin instantánea',
+  'Nothing scanned yet': 'Aún no hay nada analizado',
+  'Choose a drive or folder to build your first snapshot.':
+    'Elige una unidad o carpeta para crear tu primera instantánea.',
+  'No files to list yet': 'Aún no hay archivos que listar',
+  'Run a scan and the 500 largest files will appear here, sortable and ready to clean up.':
+    'Analiza una unidad y los 500 archivos más grandes aparecerán aquí, ordenados y listos para limpiar.',
+  'No smart groups yet': 'Aún no hay grupos inteligentes',
+  'Once a scan finds games, projects or pinned folders, they will be collected here.':
+    'Cuando un análisis encuentre juegos, proyectos o carpetas fijadas, se reunirán aquí.',
+  'The map is empty': 'El mapa está vacío',
+  'A completed scan fills this canvas with a proportional map of everything on disk.':
+    'Un análisis completado llena este lienzo con un mapa proporcional de todo el disco.',
+  'Nothing to clean yet': 'Aún no hay nada que limpiar',
+  'Run a scan and conservative cleanup suggestions will appear here.':
+    'Analiza una unidad y aquí aparecerán sugerencias de limpieza conservadoras.',
+  'No apps to list yet': 'Aún no hay aplicaciones que listar',
+  'Run a scan to match installed applications against the folders on disk.':
+    'Analiza una unidad para vincular las aplicaciones instaladas con las carpetas del disco.',
+
+  /* Overview */
+  'Scanned folder': 'Carpeta analizada',
+  '{size} scanned': '{size} analizados',
+  'on disk': 'en disco',
+  'scanned in {n}s': 'analizado en {n} s',
+  'Local disk {mount}': 'Disco local {mount}',
+  '{pct} used': '{pct} usado',
+  'of {size}': 'de {size}',
+  '{pct} of the disk is used': '{pct} del disco está en uso',
+  'Scanned bytes by category': 'Bytes analizados por categoría',
+  'Categories': 'Categorías',
+  'Largest files': 'Archivos más grandes',
+  'Top {n} of {total} files': 'Los {n} mayores de {total} archivos',
+  'Folders that behave like apps': 'Carpetas que funcionan como aplicaciones',
+  'Bytes': 'Bytes',
+  'Largest': 'Mayores',
+  'Click to filter this category': 'Haz clic para filtrar esta categoría',
+  '{label}, {size}, {pct} of scanned bytes': '{label}, {size}, {pct} de los bytes analizados',
+  'largest item': 'elemento mayor',
+  'largest items': 'elementos mayores',
+  'Scan again': 'Analizar de nuevo',
+
+  /* Files */
+  'All scan results': 'Todos los resultados',
+  'No folder scanned': 'Ninguna carpeta analizada',
+  'indexed': 'indexados',
+  'Search file names...': 'Buscar nombres de archivo...',
+  'Search file names': 'Buscar nombres de archivo',
+  'Clear search': 'Borrar búsqueda',
+  'Filter by category': 'Filtrar por categoría',
+  'Sort files': 'Ordenar archivos',
+  'Sort: Size': 'Ordenar: Tamaño',
+  'Sort: Name': 'Ordenar: Nombre',
+  'Sort: Modified': 'Ordenar: Modificado',
+  'Loading files…': 'Cargando archivos…',
+  'Searching…': 'Buscando…',
+  'No files match this view': 'Ningún archivo coincide con esta vista',
+  'No files indexed yet': 'Aún no hay archivos indexados',
+  'Try a different name, path or category filter.':
+    'Prueba otro nombre, ruta o filtro de categoría.',
+  'Run a scan and the largest files will appear here.':
+    'Analiza una unidad y los archivos más grandes aparecerán aquí.',
+  'Clear filters': 'Borrar filtros',
+
+  /* Folders */
+  'Nothing in this filter': 'Nada en este filtro',
+  'Try another group type or show all detected folders.':
+    'Prueba otro tipo de grupo o muestra todas las carpetas detectadas.',
+  'Show all groups': 'Mostrar todos los grupos',
+  'Mark a folder as a group': 'Marcar una carpeta como grupo',
+  'Filter smart groups': 'Filtrar grupos inteligentes',
+  '{n} of {m} groups': '{n} de {m} grupos',
+  '{n} installed titles': '{n} títulos instalados',
+  '{n} detected workspaces': '{n} espacios de trabajo detectados',
+  '{n} detected workspace': '1 espacio de trabajo detectado',
+  'pinned by you': 'fijados por ti',
+  'of largest': 'del mayor',
+  '{pct} of largest': '{pct} del mayor',
+  'relative size': 'tamaño relativo',
+  '{pct} relative size': '{pct} del tamaño',
+  'Smart groups': 'Grupos inteligentes',
+  'Game libraries, development workspaces and folders you pin yourself — each one is a single element in the map.':
+    'Bibliotecas de juegos, espacios de desarrollo y carpetas que fijes tú: cada una es un solo elemento del mapa.',
+  'Groups are detected from Steam, Epic Games, GOG, EA, Ubisoft, Xbox, Battle.net and project markers such as .git or Cargo.toml.':
+    'Los grupos se detectan en Steam, Epic Games, GOG, EA, Ubisoft, Xbox, Battle.net y marcadores de proyecto como .git o Cargo.toml.',
+  'Mark a project, game library or any folder as a group. It becomes one tile in the map and one card here.':
+    'Marca un proyecto, una biblioteca de juegos o cualquier carpeta como grupo. Se convierte en una ficha del mapa y una tarjeta aquí.',
+
+  /* Cleanup */
+  'Space you can probably get back': 'Espacio que probablemente puedas recuperar',
+  'Conservative suggestions from your snapshot. Nothing is selected automatically; review each item and use the same confirmation as any other deletion.':
+    'Sugerencias conservadoras a partir de tu instantánea. Nada se selecciona automáticamente; revisa cada elemento y usa la misma confirmación que en cualquier otro borrado.',
+  'Select all low risk': 'Seleccionar todo de bajo riesgo',
+  'Potential': 'Potencial',
+  'Low risk': 'Bajo riesgo',
+  'Needs admin': 'Requiere administrador',
+  'Review before deleting': 'Revisa antes de borrar',
+  'of suggestions': 'de las sugerencias',
+  '{pct} of suggestions': '{pct} de las sugerencias',
+  'Filter cleanup suggestions by risk': 'Filtrar sugerencias de limpieza por riesgo',
+  'Medium risk': 'Riesgo medio',
+  'High risk': 'Riesgo alto',
+  'Low': 'Bajo',
+  'Medium': 'Medio',
+  'High': 'Alto',
+  'No cleanup candidates': 'Sin candidatos de limpieza',
+  'No old installers, temporary folders or stale development caches matched the current rules. You can edit the cleanup rules in Settings.':
+    'Ningún instalador antiguo, carpeta temporal o caché de desarrollo obsoleta coincide con las reglas actuales. Puedes editar las reglas de limpieza en Ajustes.',
+  'Suggestions are heuristics. Keep anything you still need; the dry-run switch in Settings previews a batch without touching disk.':
+    'Las sugerencias son heurísticas. Conserva lo que aún necesites; el modo de simulación de Ajustes previsualiza un lote sin tocar el disco.',
+  'User temporary files': 'Archivos temporales del usuario',
+  '%TEMP%: leftover installers, extraction folders and process debris.':
+    '%TEMP%: instaladores sobrantes, carpetas de extracción y restos de procesos.',
+  'Windows temporary files': 'Archivos temporales de Windows',
+  'Shared system temporary folder.': 'Carpeta temporal compartida del sistema.',
+  'Windows Update cache': 'Caché de Windows Update',
+  'Downloaded update payloads that Windows can fetch again.':
+    'Paquetes de actualización descargados que Windows puede volver a obtener.',
+  'Direct3D shader cache': 'Caché de shaders de Direct3D',
+  'Compiled shaders. Games regenerate them on demand.':
+    'Shaders compilados. Los juegos los regeneran cuando hace falta.',
+  'NVIDIA shader cache': 'Caché de shaders de NVIDIA',
+  'AMD shader cache': 'Caché de shaders de AMD',
+  'GPU shader cache. It regenerates automatically.':
+    'Caché de shaders de la GPU. Se regenera automáticamente.',
+  'Chrome cache': 'Caché de Chrome',
+  'Browsing and code cache for Google Chrome.':
+    'Caché de navegación y código de Google Chrome.',
+  'Edge cache': 'Caché de Edge',
+  'Browsing and code cache for Microsoft Edge.':
+    'Caché de navegación y código de Microsoft Edge.',
+  'Untouched node_modules': 'node_modules sin tocar',
+  'Node.js dependencies with no recent activity. Reinstall with npm install.':
+    'Dependencias de Node.js sin actividad reciente. Reinstala con npm install.',
+  'Untouched Rust target': 'target de Rust sin tocar',
+  'Rust build artifacts with no recent activity. Rebuild with cargo build.':
+    'Artefactos de compilación de Rust sin actividad reciente. Recompila con cargo build.',
+  'Old installers in Downloads': 'Instaladores antiguos en Descargas',
+  'Executables and ISO images older than 60 days in Downloads.':
+    'Ejecutables e imágenes ISO con más de 60 días en Descargas.',
+  'Large screen recording. Review it before removing.':
+    'Grabación de pantalla grande. Revísala antes de eliminarla.',
+  'AI model weights. Re-download only if you still need this model.':
+    'Pesos de un modelo de IA. Vuelve a descargarlos solo si aún necesitas este modelo.',
+  'Rust build artifacts. Rebuild with cargo build.':
+    'Artefactos de compilación de Rust. Recompila con cargo build.',
+  'Temporary files left by applications and installers.':
+    'Archivos temporales dejados por aplicaciones e instaladores.',
+  '{n} of {m} suggestions': '{n} de {m} sugerencias',
+  'Select {name}': 'Seleccionar {name}',
+  'Open {name} in map': 'Abrir {name} en el mapa',
+  'Reveal {name}': 'Mostrar {name}',
+
+  /* Apps */
+  'Installed apps': 'Aplicaciones instaladas',
+  'Read from the Windows uninstall registry and matched to your snapshot. Uninstall only runs the vendor command after confirmation.':
+    'Leídas del registro de desinstalación de Windows y vinculadas con tu instantánea. La desinstalación solo ejecuta el comando del fabricante tras confirmarlo.',
+  'Search apps or publishers...': 'Buscar aplicaciones o editores...',
+  'Search installed apps': 'Buscar aplicaciones instaladas',
+  'Known footprint': 'Huella conocida',
+  'Publishers': 'Editores',
+  '{n} matched to the scan': '{n} vinculadas con el análisis',
+  '{pct} of entries measured': '{pct} de las entradas medidas',
+  'From the uninstall registry': 'Del registro de desinstalación',
+  '{n} of {m} apps': '{n} de {m} aplicaciones',
+  'Registry sizes are estimates; matched sizes come from the scan.':
+    'Los tamaños del registro son estimaciones; los vinculados provienen del análisis.',
+  'No matching apps': 'Ninguna aplicación coincide',
+  'No installed apps found': 'No se encontraron aplicaciones instaladas',
+  'Try a different name, publisher or path.':
+    'Prueba otro nombre, editor o ruta.',
+  'The uninstall registry is empty or unreadable on this machine.':
+    'El registro de desinstalación está vacío o no se puede leer en este equipo.',
+  'Unknown publisher': 'Editor desconocido',
+  'Install location not published': 'Ubicación de instalación no publicada',
+  'Installed {date}': 'Instalado el {date}',
+  'Install date unknown': 'Fecha de instalación desconocida',
+  'Open {name} folder': 'Abrir la carpeta de {name}',
+  'Uninstall': 'Desinstalar',
+  'Uninstall application': 'Desinstalar aplicación',
+  'Uninstall {name}?': '¿Desinstalar {name}?',
+  'This launches the vendor\'s uninstaller. It may remove application data, settings and caches outside the scanned folder.':
+    'Esto inicia el desinstalador del fabricante. Puede eliminar datos, ajustes y cachés de la aplicación fuera de la carpeta analizada.',
+  'The command comes from the Windows uninstall registry and is shown before it runs.':
+    'El comando proviene del registro de desinstalación de Windows y se muestra antes de ejecutarse.',
+  'Run uninstaller': 'Ejecutar desinstalador',
+  'Starting…': 'Iniciando…',
+
+  /* Settings */
+  'Preferences': 'Preferencias',
+  'Scan behaviour, custom groups and privacy.':
+    'Comportamiento del análisis, grupos personalizados y privacidad.',
+  'Saved': 'Guardado',
+  'Scanning': 'Analizando',
+  'folders': 'carpetas',
+  '{n} folders': '{n} carpetas',
+  'elapsed': 'transcurridos',
+  '{time}s elapsed': '{time} s transcurridos',
+  '{n} inaccessible items': '{n} elementos inaccesibles',
+  'Scan settings': 'Análisis',
+  'Trade speed for how much of the machine the scan may use.':
+    'Intercambia velocidad por cuánta capacidad del equipo puede usar el análisis.',
+  'Worker threads': 'Hilos de trabajo',
+  'Parallel directory walks. Auto uses half the logical CPUs.':
+    'Recorridos de directorios en paralelo. Automático usa la mitad de las CPU lógicas.',
+  'Auto': 'Automático',
+  'Automatic worker threads': 'Hilos de trabajo automáticos',
+  'Worker thread count': 'Número de hilos de trabajo',
+  'Auto · {n} threads': 'Automático · {n} hilos',
+  '{n} threads': '{n} hilos',
+  'Gentle scan': 'Análisis suave',
+  'Throttles I/O between directory batches so the rest of the system stays responsive.':
+    'Limita la E/S entre lotes de directorios para que el resto del sistema siga respondiendo.',
+  'Collapse groups by default': 'Contraer grupos por defecto',
+  'Show detected games and projects as a single tile when the map opens.':
+    'Muestra los juegos y proyectos detectados como una sola ficha al abrir el mapa.',
+  'Size on disk (allocated)': 'Tamaño en disco (asignado)',
+  'Cluster-rounded and compressed sizes instead of logical file lengths. Applies to the next scan.':
+    'Tamaños redondeados por clúster y comprimidos en lugar de longitudes lógicas. Se aplica al próximo análisis.',
+  'Measure size on disk': 'Medir el tamaño en disco',
+  'Deduplicate hard links': 'Deduplicar enlaces duros',
+  'Count a file with several hard links once. Applies to the next scan.':
+    'Cuenta una sola vez un archivo con varios enlaces duros. Se aplica al próximo análisis.',
+  'Custom groups': 'Grupos personalizados',
+  'Folders you want treated as a single app-like unit.':
+    'Carpetas que quieres tratar como una sola unidad tipo aplicación.',
+  'Add folder': 'Añadir carpeta',
+  'No custom groups yet. Pin any folder to make it a first-class tile.':
+    'Aún no hay grupos personalizados. Fija cualquier carpeta para convertirla en una ficha de primer nivel.',
+  'Remove group': 'Quitar grupo',
+  'Remove custom group {path}': 'Quitar el grupo personalizado {path}',
+  'Rules': 'Reglas',
+  'Optional TOML overrides for categories, groups, protection and cleanup.':
+    'Anulaciones TOML opcionales para categorías, grupos, protección y limpieza.',
+  'Reload': 'Recargar',
+  'Loading rules…': 'Cargando reglas…',
+  'Open rules folder': 'Abrir carpeta de reglas',
+  'Changes apply on the next scan.': 'Los cambios se aplican en el próximo análisis.',
+  '{categories} category rules · {groups} group rules · {protected} protected · {cleanup} cleanup':
+    '{categories} reglas de categoría · {groups} de grupo · {protected} protegidas · {cleanup} de limpieza',
+  'Everything stays local.': 'Todo permanece local.',
+  'Disk Manager reads the filesystem directly on this machine. There is no cloud sync, no account and no telemetry.':
+    'Disk Manager lee el sistema de archivos directamente en este equipo. Sin sincronización en la nube, sin cuenta y sin telemetría.',
+  'Network access': 'Acceso a la red',
+  'None': 'Ninguno',
+  'Telemetry': 'Telemetría',
+  'Off': 'Desactivada',
+  'Settings file': 'Archivo de ajustes',
+  'Safe by default.': 'Seguro por defecto.',
+  'Recycle Bin by default. Permanent deletion requires typing DELETE; protected paths are refused.':
+    'Papelera de reciclaje por defecto. El borrado permanente exige escribir DELETE; las rutas protegidas se rechazan.',
+  'Items move to the Recycle Bin unless you explicitly choose permanent delete.':
+    'Los elementos van a la Papelera salvo que elijas explícitamente el borrado permanente.',
+  'The scan root and rule-protected system folders can never be removed.':
+    'La raíz del análisis y las carpetas del sistema protegidas por reglas nunca se pueden eliminar.',
+  'Locked files are reported individually, not silently skipped.':
+    'Los archivos bloqueados se notifican individualmente, no se omiten en silencio.',
+  'Dry run': 'Simulación',
+  'Simulate deletions without touching disk.':
+    'Simula borrados sin tocar el disco.',
+  'Protected paths': 'Rutas protegidas',
+  'No extra paths. The rules protect system folders by default.':
+    'Sin rutas adicionales. Las reglas protegen las carpetas del sistema por defecto.',
+  'Remove protected path {path}': 'Quitar la ruta protegida {path}',
+  'Open actions log': 'Abrir registro de acciones',
+  'Runtime': 'Entorno',
+  'Browser demo': 'Demo del navegador',
+  'Last root': 'Última raíz',
+  'Language': 'Idioma',
+  'Interface language': 'Idioma de la interfaz',
+  'English': 'Inglés',
+  'Español': 'Español',
+  'Spanish': 'Español',
+  'Choose the language used across the interface. It applies immediately.':
+    'Elige el idioma de toda la interfaz. Se aplica de inmediato.',
+  'v0.1.0 · local-only Windows disk explorer':
+    'v0.1.0 · explorador de disco local para Windows',
+
+  /* Details panel */
+  'Selected item': 'Elemento seleccionado',
+  'Preview': 'Vista previa',
+  'Top smart group': 'Grupo inteligente principal',
+  'Storage health': 'Salud del almacenamiento',
+  'Good': 'Bueno',
+  'Scanned coverage': 'Cobertura analizada',
+  'Scan time': 'Tiempo de análisis',
+  'Access errors': 'Errores de acceso',
+  'of used': 'de lo usado',
+  '{pct} of used': '{pct} de lo usado',
+  '{size} used': '{size} usados',
+  '{pct} of groups': '{pct} de los grupos',
+  'Deletions go to the Recycle Bin. The scan root is protected.':
+    'Los borrados van a la Papelera. La raíz del análisis está protegida.',
+  'Nothing to preview': 'Nada que previsualizar',
+  'Run a scan to populate this panel.':
+    'Analiza una unidad para llenar este panel.',
+  'No file selected': 'Ningún archivo seleccionado',
+  'Choose a row to inspect its size, location and actions. You can select several files and remove them together.':
+    'Elige una fila para ver su tamaño, ubicación y acciones. Puedes seleccionar varios archivos y quitarlos juntos.',
+  'Select a row': 'Seleccionar una fila',
+  'Click': 'Clic',
+  'Add to selection': 'Añadir a la selección',
+  'Select a range': 'Seleccionar un rango',
+  'Recycle Bin only. The scan root can never be selected.':
+    'Solo Papelera de reciclaje. La raíz del análisis nunca se puede seleccionar.',
+  'Item details': 'Detalles del elemento',
+  'Move selected items to Recycle Bin': 'Mover los elementos seleccionados a la Papelera',
+  'Reveal {name} in Explorer': 'Mostrar {name} en el Explorador',
+  'Move {name} to Recycle Bin': 'Mover {name} a la Papelera',
+
+  /* Map */
+  'Treemap path': 'Ruta del mapa',
+  'Collapse smart groups into one tile': 'Contraer los grupos inteligentes en una ficha',
+  'Collapse smart groups': 'Contraer grupos inteligentes',
+  'Toggle details': 'Mostrar u ocultar detalles',
+  'Export SVG': 'Exportar SVG',
+  'Export map as SVG': 'Exportar el mapa como SVG',
+  'Filter map by category': 'Filtrar el mapa por categoría',
+  'Storage treemap': 'Mapa de almacenamiento',
+  'Use arrow keys to move between tiles. Press Space to select, Enter to open a folder, Escape to clear the selection.':
+    'Usa las flechas para moverte entre fichas. Pulsa Espacio para seleccionar, Intro para abrir una carpeta y Escape para limpiar la selección.',
+  'This folder has no visible children. Go up a level or run another scan.':
+    'Esta carpeta no tiene elementos visibles. Sube un nivel o realiza otro análisis.',
+  'Hover or select a tile to inspect it.':
+    'Pasa el cursor o selecciona una ficha para inspeccionarla.',
+  'hidden: {size} in {n} items': 'oculto: {size} en {n} elementos',
+  'hidden: {size} in {n} item': 'oculto: {size} en 1 elemento',
+  'Click to select · Double-click to open': 'Clic para seleccionar · Doble clic para abrir',
+  'Click to select': 'Clic para seleccionar',
+  'Hovered item': 'Elemento bajo el cursor',
+  'Current folder': 'Carpeta actual',
+  'Smart group': 'Grupo inteligente',
+  'Scan root': 'Raíz del análisis',
+  'Scan root · protected': 'Raíz del análisis · protegida',
+  'Could not load this folder': 'No se pudo cargar esta carpeta',
+  'Export failed': 'Error al exportar',
+  'The map could not be exported right now.':
+    'El mapa no se pudo exportar en este momento.',
+  'Map exported': 'Mapa exportado',
+  'The current map was saved as a standalone SVG.':
+    'El mapa actual se guardó como un SVG independiente.',
+
+  /* Delete modal */
+  'Confirm cleanup': 'Confirmar limpieza',
+  'Delete {n} items?': '¿Borrar {n} elementos?',
+  'Delete {n} item?': '¿Borrar 1 elemento?',
+  'will be freed.': 'se liberarán.',
+  'Deletion mode': 'Modo de borrado',
+  'Recycle Bin': 'Papelera de reciclaje',
+  'Recoverable. Recommended.': 'Recuperable. Recomendado.',
+  'Delete permanently': 'Borrar permanentemente',
+  'Cannot be undone.': 'No se puede deshacer.',
+  'Dry run is on. No files will be touched.':
+    'La simulación está activa. No se tocará ningún archivo.',
+  '+ {n} more items': '+ {n} elementos más',
+  '+ {n} more item': '+ 1 elemento más',
+  'Type DELETE to confirm this cannot be undone.':
+    'Escribe DELETE para confirmar que esto no se puede deshacer.',
+  'Recoverable from the Recycle Bin. The scan root is protected.':
+    'Recuperable desde la Papelera. La raíz del análisis está protegida.',
+  'Simulate permanent delete': 'Simular borrado permanente',
+  'Simulate move': 'Simular movimiento',
+  'Simulate deletion of {n} items?': '¿Simular el borrado de {n} elementos?',
+  'Simulate deletion of {n} item?': '¿Simular el borrado de 1 elemento?',
+  'Permanently delete {n} items?': '¿Borrar permanentemente {n} elementos?',
+  'Permanently delete {n} item?': '¿Borrar permanentemente 1 elemento?',
+  'Move {n} items to the Recycle Bin?': '¿Mover {n} elementos a la Papelera?',
+  'Move {n} item to the Recycle Bin?': '¿Mover 1 elemento a la Papelera?',
+  'This is a dry run.': 'Esta es una simulación.',
+  'Everything can be restored from the Recycle Bin.':
+    'Todo se puede restaurar desde la Papelera.',
+  'Dry run is on: no filesystem changes will be made. The scan root is protected.':
+    'La simulación está activa: no se hará ningún cambio en el sistema de archivos. La raíz del análisis está protegida.',
+  'Permanent deletion cannot be undone. Protected paths and the scan root are blocked.':
+    'El borrado permanente no se puede deshacer. Las rutas protegidas y la raíz del análisis están bloqueadas.',
+
+  /* Toasts and flows */
+  'Could not add group': 'No se pudo añadir el grupo',
+  'Group added': 'Grupo añadido',
+  '{path} now behaves like an app.': '{path} ahora funciona como una aplicación.',
+  'Group removed': 'Grupo eliminado',
+  'Could not remove group': 'No se pudo quitar el grupo',
+  'Dry run: {size} would be freed': 'Simulación: se liberarían {size}',
+  '{n} items were not touched.': '{n} elementos no se tocaron.',
+  '{n} item was not touched.': '{n} elemento no se tocó.',
+  'Freed {size}': '{size} liberados',
+  '{n} items were {action}.': '{n} elementos {action}.',
+  '{n} item was {action}.': '{n} elemento {action}.',
+  'moved to the Recycle Bin': 'movidos a la Papelera',
+  'permanently deleted': 'borrados permanentemente',
+  'not removed': 'no eliminados',
+  '{n} items were not removed': '{n} elementos no se eliminaron',
+  '{n} item was not removed': '{n} elemento no se eliminó',
+  'The item may be locked or already gone.':
+    'El elemento puede estar bloqueado o ya no existir.',
+  'Deletion failed': 'Error al borrar',
+  'Protected item': 'Elemento protegido',
+  'The scan root cannot be deleted.': 'La raíz del análisis no se puede borrar.',
+  'Rules need attention': 'Las reglas necesitan atención',
+  'Rules reloaded': 'Reglas recargadas',
+  'Could not read rules': 'No se pudieron leer las reglas',
+  'Rules folder opened': 'Carpeta de reglas abierta',
+  'Edit the TOML files, then rescan.': 'Edita los archivos TOML y vuelve a analizar.',
+  'Could not open the rules folder': 'No se pudo abrir la carpeta de reglas',
+  'Path protected': 'Ruta protegida',
+  'Deletions under this path are now blocked.':
+    'Los borrados bajo esta ruta ahora están bloqueados.',
+  'Could not protect the folder': 'No se pudo proteger la carpeta',
+  'Protection removed': 'Protección eliminada',
+  'Could not remove the protection': 'No se pudo quitar la protección',
+  'Could not open the actions log': 'No se pudo abrir el registro de acciones',
+  'Folder picker failed': 'Error al elegir la carpeta',
+  'Path copied': 'Ruta copiada',
+  'Could not copy path': 'No se pudo copiar la ruta',
+  'Clipboard access is not available.': 'El acceso al portapapeles no está disponible.',
+  'Demo mode': 'Modo demo',
+  'Would reveal {path} in Explorer.': 'Se mostraría {path} en el Explorador.',
+  'Would open {name} with its default app.':
+    'Se abriría {name} con su aplicación predeterminada.',
+  'Could not reveal item': 'No se pudo mostrar el elemento',
+  'Could not open item': 'No se pudo abrir el elemento',
+  'Uninstaller started': 'Desinstalador iniciado',
+  '{name} is being removed by its own uninstaller.':
+    '{name} se está eliminando con su propio desinstalador.',
+  'Could not start uninstaller': 'No se pudo iniciar el desinstalador',
+  'Logical sizes': 'Tamaños lógicos',
+  'Size on disk': 'Tamaño en disco',
+  'Rescan to apply the new measurement.':
+    'Vuelve a analizar para aplicar la nueva medición.',
+  'Language changed': 'Idioma cambiado',
+  'The interface is now in Spanish.': 'La interfaz ahora está en español.',
+  'The interface is now in English.': 'La interfaz ahora está en inglés.',
+};
+
+let language: Language = 'es';
+
+/** English overrides for keys whose source form needs plural variants. */
+const EN: Record<string, string> = {
+  'selected.one': 'selected',
+  'selected.many': 'selected',
+};
+
+export function getLanguage(): Language {
+  return language;
+}
+
+export function setLanguage(next: Language): void {
+  language = next === 'es' ? 'es' : 'en';
+}
+
+export function locale(): string {
+  return language === 'es' ? 'es-ES' : 'en-US';
+}
+
+/** Translate an English source string, substituting `{name}` placeholders. */
+export function t(message: string, params?: Record<string, string | number>): string {
+  let output = language === 'es' ? (ES[message] ?? message) : (EN[message] ?? message);
+  if (params) {
+    for (const [key, value] of Object.entries(params)) {
+      output = output.split(`{${key}}`).join(String(value));
+    }
+  }
+  return output;
+}

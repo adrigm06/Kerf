@@ -1,4 +1,4 @@
-import { CATEGORIES, CATEGORY_ORDER, categoryColor, categoryLabel } from '../catalog';
+import { CATEGORY_ORDER, categoryColor, categoryLabel } from '../catalog';
 import {
   escapeHtml,
   formatBytes,
@@ -7,6 +7,7 @@ import {
   relativeTime,
 } from '../format';
 import { categoryIcon, icon } from '../icons';
+import { t } from '../i18n';
 import { selection } from '../store';
 import { state } from '../state';
 import type { Category, FileItem, SortKey } from '../types';
@@ -27,7 +28,7 @@ function fileTableRow(item: FileItem, index: number): string {
   const selected = selection.has(item.id);
   return `<tr class="${selected ? 'is-selected' : ''}" data-row-id="${item.id}" data-row-index="${index}" tabindex="0" aria-selected="${selected}">
     <td class="cell-check">
-      <button type="button" class="check${selected ? ' is-checked' : ''}" role="checkbox" aria-checked="${selected}" aria-label="Select ${escapeHtml(item.name)}" data-action="toggle-select" data-id="${item.id}">
+      <button type="button" class="check${selected ? ' is-checked' : ''}" role="checkbox" aria-checked="${selected}" aria-label="${escapeHtml(t('Select {name}', { name: item.name }))}" data-action="toggle-select" data-id="${item.id}">
         ${icon('check', { size: 11 })}
       </button>
     </td>
@@ -45,10 +46,10 @@ function fileTableRow(item: FileItem, index: number): string {
     <td class="cell-size">${formatBytes(item.size)}</td>
     <td class="cell-actions">
       <span class="row-actions">
-        <button type="button" class="row-action" data-action="reveal-item" data-id="${item.id}" aria-label="Reveal ${escapeHtml(item.name)} in Explorer" title="Reveal in Explorer">
+        <button type="button" class="row-action" data-action="reveal-item" data-id="${item.id}" aria-label="${escapeHtml(t('Reveal {name} in Explorer', { name: item.name }))}" title="${escapeHtml(t('Reveal in Explorer'))}">
           ${icon('external-link', { size: 14 })}
         </button>
-        <button type="button" class="row-action danger" data-action="delete-item" data-id="${item.id}" aria-label="Move ${escapeHtml(item.name)} to Recycle Bin" title="Move to Recycle Bin">
+        <button type="button" class="row-action danger" data-action="delete-item" data-id="${item.id}" aria-label="${escapeHtml(t('Move {name} to Recycle Bin', { name: item.name }))}" title="${escapeHtml(t('Move to Recycle Bin'))}">
           ${icon('trash', { size: 14 })}
         </button>
       </span>
@@ -71,7 +72,7 @@ function skeletonRows(): string {
 export function renderFilesResults(): string {
   if (state.filesLoading && !state.filesLoaded) {
     return `<div class="table-scroll" aria-busy="true">
-      <table class="files-table" aria-label="Largest files">
+      <table class="files-table" aria-label="${escapeHtml(t('Largest files'))}">
         ${tableHead()}
         <tbody>${skeletonRows()}</tbody>
       </table>
@@ -82,14 +83,14 @@ export function renderFilesResults(): string {
     const hasFilter = Boolean(state.filesQuery.trim()) || state.filesCategory !== 'all';
     return `<div class="files-empty">
       <span class="files-empty-icon">${icon(hasFilter ? 'search' : 'file', { size: 22 })}</span>
-      <h2>${hasFilter ? 'No files match this view' : 'No files indexed yet'}</h2>
-      <p>${hasFilter ? 'Try a different name, path or category filter.' : 'Run a scan and the largest files will appear here.'}</p>
-      ${hasFilter ? `<button type="button" class="btn btn-secondary btn-sm" data-action="files-clear">${icon('x', { size: 13 })}<span>Clear filters</span></button>` : ''}
+      <h2>${escapeHtml(t(hasFilter ? 'No files match this view' : 'No files indexed yet'))}</h2>
+      <p>${escapeHtml(t(hasFilter ? 'Try a different name, path or category filter.' : 'Run a scan and the largest files will appear here.'))}</p>
+      ${hasFilter ? `<button type="button" class="btn btn-secondary btn-sm" data-action="files-clear">${icon('x', { size: 13 })}<span>${escapeHtml(t('Clear filters'))}</span></button>` : ''}
     </div>`;
   }
 
   return `<div class="table-scroll" aria-busy="${state.filesLoading}">
-    <table class="files-table" aria-label="Largest files">
+    <table class="files-table" aria-label="${escapeHtml(t('Largest files'))}">
       ${tableHead()}
       <tbody>
         ${state.files.map((item, index) => fileTableRow(item, index)).join('')}
@@ -101,39 +102,39 @@ export function renderFilesResults(): string {
 function tableHead(): string {
   return `<thead>
     <tr>
-      <th class="cell-check" scope="col"><span class="sr-only">Select</span></th>
-      <th class="cell-name" scope="col">Name</th>
-      <th class="cell-category" scope="col">Category</th>
-      <th class="cell-location" scope="col">Location</th>
-      <th class="cell-modified" scope="col">Modified</th>
-      <th class="cell-size" scope="col">Size</th>
-      <th class="cell-actions" scope="col"><span class="sr-only">Actions</span></th>
+      <th class="cell-check" scope="col"><span class="sr-only">${escapeHtml(t('Select'))}</span></th>
+      <th class="cell-name" scope="col">${escapeHtml(t('Name'))}</th>
+      <th class="cell-category" scope="col">${escapeHtml(t('Category'))}</th>
+      <th class="cell-location" scope="col">${escapeHtml(t('Location'))}</th>
+      <th class="cell-modified" scope="col">${escapeHtml(t('Modified'))}</th>
+      <th class="cell-size" scope="col">${escapeHtml(t('Size'))}</th>
+      <th class="cell-actions" scope="col"><span class="sr-only">${escapeHtml(t('Actions'))}</span></th>
     </tr>
   </thead>`;
 }
 
 function resultSummary(): string {
-  if (state.filesLoading && !state.filesLoaded) return 'Loading files…';
+  if (state.filesLoading && !state.filesLoaded) return t('Loading files…');
   const total = state.files.reduce((sum, file) => sum + file.size, 0);
   const count = state.files.length;
-  return `${formatCount(count)} ${count === 1 ? 'file' : 'files'} · ${formatBytes(total)}`;
+  return `${formatCount(count)} ${t(count === 1 ? 'file' : 'files')} · ${formatBytes(total)}`;
 }
 
 function categoryOptions(): string {
   return [
-    `<option value="all"${state.filesCategory === 'all' ? ' selected' : ''}>All categories</option>`,
+    `<option value="all"${state.filesCategory === 'all' ? ' selected' : ''}>${escapeHtml(t('All categories'))}</option>`,
     ...CATEGORY_ORDER.map(
       (category) =>
-        `<option value="${category}"${state.filesCategory === category ? ' selected' : ''}>${escapeHtml(CATEGORIES[category].label)}</option>`,
+        `<option value="${category}"${state.filesCategory === category ? ' selected' : ''}>${escapeHtml(categoryLabel(category))}</option>`,
     ),
   ].join('');
 }
 
 function sortOptions(): string {
   const options: { value: SortKey; label: string }[] = [
-    { value: 'size', label: 'Sort: Size' },
-    { value: 'name', label: 'Sort: Name' },
-    { value: 'modified', label: 'Sort: Modified' },
+    { value: 'size', label: t('Sort: Size') },
+    { value: 'name', label: t('Sort: Name') },
+    { value: 'modified', label: t('Sort: Modified') },
   ];
   return options
     .map(
@@ -146,33 +147,33 @@ function sortOptions(): string {
 export function renderFiles(): string {
   const overview = state.overview;
   const selected = selection.last;
-  const root = overview?.summary.root ?? 'No folder scanned';
+  const root = overview?.summary.root ?? t('No folder scanned');
   const totalFiles = overview ? formatCount(overview.summary.files) : '0';
   const totalBytes = overview ? formatBytes(overview.summary.totalBytes) : '—';
 
-  return `<section class="view view-files" aria-label="Files">
+  return `<section class="view view-files" aria-label="${escapeHtml(t('Files'))}">
     <div class="page-head files-head">
       <div>
-        <div class="eyebrow">All scan results</div>
-        <h1 class="page-title">Files</h1>
+        <div class="eyebrow">${escapeHtml(t('All scan results'))}</div>
+        <h1 class="page-title">${escapeHtml(t('Files'))}</h1>
         <p class="page-subtitle" title="${escapeHtml(root)}">${escapeHtml(root)}</p>
       </div>
-      <div class="page-meta">${totalFiles} files · ${totalBytes} indexed</div>
+      <div class="page-meta">${totalFiles} ${escapeHtml(t('files'))} · ${totalBytes} ${escapeHtml(t('indexed'))}</div>
     </div>
 
     <div class="files-toolbar">
       <label class="search-field" for="files-search">
         ${icon('search', { size: 15, class: 'search-icon' })}
-        <input id="files-search" type="search" autocomplete="off" spellcheck="false" placeholder="Search file names..." value="${escapeHtml(state.filesQuery)}" aria-label="Search file names" />
-        <button type="button" class="search-clear${state.filesQuery ? '' : ' is-hidden'}" data-action="files-clear-search" aria-label="Clear search">${icon('x', { size: 12 })}</button>
+        <input id="files-search" type="search" autocomplete="off" spellcheck="false" placeholder="${escapeHtml(t('Search file names...'))}" value="${escapeHtml(state.filesQuery)}" aria-label="${escapeHtml(t('Search file names'))}" />
+        <button type="button" class="search-clear${state.filesQuery ? '' : ' is-hidden'}" data-action="files-clear-search" aria-label="${escapeHtml(t('Clear search'))}">${icon('x', { size: 12 })}</button>
         <kbd class="search-kbd">Ctrl F</kbd>
       </label>
       <div class="select-wrap">
-        <select id="files-category" aria-label="Filter by category">${categoryOptions()}</select>
+        <select id="files-category" aria-label="${escapeHtml(t('Filter by category'))}">${categoryOptions()}</select>
         ${icon('chevron-down', { size: 13, class: 'select-chevron' })}
       </div>
       <div class="select-wrap">
-        <select id="files-sort" aria-label="Sort files">${sortOptions()}</select>
+        <select id="files-sort" aria-label="${escapeHtml(t('Sort files'))}">${sortOptions()}</select>
         ${icon('chevron-down', { size: 13, class: 'select-chevron' })}
       </div>
       <div class="result-count" id="files-count" aria-live="polite">${resultSummary()}</div>

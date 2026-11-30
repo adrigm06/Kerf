@@ -1,5 +1,6 @@
-import { escapeHtml, formatBytes, plural } from '../format';
+import { escapeHtml, formatBytes } from '../format';
 import { icon } from '../icons';
+import { t } from '../i18n';
 import type { AppItem, DeleteMode, SelectableItem } from '../types';
 
 interface ModalOptions {
@@ -41,30 +42,30 @@ export function openDeleteModal(items: SelectableItem[], options: ModalOptions):
       <div class="modal-head">
         <span class="modal-icon danger">${icon('trash', { size: 18 })}</span>
         <div>
-          <div class="eyebrow">Confirm cleanup</div>
-          <h2 id="delete-modal-title">Delete ${items.length} ${plural(items.length, 'item')}?</h2>
+          <div class="eyebrow">${escapeHtml(t('Confirm cleanup'))}</div>
+          <h2 id="delete-modal-title">${escapeHtml(t('Delete {n} items?', { n: items.length }))}</h2>
         </div>
-        <button type="button" class="icon-btn modal-close" data-modal-cancel aria-label="Close">${icon('x', { size: 14 })}</button>
+        <button type="button" class="icon-btn modal-close" data-modal-cancel aria-label="${escapeHtml(t('Close'))}">${icon('x', { size: 14 })}</button>
       </div>
       <div class="modal-body" id="delete-modal-desc">
-        <p class="delete-summary"><strong>${formatBytes(total)}</strong> will be freed.</p>
-        <div class="delete-modes" role="radiogroup" aria-label="Deletion mode">
+        <p class="delete-summary"><strong>${formatBytes(total)}</strong> ${escapeHtml(t('will be freed.'))}</p>
+        <div class="delete-modes" role="radiogroup" aria-label="${escapeHtml(t('Deletion mode'))}">
           <button type="button" class="delete-mode is-active" role="radio" aria-checked="true" data-delete-mode="trash">
             <span class="delete-mode-icon">${icon('rotate-cw', { size: 16 })}</span>
             <span class="delete-mode-copy">
-              <strong>Recycle Bin</strong>
-              <span>Recoverable. Recommended.</span>
+              <strong>${escapeHtml(t('Recycle Bin'))}</strong>
+              <span>${escapeHtml(t('Recoverable. Recommended.'))}</span>
             </span>
           </button>
           <button type="button" class="delete-mode mode-danger" role="radio" aria-checked="false" data-delete-mode="permanent">
             <span class="delete-mode-icon">${icon('alert-triangle', { size: 16 })}</span>
             <span class="delete-mode-copy">
-              <strong>Delete permanently</strong>
-              <span>Cannot be undone.</span>
+              <strong>${escapeHtml(t('Delete permanently'))}</strong>
+              <span>${escapeHtml(t('Cannot be undone.'))}</span>
             </span>
           </button>
         </div>
-        ${dryRun ? `<div class="dry-run-banner">${icon('eye', { size: 13 })}<span>Dry run is on. No files will be touched.</span></div>` : ''}
+        ${dryRun ? `<div class="dry-run-banner">${icon('eye', { size: 13 })}<span>${escapeHtml(t('Dry run is on. No files will be touched.'))}</span></div>` : ''}
         <ul class="delete-list">
           ${visible
             .map(
@@ -74,17 +75,17 @@ export function openDeleteModal(items: SelectableItem[], options: ModalOptions):
               </li>`,
             )
             .join('')}
-          ${items.length > visible.length ? `<li class="delete-more">+ ${items.length - visible.length} more ${plural(items.length - visible.length, 'item')}</li>` : ''}
+          ${items.length > visible.length ? `<li class="delete-more">${escapeHtml(t(items.length - visible.length === 1 ? '+ {n} more item' : '+ {n} more items', { n: items.length - visible.length }))}</li>` : ''}
         </ul>
         <div class="permanent-confirm" hidden>
-          <label for="delete-confirm-input">Type <strong>DELETE</strong> to confirm this cannot be undone.</label>
+          <label for="delete-confirm-input">${escapeHtml(t('Type DELETE to confirm this cannot be undone.'))}</label>
           <input id="delete-confirm-input" class="delete-confirm-input" type="text" autocomplete="off" spellcheck="false" placeholder="DELETE" data-delete-confirm-input />
         </div>
-        <p class="delete-note">${icon('shield-check', { size: 13 })}<span data-delete-note>Recoverable from the Recycle Bin. The scan root is protected.</span></p>
+        <p class="delete-note">${icon('shield-check', { size: 13 })}<span data-delete-note>${escapeHtml(t('Recoverable from the Recycle Bin. The scan root is protected.'))}</span></p>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" data-modal-cancel>Cancel</button>
-        <button type="button" class="btn btn-danger" data-modal-confirm>${icon('trash', { size: 14 })}<span>Move to Recycle Bin</span></button>
+        <button type="button" class="btn btn-secondary" data-modal-cancel>${escapeHtml(t('Cancel'))}</button>
+        <button type="button" class="btn btn-danger" data-modal-confirm>${icon('trash', { size: 14 })}<span>${escapeHtml(t('Move to Recycle Bin'))}</span></button>
       </div>
     </div>
   </div>`;
@@ -123,24 +124,25 @@ export function openDeleteModal(items: SelectableItem[], options: ModalOptions):
 
   const confirmLabel = (): string => {
     if (dryRun) {
-      return state.mode === 'permanent' ? 'Simulate permanent delete' : 'Simulate move';
+      return state.mode === 'permanent' ? t('Simulate permanent delete') : t('Simulate move');
     }
-    return state.mode === 'permanent' ? 'Delete permanently' : 'Move to Recycle Bin';
+    return state.mode === 'permanent' ? t('Delete permanently') : t('Move to Recycle Bin');
   };
 
   const refresh = (): void => {
     const permanent = state.mode === 'permanent';
+    const count = items.length;
     title.textContent = dryRun
-      ? `Simulate deletion of ${items.length} ${plural(items.length, 'item')}?`
+      ? t(count === 1 ? 'Simulate deletion of {n} item?' : 'Simulate deletion of {n} items?', { n: count })
       : permanent
-        ? `Permanently delete ${items.length} ${plural(items.length, 'item')}?`
-        : `Move ${items.length} ${plural(items.length, 'item')} to the Recycle Bin?`;
-    summary.innerHTML = `<strong>${formatBytes(total)}</strong> will be freed. ${dryRun ? 'This is a dry run.' : permanent ? 'This cannot be undone.' : 'Everything can be restored from the Recycle Bin.'}`;
+        ? t(count === 1 ? 'Permanently delete {n} item?' : 'Permanently delete {n} items?', { n: count })
+        : t(count === 1 ? 'Move {n} item to the Recycle Bin?' : 'Move {n} items to the Recycle Bin?', { n: count });
+    summary.innerHTML = `<strong>${formatBytes(total)}</strong> ${escapeHtml(t('will be freed.'))} ${escapeHtml(t(dryRun ? 'This is a dry run.' : permanent ? 'This cannot be undone.' : 'Everything can be restored from the Recycle Bin.'))}`;
     note.textContent = dryRun
-      ? 'Dry run is on: no filesystem changes will be made. The scan root is protected.'
+      ? t('Dry run is on: no filesystem changes will be made. The scan root is protected.')
       : permanent
-        ? 'Permanent deletion cannot be undone. Protected paths and the scan root are blocked.'
-        : 'Recoverable from the Recycle Bin. The scan root is protected.';
+        ? t('Permanent deletion cannot be undone. Protected paths and the scan root are blocked.')
+        : t('Recoverable from the Recycle Bin. The scan root is protected.');
     for (const button of modeButtons) {
       const active = button.dataset.deleteMode === state.mode;
       button.classList.toggle('is-active', active);
@@ -174,7 +176,7 @@ export function openDeleteModal(items: SelectableItem[], options: ModalOptions):
     state.loading = true;
     confirmButton.disabled = true;
     confirmButton.classList.add('is-loading');
-    confirmButton.innerHTML = `<span class="button-spinner" aria-hidden="true"></span><span>Working…</span>`;
+    confirmButton.innerHTML = `<span class="button-spinner" aria-hidden="true"></span><span>${escapeHtml(t('Working…'))}</span>`;
     try {
       await state.onConfirm(state.mode);
       state.loading = false;
@@ -248,20 +250,20 @@ export function openUninstallModal(app: AppItem, onConfirm: () => Promise<void>)
       <div class="modal-head">
         <span class="modal-icon danger">${icon('alert-triangle', { size: 18 })}</span>
         <div>
-          <div class="eyebrow">Uninstall application</div>
-          <h2 id="uninstall-title">Uninstall ${escapeHtml(app.name)}?</h2>
+          <div class="eyebrow">${escapeHtml(t('Uninstall application'))}</div>
+          <h2 id="uninstall-title">${escapeHtml(t('Uninstall {name}?', { name: app.name }))}</h2>
         </div>
-        <button type="button" class="icon-btn modal-close" data-modal-cancel aria-label="Close">${icon('x', { size: 14 })}</button>
+        <button type="button" class="icon-btn modal-close" data-modal-cancel aria-label="${escapeHtml(t('Close'))}">${icon('x', { size: 14 })}</button>
       </div>
       <div class="modal-body">
         <p class="delete-summary"><strong>${escapeHtml(app.name)}</strong>${app.version ? ` ${escapeHtml(app.version)}` : ''}${app.publisher ? ` · ${escapeHtml(app.publisher)}` : ''}</p>
-        <p class="uninstall-copy">This launches the vendor's uninstaller. It may remove application data, settings and caches outside the scanned folder.</p>
+        <p class="uninstall-copy">${escapeHtml(t('This launches the vendor\'s uninstaller. It may remove application data, settings and caches outside the scanned folder.'))}</p>
         <div class="uninstall-command" title="${escapeHtml(app.uninstallString)}">${escapeHtml(app.uninstallString)}</div>
-        <p class="delete-note">${icon('shield-check', { size: 13 })}<span>The command comes from the Windows uninstall registry and is shown before it runs.</span></p>
+        <p class="delete-note">${icon('shield-check', { size: 13 })}<span>${escapeHtml(t('The command comes from the Windows uninstall registry and is shown before it runs.'))}</span></p>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" data-modal-cancel>Cancel</button>
-        <button type="button" class="btn btn-danger" data-modal-confirm>${icon('trash', { size: 14 })}<span>Run uninstaller</span></button>
+        <button type="button" class="btn btn-secondary" data-modal-cancel>${escapeHtml(t('Cancel'))}</button>
+        <button type="button" class="btn btn-danger" data-modal-confirm>${icon('trash', { size: 14 })}<span>${escapeHtml(t('Run uninstaller'))}</span></button>
       </div>
     </div>
   </div>`;
@@ -300,7 +302,7 @@ export function openUninstallModal(app: AppItem, onConfirm: () => Promise<void>)
   confirmButton.addEventListener('click', async () => {
     confirmButton.disabled = true;
     confirmButton.classList.add('is-loading');
-    confirmButton.innerHTML = `<span class="button-spinner" aria-hidden="true"></span><span>Starting…</span>`;
+    confirmButton.innerHTML = `<span class="button-spinner" aria-hidden="true"></span><span>${escapeHtml(t('Starting…'))}</span>`;
     try {
       await onConfirm();
       confirmButton.disabled = false;
@@ -308,7 +310,7 @@ export function openUninstallModal(app: AppItem, onConfirm: () => Promise<void>)
     } catch {
       confirmButton.disabled = false;
       confirmButton.classList.remove('is-loading');
-      confirmButton.innerHTML = `${icon('trash', { size: 14 })}<span>Run uninstaller</span>`;
+      confirmButton.innerHTML = `${icon('trash', { size: 14 })}<span>${escapeHtml(t('Run uninstaller'))}</span>`;
       confirmButton.focus();
     }
   });

@@ -1,4 +1,4 @@
-import { categoryColor, groupMeta, isPreviewableImage } from '../catalog';
+import { categoryColor, categoryLabel, groupMeta, isPreviewableImage } from '../catalog';
 import {
   escapeHtml,
   formatBytes,
@@ -10,6 +10,7 @@ import {
   relativeTime,
 } from '../format';
 import { icon } from '../icons';
+import { t } from '../i18n';
 import { selection } from '../store';
 import type { GroupItem, GroupKind, Overview, SelectableItem } from '../types';
 import { genericPreviewArt, imagePreview } from './art';
@@ -30,11 +31,11 @@ function selectedItemMarkup(item: SelectableItem): string {
   const group = groupKind ? groupMeta(groupKind) : null;
   const groupClass = item.isGroup && group ? kindBadge(groupKind as GroupKind) : '';
   const path = item.path;
-  const ext = item.kind === 'dir' ? 'Folder' : 'File';
+  const ext = item.kind === 'dir' ? t('Folder') : t('File');
 
   return `<div class="details-selected">
     <div class="details-eyebrow">
-      <span>Selected item</span>
+      <span>${escapeHtml(t('Selected item'))}</span>
       <span class="details-count">${escapeHtml(ext)}</span>
     </div>
     ${preview}
@@ -47,43 +48,43 @@ function selectedItemMarkup(item: SelectableItem): string {
     </div>
     <div class="details-path-row">
       <span class="details-path" title="${escapeHtml(path)}">${escapeHtml(parentPath(path))}</span>
-      <button type="button" class="mini-icon-btn" data-action="copy-path" data-id="${item.id}" aria-label="Copy full path" title="Copy full path">
+      <button type="button" class="mini-icon-btn" data-action="copy-path" data-id="${item.id}" aria-label="${escapeHtml(t('Copy full path'))}" title="${escapeHtml(t('Copy full path'))}">
         ${icon('copy', { size: 13 })}
       </button>
     </div>
     <div class="meta-grid">
       <div class="meta-cell">
-        <span class="meta-label">Size</span>
+        <span class="meta-label">${escapeHtml(t('Size'))}</span>
         <span class="meta-value strong">${formatBytes(item.size)}</span>
       </div>
       <div class="meta-cell">
-        <span class="meta-label">Modified</span>
+        <span class="meta-label">${escapeHtml(t('Modified'))}</span>
         <span class="meta-value">${escapeHtml(relativeTime(item.modified ?? null))}</span>
       </div>
       <div class="meta-cell">
-        <span class="meta-label">Category</span>
-        <span class="meta-value" style="color:${categoryColor(item.category)}">${escapeHtml(item.category === 'appdata' ? 'App data' : item.category === 'aimodels' ? 'AI models' : item.category.charAt(0).toUpperCase() + item.category.slice(1))}</span>
+        <span class="meta-label">${escapeHtml(t('Category'))}</span>
+        <span class="meta-value" style="color:${categoryColor(item.category)}">${escapeHtml(categoryLabel(item.category))}</span>
       </div>
       <div class="meta-cell">
-        <span class="meta-label">Location</span>
+        <span class="meta-label">${escapeHtml(t('Location'))}</span>
         <span class="meta-value" title="${escapeHtml(path)}">${escapeHtml(path.split('\\').slice(2, 4).join('\\') || path)}</span>
       </div>
     </div>
     <div class="details-actions">
       <button type="button" class="btn btn-sm btn-secondary grow" data-action="open-item" data-id="${item.id}">
-        ${icon('external-link', { size: 14 })}<span>Open</span>
+        ${icon('external-link', { size: 14 })}<span>${escapeHtml(t('Open'))}</span>
       </button>
       <button type="button" class="btn btn-sm btn-secondary grow ${isSelected ? 'is-pressed' : ''}" data-action="select-item" data-id="${item.id}" aria-pressed="${isSelected}">
-        ${isSelected ? icon('check', { size: 14 }) : icon('plus', { size: 14 })}<span>${isSelected ? 'Selected' : 'Select'}</span>
+        ${isSelected ? icon('check', { size: 14 }) : icon('plus', { size: 14 })}<span>${escapeHtml(t(isSelected ? 'Selected' : 'Select'))}</span>
       </button>
-      <button type="button" class="icon-btn bordered" data-action="reveal-item" data-id="${item.id}" aria-label="Reveal ${escapeHtml(item.name)} in Explorer" title="Reveal in Explorer">
+      <button type="button" class="icon-btn bordered" data-action="reveal-item" data-id="${item.id}" aria-label="${escapeHtml(t('Reveal {name} in Explorer', { name: item.name }))}" title="${escapeHtml(t('Reveal in Explorer'))}">
         ${icon('folder-open', { size: 14 })}
       </button>
-      <button type="button" class="icon-btn bordered danger" data-action="delete-selection" aria-label="Move selected items to Recycle Bin" title="Move to Recycle Bin">
+      <button type="button" class="icon-btn bordered danger" data-action="delete-selection" aria-label="${escapeHtml(t('Move selected items to Recycle Bin'))}" title="${escapeHtml(t('Move to Recycle Bin'))}">
         ${icon('trash', { size: 14 })}
       </button>
     </div>
-    ${item.kind === 'dir' ? `<button type="button" class="details-map-link" data-action="open-map-node" data-id="${item.id}">${icon('map', { size: 13 })}<span>Open in map</span></button>` : ''}
+    ${item.kind === 'dir' ? `<button type="button" class="details-map-link" data-action="open-map-node" data-id="${item.id}">${icon('map', { size: 13 })}<span>${escapeHtml(t('Open in map'))}</span></button>` : ''}
   </div>`;
 }
 
@@ -92,16 +93,16 @@ function groupMarkup(group: GroupItem, maxSize: number): string {
   const share = maxSize > 0 ? Math.min(1, group.size / maxSize) : 0;
   return `<section class="top-group">
     <div class="details-eyebrow">
-      <span>Top smart group</span>
+      <span>${escapeHtml(t('Top smart group'))}</span>
       ${kindBadge(group.kind, meta.label)}
     </div>
     <div class="top-group-name">${escapeHtml(group.name)}</div>
     <div class="top-group-path" title="${escapeHtml(group.path)}">${escapeHtml(group.path)}</div>
     <div class="top-group-size">${formatBytes(group.size)}</div>
-    <div class="top-group-meta">${formatCount(group.files)} ${plural(group.files, 'file')} · ${formatPercent(share, 0)} of groups</div>
+    <div class="top-group-meta">${formatCount(group.files)} ${escapeHtml(plural(group.files, t('file'), t('files')))} · ${escapeHtml(t('{pct} of groups', { pct: formatPercent(share, 0) }))}</div>
     <div class="share-track"><span style="width:${(share * 100).toFixed(1)}%;background:${meta.color}"></span></div>
     <button type="button" class="btn btn-sm btn-secondary full" data-action="open-group-map" data-id="${group.id}">
-      ${icon('map', { size: 14 })}<span>Open map</span>${icon('arrow-right', { size: 13, class: 'push-right' })}
+      ${icon('map', { size: 14 })}<span>${escapeHtml(t('Open map'))}</span>${icon('arrow-right', { size: 13, class: 'push-right' })}
     </button>
   </section>`;
 }
@@ -114,59 +115,59 @@ function healthMarkup(overview: Overview): string {
   const scanShare = used > 0 ? scanned / used : 0;
   return `<section class="health">
     <div class="health-head">
-      <div class="details-eyebrow"><span>Storage health</span></div>
-      <span class="status-pill"><span class="status-dot"></span>Good</span>
+      <div class="details-eyebrow"><span>${escapeHtml(t('Storage health'))}</span></div>
+      <span class="status-pill"><span class="status-dot"></span>${escapeHtml(t('Good'))}</span>
     </div>
-    <div class="health-bar" role="img" aria-label="${formatPercent(usedShare)} of the disk is in use">
+    <div class="health-bar" role="img" aria-label="${escapeHtml(t('{pct} of the disk is used', { pct: formatPercent(usedShare) }))}">
       <span class="health-bar-used" style="width:${(usedShare * 100).toFixed(1)}%"></span>
     </div>
     <div class="health-numbers">
-      <span>${formatBytes(used)} used</span>
-      <span>${formatBytes(overview.freeBytes ?? 0)} free</span>
+      <span>${escapeHtml(t('{size} used', { size: formatBytes(used) }))}</span>
+      <span>${escapeHtml(t('{size} free', { size: formatBytes(overview.freeBytes ?? 0) }))}</span>
     </div>
     <div class="health-rows">
       <div class="health-row">
-        <span>Scanned coverage</span>
-        <strong>${formatPercent(scanShare, 1)} of used</strong>
+        <span>${escapeHtml(t('Scanned coverage'))}</span>
+        <strong>${escapeHtml(t('{pct} of used', { pct: formatPercent(scanShare, 1) }))}</strong>
       </div>
       <div class="health-row">
-        <span>Scan time</span>
+        <span>${escapeHtml(t('Scan time'))}</span>
         <strong>${formatDuration(overview.summary.elapsedMs)}</strong>
       </div>
       <div class="health-row">
-        <span>Access errors</span>
+        <span>${escapeHtml(t('Access errors'))}</span>
         <strong>${formatCount(overview.summary.errors)}</strong>
       </div>
     </div>
-    <p class="health-note">${icon('shield-check', { size: 13 })}<span>Deletions go to the Recycle Bin. The scan root is protected.</span></p>
+    <p class="health-note">${icon('shield-check', { size: 13 })}<span>${escapeHtml(t('Deletions go to the Recycle Bin. The scan root is protected.'))}</span></p>
   </section>`;
 }
 
 function overviewDefault(overview: Overview | null, groups: GroupItem[]): string {
   if (!overview) {
-    return `<div class="details-empty"><div class="details-empty-icon">${icon('file', { size: 20 })}</div><h3>Nothing to preview</h3><p>Run a scan to populate this panel.</p></div>`;
+    return `<div class="details-empty"><div class="details-empty-icon">${icon('file', { size: 20 })}</div><h3>${escapeHtml(t('Nothing to preview'))}</h3><p>${escapeHtml(t('Run a scan to populate this panel.'))}</p></div>`;
   }
   const maxSize = groups.reduce((max, group) => Math.max(max, group.size), 0);
   const topGroup = groups[0] ?? overview.groups[0] ?? null;
-  return `<div class="details-eyebrow"><span>Details</span></div>
+  return `<div class="details-eyebrow"><span>${escapeHtml(t('Details'))}</span></div>
     ${topGroup ? groupMarkup(topGroup, maxSize) : ''}
     ${healthMarkup(overview)}`;
 }
 
 function filesDefault(): string {
-  return `<div class="details-eyebrow"><span>Preview</span></div>
+  return `<div class="details-eyebrow"><span>${escapeHtml(t('Preview'))}</span></div>
     <div class="details-empty">
       <div class="details-empty-art">${icon('search', { size: 18 })}</div>
-      <h3>No file selected</h3>
-      <p>Choose a row to inspect its size, location and actions. You can select several files and remove them together.</p>
+      <h3>${escapeHtml(t('No file selected'))}</h3>
+      <p>${escapeHtml(t('Choose a row to inspect its size, location and actions. You can select several files and remove them together.'))}</p>
     </div>
     <div class="shortcut-card">
-      <div class="shortcut-row"><span>Select a row</span><kbd>Click</kbd></div>
-      <div class="shortcut-row"><span>Add to selection</span><kbd>Ctrl / ⌘</kbd></div>
-      <div class="shortcut-row"><span>Select a range</span><kbd>Shift</kbd></div>
-      <div class="shortcut-row"><span>Move to Recycle Bin</span><kbd>Del</kbd></div>
+      <div class="shortcut-row"><span>${escapeHtml(t('Select a row'))}</span><kbd>${escapeHtml(t('Click'))}</kbd></div>
+      <div class="shortcut-row"><span>${escapeHtml(t('Add to selection'))}</span><kbd>Ctrl / ⌘</kbd></div>
+      <div class="shortcut-row"><span>${escapeHtml(t('Select a range'))}</span><kbd>Shift</kbd></div>
+      <div class="shortcut-row"><span>${escapeHtml(t('Move to Recycle Bin'))}</span><kbd>Del</kbd></div>
     </div>
-    <p class="details-footnote">${icon('shield-check', { size: 13 })}<span>Recycle Bin only. The scan root can never be selected.</span></p>`;
+    <p class="details-footnote">${icon('shield-check', { size: 13 })}<span>${escapeHtml(t('Recycle Bin only. The scan root can never be selected.'))}</span></p>`;
 }
 
 export function renderDetailsPanel(options: DetailsOptions): string {
@@ -176,7 +177,7 @@ export function renderDetailsPanel(options: DetailsOptions): string {
     : variant === 'overview'
       ? overviewDefault(overview, groups)
       : filesDefault();
-  return `<aside class="details-card" aria-label="Item details">${inner}</aside>`;
+  return `<aside class="details-card" aria-label="${escapeHtml(t('Item details'))}">${inner}</aside>`;
 }
 
 export function detailsItemFromId(id: number, candidates: SelectableItem[]): SelectableItem | null {

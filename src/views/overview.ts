@@ -8,6 +8,7 @@ import {
   relativeTime,
 } from '../format';
 import { categoryIcon, icon } from '../icons';
+import { t } from '../i18n';
 import { selection } from '../store';
 import { state } from '../state';
 import type { Category, FileItem, GroupItem, Overview, OverviewCategory } from '../types';
@@ -41,7 +42,7 @@ function categorySegment(category: OverviewCategory, total: number): string {
     data-category="${category.category}"
     data-tip-category="${category.category}"
     aria-pressed="${active}"
-    aria-label="${escapeHtml(label)}, ${formatBytes(category.bytes)}, ${formatPercent(category.share)} of scanned bytes">
+    aria-label="${escapeHtml(t('{label}, {size}, {pct} of scanned bytes', { label, size: formatBytes(category.bytes), pct: formatPercent(category.share) }))}">
     <span class="cat-blocks" aria-hidden="true">${catBlocks(category)}</span>
     ${showLabel ? `<span class="cat-label"><span>${escapeHtml(label)}</span><span>${formatBytes(category.bytes)}</span></span>` : ''}
   </button>`;
@@ -68,7 +69,7 @@ function fileRow(item: FileItem, index: number): string {
   const selected = selection.has(item.id);
   const color = categoryColor(item.category);
   return `<div class="file-row${selected ? ' is-selected' : ''}" data-row-id="${item.id}" data-row-index="${index}" role="row" tabindex="0" aria-selected="${selected}" style="--cat:${color}">
-    <button type="button" class="check${selected ? ' is-checked' : ''}" role="checkbox" aria-checked="${selected}" aria-label="Select ${escapeHtml(item.name)}" data-action="toggle-select" data-id="${item.id}">
+    <button type="button" class="check${selected ? ' is-checked' : ''}" role="checkbox" aria-checked="${selected}" aria-label="${escapeHtml(t('Select {name}', { name: item.name }))}" data-action="toggle-select" data-id="${item.id}">
       ${icon('check', { size: 11 })}
     </button>
     <span class="file-icon">${categoryIcon(item.category, 16)}</span>
@@ -80,10 +81,10 @@ function fileRow(item: FileItem, index: number): string {
       <span class="file-path">${escapeHtml(parentPath(item.path))}</span>
     </span>
     <span class="row-actions">
-      <button type="button" class="row-action" data-action="reveal-item" data-id="${item.id}" aria-label="Reveal ${escapeHtml(item.name)} in Explorer" title="Reveal in Explorer">
+      <button type="button" class="row-action" data-action="reveal-item" data-id="${item.id}" aria-label="${escapeHtml(t('Reveal {name} in Explorer', { name: item.name }))}" title="${escapeHtml(t('Reveal in Explorer'))}">
         ${icon('external-link', { size: 14 })}
       </button>
-      <button type="button" class="row-action danger" data-action="delete-item" data-id="${item.id}" aria-label="Move ${escapeHtml(item.name)} to Recycle Bin" title="Move to Recycle Bin">
+      <button type="button" class="row-action danger" data-action="delete-item" data-id="${item.id}" aria-label="${escapeHtml(t('Move {name} to Recycle Bin', { name: item.name }))}" title="${escapeHtml(t('Move to Recycle Bin'))}">
         ${icon('trash', { size: 14 })}
       </button>
     </span>
@@ -127,26 +128,26 @@ function diskCard(overview: Overview): string {
   const rootMount = overview.summary.root.match(/^[A-Za-z]:/)?.[0] ?? 'C:';
   return `<div class="disk-card">
     <div class="disk-head">
-      <span class="disk-title">${icon('hard-drive', { size: 14 })}<span>Local disk ${rootMount.toUpperCase()}</span></span>
-      <span class="disk-percent">${formatPercent(share, 0)} used</span>
+      <span class="disk-title">${icon('hard-drive', { size: 14 })}<span>${escapeHtml(t('Local disk {mount}', { mount: rootMount.toUpperCase() }))}</span></span>
+      <span class="disk-percent">${escapeHtml(t('{pct} used', { pct: formatPercent(share, 0) }))}</span>
     </div>
     <div class="disk-main">
       <span class="disk-used">${formatBytes(used)}</span>
-      <span class="disk-total">of ${formatBytes(total)}</span>
+      <span class="disk-total">${escapeHtml(t('of {size}', { size: formatBytes(total) }))}</span>
     </div>
-    <div class="disk-track" role="img" aria-label="${formatPercent(share, 0)} of the disk is used">
+    <div class="disk-track" role="img" aria-label="${escapeHtml(t('{pct} of the disk is used', { pct: formatPercent(share, 0) }))}">
       <span style="width:${(share * 100).toFixed(2)}%"></span>
     </div>
     <div class="disk-foot">
-      <span>${formatBytes(free)} free</span>
+      <span>${escapeHtml(t('{size} free', { size: formatBytes(free) }))}</span>
       <span class="disk-fs">NTFS</span>
     </div>
     <div class="disk-actions">
       <button type="button" class="btn btn-secondary disk-scan" data-action="scan-again">
-        ${icon('rotate-cw', { size: 14 })}<span>Scan again</span>
+        ${icon('rotate-cw', { size: 14 })}<span>${escapeHtml(t('Scan again'))}</span>
       </button>
       <button type="button" class="btn btn-quiet disk-change" data-action="scan-folder">
-        ${icon('folder-open', { size: 14 })}<span>Choose folder</span>
+        ${icon('folder-open', { size: 14 })}<span>${escapeHtml(t('Choose folder'))}</span>
       </button>
     </div>
   </div>`;
@@ -163,24 +164,24 @@ export function renderOverview(overview: Overview): string {
   const preview = smartPreview(groups);
   const selected = selection.last;
 
-  return `<section class="view view-overview" aria-label="Overview">
+  return `<section class="view view-overview" aria-label="${escapeHtml(t('Overview'))}">
     <div class="hero">
       <div class="hero-copy">
         <div class="eyebrow hero-eyebrow">
           <span class="eyebrow-mark"></span>
-          <span>Scanned folder</span>
+          <span>${escapeHtml(t('Scanned folder'))}</span>
           <span class="hero-root">${escapeHtml(summary.rootName)}</span>
         </div>
-        <h1 class="hero-total" aria-label="${escapeHtml(totalLabel)} scanned">
+        <h1 class="hero-total" aria-label="${escapeHtml(t('{size} scanned', { size: totalLabel }))}">
           <span class="hero-number">${escapeHtml(value)}</span><span class="hero-unit">${escapeHtml(unit ?? 'GB')}</span>
         </h1>
         <div class="hero-meta">
-          <span>${formatCount(summary.files)} ${summary.files === 1 ? 'file' : 'files'}</span>
+          <span>${formatCount(summary.files)} ${escapeHtml(t(summary.files === 1 ? 'file' : 'files'))}</span>
           <span class="meta-sep" aria-hidden="true">·</span>
           <span>${formatBytes(summary.totalBytes)}</span>
-          ${summary.measure === 'allocated' ? '<span class="measure-badge">on disk</span>' : ''}
+          ${summary.measure === 'allocated' ? `<span class="measure-badge">${escapeHtml(t('on disk'))}</span>` : ''}
           <span class="meta-sep" aria-hidden="true">·</span>
-          <span>scanned in ${Math.max(1, Math.round(summary.elapsedMs / 1000))}s</span>
+          <span>${escapeHtml(t('scanned in {n}s', { n: Math.max(1, Math.round(summary.elapsedMs / 1000)) }))}</span>
           <span class="root-chip" title="${escapeHtml(summary.root)}">${icon('hard-drive', { size: 11 })}<span>${escapeHtml(rootMount)}</span></span>
         </div>
       </div>
@@ -188,12 +189,12 @@ export function renderOverview(overview: Overview): string {
     </div>
 
     <div class="category-block">
-      <div class="cat-strip" role="group" aria-label="Scanned bytes by category">
+      <div class="cat-strip" role="group" aria-label="${escapeHtml(t('Scanned bytes by category'))}">
         ${categories.map((category) => categorySegment(category, total)).join('')}
       </div>
-      <div class="legend" role="group" aria-label="Categories">
+      <div class="legend" role="group" aria-label="${escapeHtml(t('Categories'))}">
         ${categories.map(legendItem).join('')}
-        <button type="button" class="legend-clear" data-action="clear-category" ${state.overviewFilter ? '' : 'hidden'}>${icon('x', { size: 12 })}<span>Clear filter</span></button>
+        <button type="button" class="legend-clear" data-action="clear-category" ${state.overviewFilter ? '' : 'hidden'}>${icon('x', { size: 12 })}<span>${escapeHtml(t('Clear filter'))}</span></button>
       </div>
     </div>
 
@@ -202,14 +203,14 @@ export function renderOverview(overview: Overview): string {
         <section class="largest" aria-labelledby="largest-title">
           <div class="section-head">
             <div class="section-heading">
-              <h2 class="section-title" id="largest-title">Largest files</h2>
-              <span class="section-sub">Top ${overview.largest.length} of ${formatCount(summary.files)} files</span>
+              <h2 class="section-title" id="largest-title">${escapeHtml(t('Largest files'))}</h2>
+              <span class="section-sub">${escapeHtml(t('Top {n} of {total} files', { n: overview.largest.length, total: formatCount(summary.files) }))}</span>
             </div>
             <button type="button" class="text-link" data-action="navigate" data-view="files">
-              <span>View all</span>${icon('arrow-right', { size: 13 })}
+              <span>${escapeHtml(t('View all'))}</span>${icon('arrow-right', { size: 13 })}
             </button>
           </div>
-          <div class="file-list" role="table" aria-label="Largest files">
+          <div class="file-list" role="table" aria-label="${escapeHtml(t('Largest files'))}">
             ${overview.largest.map((item, index) => fileRow(item, index)).join('')}
           </div>
         </section>
@@ -217,11 +218,11 @@ export function renderOverview(overview: Overview): string {
         ${preview.length > 0 ? `<section class="smart-section" aria-labelledby="smart-title">
           <div class="section-head compact">
             <div class="section-heading">
-              <h2 class="section-title" id="smart-title">Smart groups</h2>
-              <span class="section-sub">Folders that behave like apps</span>
+              <h2 class="section-title" id="smart-title">${escapeHtml(t('Smart groups'))}</h2>
+              <span class="section-sub">${escapeHtml(t('Folders that behave like apps'))}</span>
             </div>
             <button type="button" class="text-link" data-action="navigate" data-view="folders">
-              <span>View all</span>${icon('arrow-right', { size: 13 })}
+              <span>${escapeHtml(t('View all'))}</span>${icon('arrow-right', { size: 13 })}
             </button>
           </div>
           <div class="smart-row">
@@ -254,6 +255,6 @@ export function categoryTooltip(category: Category): CategoryTooltipModel {
     bytes: formatBytes(categoryStat?.bytes ?? 0),
     share: formatPercent(categoryStat?.share ?? 0),
     files: formatCount(categoryStat?.files ?? 0),
-    items: `${categoryStat?.items.length ?? 0} ${categoryStat?.items.length === 1 ? 'largest item' : 'largest items'}`,
+    items: `${categoryStat?.items.length ?? 0} ${t(categoryStat?.items.length === 1 ? 'largest item' : 'largest items')}`,
   };
 }

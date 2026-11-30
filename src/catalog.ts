@@ -1,3 +1,4 @@
+import { t } from './i18n';
 import type { Category, GroupKind } from './types';
 
 export interface CategoryMeta {
@@ -37,7 +38,7 @@ export const CATEGORY_ORDER: Category[] = [
 ];
 
 export function categoryLabel(category: Category): string {
-  return CATEGORIES[category]?.label ?? 'Other';
+  return t(CATEGORIES[category]?.label ?? 'Other');
 }
 
 export function categoryColor(category: Category): string {
@@ -82,7 +83,8 @@ export function isGameKind(kind: GroupKind): boolean {
 }
 
 export function groupMeta(kind: GroupKind): GroupMeta {
-  return GROUP_KINDS[kind] ?? GROUP_KINDS.custom;
+  const meta = GROUP_KINDS[kind] ?? GROUP_KINDS.custom;
+  return { ...meta, label: t(meta.label) };
 }
 
 /** True for the mime-ish categories that can use the demo photo preview. */
