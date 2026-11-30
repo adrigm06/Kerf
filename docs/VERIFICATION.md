@@ -33,8 +33,9 @@ gzip), 67.39 kB CSS (12.77 kB gzip), local Inter fonts. Raw output:
 npx tauri build --no-bundle
 ```
 
-Result: `target\release\disk-manager.exe`, **5.32 MB**, built from the final source.
-Raw output: [verification/release-build.txt](verification/release-build.txt)
+Result: `target\release\disk-manager.exe`, **7.23 MB** with the AI assistant (5.32 MB
+before it), built from the final source. Raw output:
+[verification/release-build.txt](verification/release-build.txt) (pre-AI run).
 
 The documented build script was also run end-to-end:
 
@@ -42,7 +43,7 @@ The documented build script was also run end-to-end:
 .\scripts\build.ps1 -SkipInstall
 ```
 
-It produced `release\DiskManager.exe` (5.32 MB) and printed `Done`. Raw:
+It produced `release\DiskManager.exe` (5.32 MB before the AI assistant) and printed `Done`. Raw:
 [verification/build-script.txt](verification/build-script.txt)
 
 A portable copy is in `release\DiskManager.exe` (requires the WebView2 runtime, which is
@@ -273,7 +274,7 @@ real development projects and rendered each as one element:
   spinning disk is slower; worker count and gentle mode are configurable.
 - Treemap payloads are capped at 12,000 tiles / 6 px² minimum area; the UI never receives
   the full tree.
-- The release executable is 5.32 MB plus the system WebView2 runtime.
+- The release executable is 7.23 MB with the AI assistant plus the system WebView2 runtime.
 - Idle CPU is zero: the UI only polls during a scan.
 
 ## 10. Known limitations

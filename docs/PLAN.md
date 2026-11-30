@@ -5,7 +5,7 @@
 
 Status: **implemented (v1)** · Verified on Windows 11 · see [VERIFICATION.md](VERIFICATION.md)
 
-Delivered: a portable 5.32 MB Windows executable (Rust + Tauri 2), a tested scanning/
+Delivered: a portable 7.23 MB Windows executable (Rust + Tauri 2), a tested scanning/
 categorization/grouping core, a full treemap UI, Recycle Bin cleanup, and end-to-end
 evidence. An optional, off-by-default OpenCode AI assistant is documented in
 [AI.md](AI.md). The phases below are retained as the original plan and acceptance criteria.

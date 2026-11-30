@@ -53,7 +53,8 @@ shown in [docs/VERIFICATION.md](docs/VERIFICATION.md#7-screenshots). Screenshots
 - Real scans: 19,339 files / 8.8 GB in 175 ms (System32, warm cache); 110,052 files /
   675 GB in 6.9 s with 27 Steam games detected; a real 16.2 GB projects folder collapsed
   into 3 project tiles.
-- Release size: **5.32 MB** (plus the system WebView2 runtime).
+- Release size: **7.23 MB** with the AI assistant (5.32 MB before it), plus the system
+  WebView2 runtime.
 - `cargo fmt --check` and `cargo clippy --workspace --all-targets` are clean.
 
 ## Requirements
@@ -78,7 +79,7 @@ or:
 ```
 
 The executable is written to `target\release\disk-manager.exe` and copied to
-`release\DiskManager.exe` (portable, ~5.3 MB). It needs the WebView2 runtime, which is
+`release\DiskManager.exe` (portable, ~7.2 MB). It needs the WebView2 runtime, which is
 preinstalled on current Windows 10/11.
 
 ### Development
