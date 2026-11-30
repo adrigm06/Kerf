@@ -168,32 +168,55 @@ interface Settings {
 
 type AiVerdict = 'safe' | 'caution' | 'risky' | 'unknown';
 type AiMode = 'explain' | 'delete_advice' | 'custom';
+type AiProviderKind = 'open_code' | 'open_ai_compatible' | 'open_ai_responses';
+type AiAuthKind = 'bearer' | 'api_key' | 'none';
 
 interface AiModel {
   id: string;
   name: string;
-  provider: string;        // 'opencode' (pay-as-you-go) | 'opencode-go'
+  provider: string;        // 'opencode' | 'opencode-go' or the provider id
   context: number | null;  // token limit when reported
   free: boolean;
+}
+
+interface AiProvider {
+  id: string;
+  name: string;
+  kind: AiProviderKind;
+  baseUrl: string;
+  auth: AiAuthKind;
+  model: string | null;
+  modelPlan: string | null; // OpenCode only: 'opencode' | 'opencode-go'
+  models: AiModel[];
+  isLocal: boolean;
+  hasKey: boolean;
+  keyHint: string | null;  // masked, e.g. "oc_sk_…abcd"
 }
 
 interface AiConfigPublic {
   enabled: boolean;
   consent: boolean;
-  hasKey: boolean;
-  keyHint: string | null;  // masked, e.g. "oc_sk_…abcd"
-  model: string | null;
-  modelProvider: string | null;
   redactPaths: boolean;
-  models: AiModel[];
+  activeProvider: string;
+  providers: AiProvider[];
 }
 
 interface AiConfigInput {
   enabled: boolean;
   consent: boolean;
-  model: string | null;
-  modelProvider: string | null;
   redactPaths: boolean;
+  activeProvider: string;
+}
+
+interface AiProviderInput {
+  id?: string | null;      // omit to create a profile
+  name: string;
+  kind: AiProviderKind;
+  baseUrl: string;
+  auth: AiAuthKind;
+  model?: string | null;
+  modelPlan?: string | null;
+  isLocal: boolean;
   apiKey?: string | null;  // write-only; never returned
 }
 
@@ -205,12 +228,14 @@ interface AiAnswer {
   evidence: string[];
   suggestedAction: string;
   model: string;
+  providerName: string;
   cached: boolean;
   localRisk: AiVerdict;
 }
 
 interface AiTestResult {
   ok: boolean;
+  providerName: string;
   model: string;
   latencyMs: number;
   message: string;
@@ -241,10 +266,15 @@ interface AiTestResult {
 | `export_svg` | `{ focus, width, height, grouping }` | `string \| null` |
 | `get_ai_config` | — | `AiConfigPublic` |
 | `save_ai_config` | `{ input: AiConfigInput }` | `AiConfigPublic` |
-| `clear_ai_key` | — | `AiConfigPublic` |
-| `list_ai_models` | — | `AiModel[]` |
-| `test_ai_connection` | — | `AiTestResult` |
+| `save_ai_provider` | `{ input: AiProviderInput }` | `AiConfigPublic` |
+| `delete_ai_provider` | `{ providerId }` | `AiConfigPublic` |
+| `clear_ai_key` | `{ providerId }` | `AiConfigPublic` |
+| `list_ai_models` | `{ providerId? }` | `AiModel[]` |
+| `test_ai_connection` | `{ providerId? }` | `AiTestResult` |
 | `ask_ai` | `{ nodeId, question?, mode }` | `AiAnswer` |
+
+`providerId` defaults to the active profile. `AiProviderInput.apiKey` is write-only: the UI
+only receives `hasKey` and a masked `keyHint`. Deleting a profile deletes its credential.
 
 ## Frontend behaviour
 

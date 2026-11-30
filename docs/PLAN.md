@@ -5,10 +5,11 @@
 
 Status: **implemented (v1)** · Verified on Windows 11 · see [VERIFICATION.md](VERIFICATION.md)
 
-Delivered: a portable 7.23 MB Windows executable (Rust + Tauri 2), a tested scanning/
+Delivered: a portable 7.33 MB Windows executable (Rust + Tauri 2), a tested scanning/
 categorization/grouping core, a full treemap UI, Recycle Bin cleanup, and end-to-end
-evidence. An optional, off-by-default OpenCode AI assistant is documented in
-[AI.md](AI.md). The phases below are retained as the original plan and acceptance criteria.
+evidence. An optional, off-by-default AI assistant with OpenCode, OpenAI-compatible and
+local provider profiles is documented in [AI.md](AI.md). The phases below are retained as
+the original plan and acceptance criteria.
 
 ---
 
@@ -152,7 +153,7 @@ personal tool.
 | Binary | < 15 MB (excluding WebView2) |
 | Safety | No permanent deletion; root protected; explicit confirmation |
 | Accessibility | Keyboard reachable actions, visible focus, sufficient contrast |
-| Privacy | Local by default; optional AI sends file metadata to OpenCode only when enabled |
+| Privacy | Local by default; optional AI sends file metadata only to the selected OpenAI-compatible provider or local model, only when enabled |
 
 ---
 

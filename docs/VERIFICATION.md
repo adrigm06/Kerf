@@ -33,8 +33,8 @@ gzip), 67.39 kB CSS (12.77 kB gzip), local Inter fonts. Raw output:
 npx tauri build --no-bundle
 ```
 
-Result: `target\release\disk-manager.exe`, **7.23 MB** with the AI assistant (5.32 MB
-before it), built from the final source. Raw output:
+Result: `target\release\disk-manager.exe`, **7.33 MB** with the multi-provider AI assistant
+(5.32 MB before it), built from the final source. Raw output:
 [verification/release-build.txt](verification/release-build.txt) (pre-AI run).
 
 The documented build script was also run end-to-end:
@@ -57,10 +57,12 @@ preinstalled on current Windows 10/11).
 cargo test -p disk-core
 ```
 
-**30 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
+**63 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
 reconstruction, deletion/root protection, Steam detection, custom groups, nested group
 collapsing, project markers, empty-group cleanup, squarified treemap containment/area/
-overlap/determinism/tile cap/group collapsing, formatting and SVG escaping.
+overlap/determinism/tile cap/group collapsing, formatting and SVG escaping, plus the local
+file-risk engine (24 tests: protected paths, regenerable caches, drivers, installers,
+recency and path normalization).
 
 Raw: [verification/core-tests.txt](verification/core-tests.txt)
 
@@ -70,10 +72,13 @@ Raw: [verification/core-tests.txt](verification/core-tests.txt)
 cargo test -p disk-manager --lib
 ```
 
-**8 passed, 0 failed.** Covers the deletion planner (root protection, descendant
+**38 passed, 0 failed.** Covers the deletion planner (root protection, descendant
 deduplication, outside-root rejection, unknown/deleted ids), DTO wire format
-(`camelCase`, category strings, group roots), drive enumeration, and a real
-Recycle Bin round-trip.
+(`camelCase`, category strings, group roots), drive enumeration, a real Recycle Bin
+round-trip, AI config migration and provider sanitization, URL validation, answer parsing
+and the local safety clamp, key hints, OpenCode and generic model-list parsing, OpenCode
+and OpenAI Responses endpoint selection, and a real local OpenAI-compatible HTTP
+round-trip.
 
 Raw: [verification/backend-tests.txt](verification/backend-tests.txt)
 
@@ -274,7 +279,8 @@ real development projects and rendered each as one element:
   spinning disk is slower; worker count and gentle mode are configurable.
 - Treemap payloads are capped at 12,000 tiles / 6 px² minimum area; the UI never receives
   the full tree.
-- The release executable is 7.23 MB with the AI assistant plus the system WebView2 runtime.
+- The release executable is 7.33 MB with the multi-provider AI assistant plus the system
+  WebView2 runtime.
 - Idle CPU is zero: the UI only polls during a scan.
 
 ## 10. Known limitations

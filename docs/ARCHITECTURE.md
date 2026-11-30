@@ -12,7 +12,7 @@
 ┌───────────────┴─────────────────────────────────▼───────────────────┐
 │ src-tauri (Rust, single process)                                    │
 │  commands.rs  DTO boundary, validation, Explorer/Recycle Bin        │
-│  ai/          OpenCode client, key store, prompt, risk gate         │
+│  ai/          provider profiles, key store, prompt, risk gate       │
 │  state.rs     RwLock<Tree>, ScanJob, Settings, AiState              │
 │  lib.rs       command registration                                  │
 └───────────────▲─────────────────────────────────────────────────────┘
@@ -189,8 +189,9 @@ Inner {
 - `delete_items` resolves and deduplicates paths, protects the scan root, moves each item
   to the Recycle Bin, then removes successful subtrees from the arena. Partial failures
   are returned per item.
-- `AiState` owns the AI configuration, key lookup, reqwest client, in-memory answer cache
-  and OpenCode session id. Answer requests are rejected while the assistant is disabled.
+- `AiState` owns the AI configuration (provider profiles and the active profile),
+  per-provider key lookup, reqwest client, in-memory answer cache and a random session id.
+  Answer requests are rejected while the assistant is disabled.
 
 ### Settings
 
@@ -221,14 +222,16 @@ Inner {
 ## 9. Security and safety
 
 - Local by default: no telemetry, elevation or background services. The app makes no
-  automatic network calls; only the optional AI features contact OpenCode, on explicit
-  user actions (load models, test the connection or ask a question).
-- The AI assistant is opt-in and off by default. Enabling it requires a saved OpenCode API
-  key, a selected model and explicit consent; it sends file metadata to OpenCode only when
-  the user asks.
-- AI requests never include file contents. Paths can be redacted, and the key is stored in
-  Windows Credential Manager, never sent to the frontend, written to `settings.json` or
-  logged.
+  automatic network calls; only the optional AI features contact the selected provider, on
+  explicit user actions (load models, test the connection or ask a question).
+- The AI assistant is opt-in and off by default. Enabling it requires explicit consent, a
+  selected model and, for a keyed provider, a saved key; local providers need no key. File
+  metadata goes only to the active profile, only when the user asks.
+- AI requests never include file contents. Paths can be redacted, and each key is stored
+  under `ai-key:<provider-id>` in Windows Credential Manager, never sent to the frontend,
+  written to `settings.json` or logged.
+- Remote provider URLs must use HTTPS; HTTP is accepted only for localhost and private LAN
+  addresses. The webview never calls a provider and never receives a key.
 - AI answers are advisory. Local risk rules are authoritative: the final verdict cannot be
   safer than the local level. The app never auto-deletes and still only moves items to the
   Recycle Bin.
@@ -243,20 +246,25 @@ Inner {
 
 Optional and off by default. With it disabled the scanning, grouping and deletion paths are
 unchanged and no automatic network calls are made. All HTTP is performed by Rust
-(`reqwest`); the webview never calls OpenCode and never receives the API key.
+(`reqwest`); the webview never calls a provider and never receives an API key.
+
+A **provider profile** selects the kind (`open_code`, `open_ai_compatible` or
+`open_ai_responses`), base URL, auth mode (`bearer`, `api_key` or `none`), model and, for
+OpenCode, the plan (`opencode` or `opencode-go`). Only the active profile receives the
+request.
 
 `src-tauri/src/ai/`:
 
 | Module | Responsibility |
 | --- | --- |
-| `config.rs` | `AiConfig`, `AiConfigInput`, `AiConfigPublic` and `AiModel`; reads/writes `%APPDATA%\DiskManager\ai.json`; sanitizes providers; requires consent and a key before enabling. |
-| `key_store.rs` | Stores the OpenCode key in Windows Credential Manager through `keyring`; produces the masked `keyHint`. |
-| `client.rs` | `reqwest` chat client: pay-as-you-go and Go endpoints, bearer auth, `x-opencode-session`, non-streaming requests and actionable HTTP errors. |
-| `models.rs` | Model-list discovery (console first, inference fallback), chat/free filtering and the connection test. |
+| `config.rs` | `AiProvider`, `AiConfig`, `AiConfigInput`, `AiProviderInput`, `AiProviderPublic`, `AiConfigPublic` and `AiModel`; reads/writes `%APPDATA%\DiskManager\ai.json`; migrates the flat OpenCode config; validates URLs; requires consent, a model and (for keyed providers) a key before enabling. |
+| `key_store.rs` | Stores each key in Windows Credential Manager under `ai-key:<provider-id>` through `keyring`; reads the legacy `opencode-api-key` as an OpenCode fallback; produces the masked `keyHint`. |
+| `client.rs` | `reqwest` chat client: OpenCode plan endpoints, generic `/chat/completions`, `/responses`, bearer/`api-key`/no auth, non-streaming requests and actionable HTTP errors. |
+| `models.rs` | Per-kind model discovery (OpenCode Console first, inference fallback; generic `/models`), chat/free filtering, context extraction and the connection test. |
 | `context.rs` | Builds the metadata-only JSON payload and optional `C:\Users\<user>` path redaction. |
 | `prompt.rs` | Versioned system and user prompts with the strict JSON answer schema. |
 | `parse.rs` | Tolerant JSON/fenced/plain-text parsing and the local safety clamp. |
-| `cache.rs` | In-memory 128-entry answer cache keyed by prompt version, model, provider, mode, question, path, size, modified time and local risk. |
+| `cache.rs` | In-memory 128-entry answer cache keyed by prompt version, provider id, kind, base URL, model, model plan, mode, question, path, size, modified time, local risk and metadata context. |
 
 `crates/disk-core/src/risk.rs` is the local risk engine: pure, deterministic for a given
 input (the recency rule reads the current clock), with no filesystem I/O. It returns `safe`,
@@ -288,5 +296,7 @@ advisory; it never deletes anything and cannot bypass the Recycle Bin flow. See
 - The tree is held in memory; multi-million-entry scans use more RAM.
 - The SVG export uses a single label line per container (no text wrapping).
 - AI answers are metadata-only guesses and can be wrong; they are advisory only.
-- The AI assistant has no streaming or history; free-tier models are unavailable outside
-  OpenCode, and usage is billed by OpenCode to the user's account.
+- The AI assistant has no streaming, history, tool calling or bundled model; local models
+  need a separate Ollama/LM Studio server. It supports no subscription OAuth or Azure-native
+  path, free-tier OpenCode models are unavailable outside OpenCode, and usage is billed by
+  the selected provider.

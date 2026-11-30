@@ -25,10 +25,11 @@ telemetry, no background service.
   deletion with per-item results and root protection.
 - **Fast and quiet** — parallel scanner, below-normal priority workers, cancellable,
   no idle CPU, compact IPC payloads and a 12k-tile cap.
-- **Optional AI assistant** — off by default; asks OpenCode to explain an item or assess
-  whether it is safe to remove, using file metadata only.
+- **Optional AI assistant** — off by default; pick OpenCode, an OpenAI-compatible provider,
+  the OpenAI Responses API or a local Ollama/LM Studio server to explain an item or assess
+  removal, using file metadata only.
 - **Local by default** — settings in `%APPDATA%\DiskManager`; no background network calls.
-  The optional AI assistant contacts OpenCode only on explicit actions.
+  The optional AI assistant contacts only the selected provider, on explicit actions.
 
 ## Screenshots
 
@@ -46,14 +47,14 @@ shown in [docs/VERIFICATION.md](docs/VERIFICATION.md#7-screenshots). Screenshots
 
 ## Verified
 
-- **63** core tests and **27** backend tests pass (`cargo test --workspace`).
+- **63** core tests and **38** backend tests pass (`cargo test --workspace`).
 - The release executable was driven end-to-end through WebView2 DevTools: UI scan, custom
   group add/remove, two-file multi-select (8 MB to free), delete confirmation, Recycle Bin
   move, file count 6 → 4. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
 - Real scans: 19,339 files / 8.8 GB in 175 ms (System32, warm cache); 110,052 files /
   675 GB in 6.9 s with 27 Steam games detected; a real 16.2 GB projects folder collapsed
   into 3 project tiles.
-- Release size: **7.23 MB** with the AI assistant (5.32 MB before it), plus the system
+- Release size: **7.33 MB** with the AI assistant (5.32 MB before it), plus the system
   WebView2 runtime.
 - `cargo fmt --check` and `cargo clippy --workspace --all-targets` are clean.
 
@@ -79,7 +80,7 @@ or:
 ```
 
 The executable is written to `target\release\disk-manager.exe` and copied to
-`release\DiskManager.exe` (portable, ~7.2 MB). It needs the WebView2 runtime, which is
+`release\DiskManager.exe` (portable, ~7.3 MB). It needs the WebView2 runtime, which is
 preinstalled on current Windows 10/11.
 
 ### Development
@@ -139,8 +140,11 @@ cargo run -p disk-cli -- scan "F:\Projects" --threads 8 --gentle
 ## AI assistant
 
 The optional AI assistant explains a file or folder and gives removal advice. It is off by
-default and requires an OpenCode Console API key stored in Windows Credential Manager. Only
-file metadata is sent — never file contents — and only when you ask. Local risk rules are
+default and works with provider profiles: OpenCode (pay-as-you-go or Go), an
+OpenAI-compatible API such as OpenAI, OpenRouter, DeepSeek, Groq, Mistral or xAI, the OpenAI
+Responses API, or a local Ollama/LM Studio server. Hosted keys are stored per provider in
+Windows Credential Manager; local providers need no key. Only file metadata is sent — never
+file contents — and only to the selected provider when you ask. Local risk rules are
 authoritative: the AI can raise a risk level but never lower it, and the app still only moves
 items to the Recycle Bin. See [docs/AI.md](docs/AI.md).
 
@@ -172,8 +176,10 @@ scripts/              build and smoke test
 - Very large scans (multi-million entries) use proportional RAM.
 - AI answers are metadata-only guesses and can be wrong; they are advisory, not a safety
   guarantee.
-- The AI assistant has no streaming, history or local-model support; free-tier models only
-  work inside OpenCode, and usage is billed by OpenCode to your account.
+- The AI assistant has no streaming, chat history, tool calling or bundled model; local
+  models need a separate Ollama/LM Studio server. The Codex/Responses provider requires an
+  OpenAI API key (ChatGPT subscription sign-in is not supported), free-tier OpenCode models
+  only work inside OpenCode, and usage is billed by the selected provider.
 - The Recycle Bin is finite; moving items does not guarantee immediate space reclamation.
 - The portable executable is unsigned; Windows SmartScreen may show a warning on first run.
 - No permanent-delete mode by design.
