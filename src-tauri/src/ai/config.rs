@@ -87,7 +87,7 @@ impl AiConfig {
     }
 }
 
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
 pub struct AiConfigInput {
     pub enabled: bool,
@@ -96,6 +96,19 @@ pub struct AiConfigInput {
     pub model_provider: Option<String>,
     pub redact_paths: bool,
     pub api_key: Option<String>,
+}
+
+impl Default for AiConfigInput {
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            consent: false,
+            model: None,
+            model_provider: None,
+            redact_paths: true,
+            api_key: None,
+        }
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -237,5 +250,10 @@ mod tests {
         assert!(!config.enabled);
         assert!(!config.consent);
         assert!(config.redact_paths);
+    }
+
+    #[test]
+    fn input_default_redacts_paths() {
+        assert!(AiConfigInput::default().redact_paths);
     }
 }

@@ -100,7 +100,11 @@ pub fn build(tree: &Tree, id: NodeId, redact_paths: bool) -> Result<BuiltContext
         json = serde_json::to_string(&trimmed).map_err(|error| error.to_string())?;
     }
     if json.len() > 6000 {
-        json.truncate(6000);
+        let mut end = 6000;
+        while end > 0 && !json.is_char_boundary(end) {
+            end -= 1;
+        }
+        json.truncate(end);
     }
 
     let modified_key = node

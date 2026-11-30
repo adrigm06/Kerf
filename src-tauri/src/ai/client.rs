@@ -27,7 +27,9 @@ pub async fn chat(
     }
 
     let (status, text) = send(client, url, key, session_id, &body).await?;
-    let (status, text) = if status.as_u16() == 400 && text.contains("max_tokens") {
+    let limit_rejected = status.as_u16() == 400
+        && (text.contains("max_tokens") || text.contains("max_completion_tokens"));
+    let (status, text) = if limit_rejected {
         if let Some(object) = body.as_object_mut() {
             object.remove("max_tokens");
         }
