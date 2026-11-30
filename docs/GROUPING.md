@@ -4,7 +4,7 @@ A 40 GB game is thousands of files. A `node_modules` folder is 60,000 files. The
 much more useful when those become **one element** with a name, a size and a single
 selection target.
 
-Disk Manager detects groups after every scan, and can re-detect them instantly when you
+Kerf detects groups after every scan, and can re-detect them instantly when you
 mark a custom folder.
 
 ## Game libraries
@@ -34,7 +34,7 @@ C:\Program Files (x86)\GOG Galaxy\Games\Disco Elysium  → GOG
 C:\XboxGames\Forza Horizon 5                           → Xbox
 ```
 
-For Steam, DiskManager also reads `steamapps\appmanifest_*.acf` and uses the manifest's
+For Steam, Kerf also reads `steamapps\appmanifest_*.acf` and uses the manifest's
 `name` when it matches the folder's `installdir`. That is why the UI shows
 `R.E.P.O.`, `Half-Life 2: Episode Two` or `HELLDIVERS™ 2` instead of the raw folder
 names. Missing or malformed manifests fall back to the folder name.
@@ -66,7 +66,7 @@ are ignored to avoid noise.
 
 ## User group rules
 
-`groups.toml` in `%APPDATA%\DiskManager\rules` lets you group any folder without
+`groups.toml` in `%APPDATA%\Kerf\rules` lets you group any folder without
 recompiling. Each rule matches a directory path (glob, case-insensitive, forward slashes)
 and turns that directory into one group:
 
@@ -123,7 +123,7 @@ Only `Mods` is a group; the game is not duplicated.
 
 ## Adding a new launcher rule
 
-Edit `crates/disk-core/src/groups.rs`:
+Edit `crates/kerf-core/src/groups.rs`:
 
 ```rust
 const RULES: &[(&str, GroupKind)] = &[

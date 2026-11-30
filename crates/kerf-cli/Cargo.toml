@@ -1,18 +1,18 @@
 [package]
-name = "disk-cli"
+name = "kerf-cli"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 rust-version.workspace = true
-description = "Headless Disk Manager scanner, report and SVG exporter"
+description = "Headless Kerf scanner, report and SVG exporter"
 
 [dependencies]
-disk-core = { path = "../disk-core" }
+kerf-core = { path = "../kerf-core" }
 serde = { workspace = true }
 serde_json = { workspace = true }
 anyhow = "1"
 clap = { version = "4", features = ["derive"] }
 
 [[bin]]
-name = "disk-cli"
+name = "kerf-cli"
 path = "src/main.rs"

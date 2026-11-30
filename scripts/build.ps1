@@ -8,7 +8,7 @@ $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $root
 
-Write-Host "== Disk Manager build ==" -ForegroundColor Cyan
+Write-Host "== Kerf build ==" -ForegroundColor Cyan
 Write-Host "Root: $root"
 
 if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
@@ -32,18 +32,18 @@ Write-Host "Building Tauri executable (release)..." -ForegroundColor Yellow
 npx tauri build --no-bundle
 if ($LASTEXITCODE -ne 0) { throw "tauri build failed" }
 
-$exe = Join-Path $root "target\release\disk-manager.exe"
+$exe = Join-Path $root "target\release\kerf.exe"
 if (-not (Test-Path $exe)) { throw "Expected executable not found: $exe" }
 
 $release = Join-Path $root "release"
 New-Item -ItemType Directory -Force $release | Out-Null
-$destination = Join-Path $release "DiskManager.exe"
+$destination = Join-Path $release "Kerf.exe"
 try {
     Copy-Item $exe $destination -Force -ErrorAction Stop
 } catch {
-    $destination = Join-Path $release "DiskManager-new.exe"
+    $destination = Join-Path $release "Kerf-new.exe"
     Copy-Item $exe $destination -Force
-    Write-Warning "release\DiskManager.exe is in use; the new build was written to $destination"
+    Write-Warning "release\Kerf.exe is in use; the new build was written to $destination"
 }
 
 $size = [math]::Round((Get-Item $exe).Length / 1MB, 2)

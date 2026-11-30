@@ -1,7 +1,7 @@
-# Capture the Disk Manager window (or any process window) to a PNG.
-# Usage: .\scripts\capture-window.ps1 -ProcessName disk-manager -Out docs\screenshots\overview.png
+# Capture the Kerf window (or any process window) to a PNG.
+# Usage: .\scripts\capture-window.ps1 -ProcessName kerf -Out docs\screenshots\overview.png
 param(
-    [string]$ProcessName = "disk-manager",
+    [string]$ProcessName = "kerf",
     [string]$Out = "docs\screenshots\app.png",
     [int]$WaitSeconds = 2
 )

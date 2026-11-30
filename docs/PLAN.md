@@ -1,4 +1,4 @@
-# Disk Manager — Product & Development Plan
+# Kerf — Product & Development Plan
 
 > A fast, local-first Windows disk space explorer with a category treemap, smart folder
 > grouping, and safe multi-select cleanup.
@@ -14,7 +14,7 @@ The phases below are retained as the original plan and acceptance criteria.
 
 ## 1. Vision
 
-Disk Manager answers three questions in one screen:
+Kerf answers three questions in one screen:
 
 1. **Where did my space go?** — a color-coded, proportional map of the disk.
 2. **What is big and disposable?** — the largest files and folders, with context.
@@ -51,7 +51,7 @@ Recycle Bin).
 | UI shell | **Tauri 2** + WebView2 | Native-quality HTML/CSS design without Electron weight; WebView2 ships with Windows 10/11 |
 | Frontend | Vanilla TypeScript + Vite + Canvas | No framework runtime, full control of the treemap canvas, tiny bundle |
 | Scan engine | Custom parallel BFS over directories (Rayon) | Control over thread priority, cancellation, progress and memory |
-| Persistence | JSON in `%APPDATA%\DiskManager\settings.json` | Transparent, portable, easy to debug |
+| Persistence | JSON in `%APPDATA%\Kerf\settings.json` | Transparent, portable, easy to debug |
 | Deletion | **Recycle Bin default** + opt-in permanent delete (`trash` + safe action layer) | Recoverable by default; permanent requires a typed confirmation |
 | Treemap | Squarified layout computed in Rust | Deterministic, testable, keeps the million-node tree out of JS |
 | Icons | Custom vector category glyphs | No icon-font dependency; consistent with the color system |
@@ -174,7 +174,7 @@ personal tool.
 └───────────────▲──────────────────────────────────────────────────┘
                 │
 ┌───────────────┴──────────────────────────────────────────────────┐
-│ disk-core (Rust library, no UI)                                  │
+│ kerf-core (Rust library, no UI)                                  │
 │  scanner · model/arena · categories · groups · treemap · export  │
 └──────────────────────────────────────────────────────────────────┘
 ```
@@ -183,8 +183,8 @@ personal tool.
 
 ```
 Cargo.toml                 workspace
-crates/disk-core/          library: scanner, model, categories, groups, treemap, svg
-crates/disk-cli/           headless scanner / report / SVG export (verification)
+crates/kerf-core/          library: scanner, model, categories, groups, treemap, svg
+crates/kerf-cli/           headless scanner / report / SVG export (verification)
 src-tauri/                 Tauri application + commands
 src/                       frontend (TypeScript, Vite)
 docs/                      plan, architecture, grouping rules, verification

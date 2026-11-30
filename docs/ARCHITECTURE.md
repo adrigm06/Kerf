@@ -17,7 +17,7 @@
 └───────────────▲─────────────────────────────────────────────────────┘
                 │ library calls
 ┌───────────────┴─────────────────────────────────────────────────────┐
-│ crates/disk-core                                                    │
+│ crates/kerf-core                                                    │
 │  scan.rs       parallel BFS scanner, progress, cancellation          │
 │  scan_win.rs   FindFirstFileExW fast directory enumeration          │
 │  model.rs      arena, aggregation, paths, removal                    │
@@ -36,7 +36,7 @@
 ```
 
 The core crate has no UI, Tauri or platform-specific UI dependency. It is exercised by
-`disk-cli` and by unit/integration tests. The Tauri layer is a thin adapter: it owns the
+`kerf-cli` and by unit/integration tests. The Tauri layer is a thin adapter: it owns the
 tree, validates ids and paths, and exposes JSON DTOs.
 
 ## 2. Tree arena
@@ -154,7 +154,7 @@ Directory color = dominant direct-child category by bytes, computed children-fir
 
 ### User rules
 
-Optional TOML overrides live in `%APPDATA%\DiskManager\rules\` and are copied from
+Optional TOML overrides live in `%APPDATA%\Kerf\rules\` and are copied from
 embedded defaults on first run:
 
 - `categories.toml`: extension overrides and directory path globs. Path rules win over
@@ -209,7 +209,7 @@ focus, canvas size or grouping changes.
 
 ## 7. Actions
 
-All filesystem mutations go through `disk_core::actions`:
+All filesystem mutations go through `kerf_core::actions`:
 
 - `ProtectedPaths` combines volume roots, system-critical names, `protected.toml` and the
   user's protected paths. The scan root is rejected by the deletion planner; it is not
@@ -217,14 +217,14 @@ All filesystem mutations go through `disk_core::actions`:
 - Recycle Bin is the default. Permanent delete is opt-in, requires a typed `DELETE` in the
   UI, and never follows reparse points.
 - Dry-run returns the bytes that would be freed without touching disk.
-- Every attempt is appended to `%LOCALAPPDATA%\DiskManager\actions.log` with timestamp,
+- Every attempt is appended to `%LOCALAPPDATA%\Kerf\actions.log` with timestamp,
   mode, dry-run flag, status, bytes, path and message.
 - Permanent delete clears read-only attributes, reports the exact blocking subpath and
   treats already-missing paths as success.
 
 ## 8. Cleanup
 
-`disk-core::cleanup` turns `cleanup.toml` rules into suggestions from the current tree:
+`kerf-core::cleanup` turns `cleanup.toml` rules into suggestions from the current tree:
 
 - fixed paths (temp, Windows Update cache, shader/browser caches) are matched against
   scanned directories;
@@ -239,7 +239,7 @@ reported in Settings.
 
 ## 9. Installed apps
 
-`disk-core::apps` reads the three Windows uninstall registry keys (HKLM 64-bit, HKLM
+`kerf-core::apps` reads the three Windows uninstall registry keys (HKLM 64-bit, HKLM
 32-bit via `WOW6432Node`, and HKCU), skipping entries without a display name or marked as
 system components. It records name, version, publisher, install location, uninstall
 command, install date, `EstimatedSize`, and matches `InstallLocation` against scanned
@@ -253,7 +253,7 @@ uninstall command. Registry failures are skipped rather than aborting the list.
 ## 10. Snapshots
 
 A completed scan is serialized with bincode, compressed with zstd and written atomically to
-`%LOCALAPPDATA%\DiskManager\snapshots\<root>-<hash>.bin`. Deletions and custom-group changes
+`%LOCALAPPDATA%\Kerf\snapshots\<root>-<hash>.bin`. Deletions and custom-group changes
 refresh the snapshot; a failed write invalidates the old file.
 
 On startup, the first read command (`get_overview`, `get_groups`, …) checks whether the
@@ -288,7 +288,7 @@ Inner {
 
 ### Settings
 
-`%APPDATA%\DiskManager\settings.json`:
+`%APPDATA%\Kerf\settings.json`:
 
 ```json
 {

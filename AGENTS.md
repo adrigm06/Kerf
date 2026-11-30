@@ -1,8 +1,8 @@
-# AGENTS.md — Disk Manager
+# AGENTS.md — Kerf
 
 ## What this project is
 
-Disk Manager is a local-first Windows disk-space explorer built with **Rust + Tauri 2 +
+Kerf is a local-first Windows disk-space explorer built with **Rust + Tauri 2 +
 vanilla TypeScript/Canvas**. It scans a drive or folder, classifies bytes into colored
 categories, draws a recursive treemap, detects games/projects as smart groups, and lets the
 user multi-select files with a live "space to free" total before moving them to the Recycle
@@ -11,8 +11,8 @@ Bin.
 Key paths:
 
 ```
-crates/disk-core/     scanner, arena, categories, groups, treemap, snapshots, rules
-crates/disk-cli/      headless report / SVG / snapshot tool
+crates/kerf-core/     scanner, arena, categories, groups, treemap, snapshots, rules
+crates/kerf-cli/      headless report / SVG / snapshot tool
 src-tauri/            Tauri commands, state, settings, actions
 src/                  TypeScript UI (Overview, Files, Folders, Map, Cleanup, Apps, Settings)
 docs/                 PLAN, PLAN-V2, ARCHITECTURE, GROUPING, API, COMPARISON, VERIFICATION
@@ -43,8 +43,8 @@ npm run dev            # browser demo at http://localhost:1420/?demo=1
 .\scripts\e2e.ps1 -Release
 ```
 
-The release executable is `target\release\disk-manager.exe`, copied to
-`release\DiskManager.exe` (or `DiskManager-new.exe` when the old exe is locked by a running
+The release executable is `target\release\kerf.exe`, copied to
+`release\Kerf.exe` (or `Kerf-new.exe` when the old exe is locked by a running
 instance).
 
 ## Non-negotiable rules
@@ -63,7 +63,7 @@ instance).
      (`DELETE`), and the protected-path check. Never make it the default.
    - Reparse points/junctions are never followed by scans or recursive permanent deletes.
    - A failed delete reports the exact blocking path; partial batches keep per-item results.
-3. **Keep the core UI-free.** `disk-core` has no Tauri/egui/web dependencies. Win32 calls
+3. **Keep the core UI-free.** `kerf-core` has no Tauri/egui/web dependencies. Win32 calls
    live in small `#[cfg(windows)]` modules with tests.
 4. **Performance matters.** Scans must stay parallel and below-normal priority. Do not add
    per-file metadata syscalls on the hot path; use the Win32 find data. UI payloads stay
@@ -86,14 +86,14 @@ instance).
 - v1.1: fast Win32 enumeration, Steam ACF names, snapshots/auto-restore, Choose folder,
   Recycle Bin cleanup.
 - v2 complete: user rules, allocated size/hardlinks, protected paths/dry-run/log/permanent
-  delete, Cleanup tab, Apps tab, Spanish/English UI. 65 core + 8 backend tests.
+  delete, Cleanup tab, Apps tab, Spanish/English UI. 69 core + 8 backend tests.
 
 ## Useful conventions
 
 - `NodeId` is a `u32`; the scan root is always `0`.
 - Tauri command arguments are camelCase; DTOs are camelCase; category strings are lowercase.
-- Snapshots live in `%LOCALAPPDATA%\DiskManager\snapshots`; settings in
-  `%APPDATA%\DiskManager\settings.json`; rules will live in `%APPDATA%\DiskManager\rules`.
+- Snapshots live in `%LOCALAPPDATA%\Kerf\snapshots`; settings in
+  `%APPDATA%\Kerf\settings.json`; rules will live in `%APPDATA%\Kerf\rules`.
 - The frontend runs in demo mode when `window.__TAURI_INTERNALS__` is absent.
 - E2E uses WebView2 remote debugging and a separate `WEBVIEW2_USER_DATA_FOLDER` so it can
   run while another instance is open.

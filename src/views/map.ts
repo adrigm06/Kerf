@@ -666,7 +666,7 @@ export class MapView {
       const url = URL.createObjectURL(blob);
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `disk-manager-${this.result.focus.name.replace(/[^\w-]+/g, '-') || 'map'}.svg`;
+      anchor.download = `kerf-${this.result.focus.name.replace(/[^\w-]+/g, '-') || 'map'}.svg`;
       document.body.appendChild(anchor);
       anchor.click();
       anchor.remove();

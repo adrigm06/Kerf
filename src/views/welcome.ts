@@ -45,7 +45,7 @@ export function renderWelcome(): string {
       <div class="welcome-mark">${largeMark(48)}</div>
       <div class="eyebrow welcome-eyebrow">${escapeHtml(t('Local disk explorer'))}</div>
       <h1 class="welcome-title">${escapeHtml(t('See where your space went.'))}</h1>
-      <p class="welcome-copy">${escapeHtml(t('Pick a drive or folder. Disk Manager maps every byte by category, surfaces the largest files and lets you reclaim space without leaving the Recycle Bin behind.'))}</p>
+      <p class="welcome-copy">${escapeHtml(t('Pick a drive or folder. Kerf maps every byte by category, surfaces the largest files and lets you reclaim space without leaving the Recycle Bin behind.'))}</p>
 
       <div class="drive-grid" aria-label="${escapeHtml(t('Available drives'))}">
         ${driveCards}

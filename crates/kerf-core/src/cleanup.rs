@@ -1,7 +1,7 @@
 //! Conservative cleanup suggestions computed from the scanned tree.
 //!
 //! Suggestions are never selected automatically. Rules come from
-//! `%APPDATA%\DiskManager\rules\cleanup.toml`; fixed paths and known cache
+//! `%APPDATA%\Kerf\rules\cleanup.toml`; fixed paths and known cache
 //! classes are matched against the current snapshot.
 
 use std::path::{Path, PathBuf};

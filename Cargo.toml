@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/disk-core", "crates/disk-cli", "src-tauri"]
+members = ["crates/kerf-core", "crates/kerf-cli", "src-tauri"]
 resolver = "2"
 
 [workspace.package]

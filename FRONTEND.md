@@ -1,6 +1,6 @@
-# Disk Manager — Frontend
+# Kerf — Frontend
 
-Premium, browser-runnable demo of the Disk Manager UI. Vanilla TypeScript + Vite, Canvas
+Premium, browser-runnable demo of the Kerf UI. Vanilla TypeScript + Vite, Canvas
 treemap, plain CSS, and a typed API boundary that can switch to real Tauri commands.
 
 ## Run
@@ -182,7 +182,7 @@ src/
 Verified with Node 24 / npm 11:
 
 ```
-> disk-manager@0.1.0 build
+> kerf@0.1.0 build
 > tsc --noEmit && vite build
 
 vite v6.4.6 building for production...

@@ -1,5 +1,5 @@
 [package]
-name = "disk-manager"
+name = "kerf"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.82"
@@ -7,7 +7,7 @@ description = "Fast, local-first Windows disk space explorer"
 license = "MIT"
 
 [lib]
-name = "disk_manager_lib"
+name = "kerf_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
 
 [build-dependencies]
@@ -17,7 +17,7 @@ tauri-build = { version = "2", features = [] }
 tauri = { version = "2", features = ["protocol-asset"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-disk-core = { path = "../crates/disk-core" }
+kerf-core = { path = "../crates/kerf-core" }
 rfd = "0.16"
 sysinfo = { version = "0.33", default-features = false, features = ["disk"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }

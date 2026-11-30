@@ -1,4 +1,4 @@
-# Disk Manager — user grouping rules.
+# Kerf — user grouping rules.
 # The matched directory becomes one group. Patterns use forward slashes and
 # support * and **; %ENV% is expanded. User rules are evaluated before the
 # built-in launcher/project heuristics.

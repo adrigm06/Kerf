@@ -1,8 +1,8 @@
-# Disk Manager
+# Kerf
 
 **See where your space went — and get it back.**
 
-Disk Manager is a fast, local-first Windows disk space explorer. It scans a drive or
+Kerf is a fast, local-first Windows disk space explorer. It scans a drive or
 folder, colors every byte by category, turns game and project folders into single
 elements, and lets you multi-select files with a live "space to free" total before moving
 them to the Recycle Bin.
@@ -21,7 +21,7 @@ telemetry, no background service.
 - **Smart groups** — Steam/Epic/GOG/EA/Ubisoft/Xbox/Battle.net libraries, plus Rust,
   Node, Unity, Unreal, Gradle, Maven, Python and Go projects. Mark any folder as a group.
 - **User rules** — optional TOML overrides for categories, groups, protected paths and
-  cleanup, editable in `%APPDATA%\DiskManager\rules`.
+  cleanup, editable in `%APPDATA%\Kerf\rules`.
 - **Largest files** — searchable, filterable, sortable; reveal in Explorer or open.
 - **Multi-select cleanup** — checkbox/Ctrl selection, live freed-space total, Recycle Bin
   by default, and opt-in permanent deletion with a typed `DELETE` confirmation.
@@ -41,12 +41,12 @@ telemetry, no background service.
   restored on startup without touching the disk.
 - **Real Steam names** — `appmanifest_*.acf` supplies names like `R.E.P.O.` or
   `HELLDIVERS™ 2` instead of folder names.
-- **Local only** — settings in `%APPDATA%\DiskManager`, snapshots in
-  `%LOCALAPPDATA%\DiskManager`, no network calls.
+- **Local only** — settings in `%APPDATA%\Kerf`, snapshots in
+  `%LOCALAPPDATA%\Kerf`, no network calls.
 
 ## Screenshots
 
-![Disk Manager overview](docs/screenshots/demo-overview.png)
+![Kerf overview](docs/screenshots/demo-overview.png)
 
 *Overview: category treemap, legend, largest files and smart groups (demo data).*
 
@@ -97,9 +97,9 @@ or:
 .\scripts\build.ps1
 ```
 
-The executable is written to `target\release\disk-manager.exe` and copied to
-`release\DiskManager.exe` (portable, ~7.46 MB). If an older instance is running and the
-file is locked, the build writes `release\DiskManager-new.exe` instead. It needs the
+The executable is written to `target\release\kerf.exe` and copied to
+`release\Kerf.exe` (portable, ~7.46 MB). If an older instance is running and the
+file is locked, the build writes `release\Kerf-new.exe` instead. It needs the
 WebView2 runtime, which is preinstalled on current Windows 10/11.
 
 ### Development
@@ -117,9 +117,9 @@ runtime): realistic mock data, working selection, zoom and deletion simulation.
 Useful for verification, scripting and generating maps without the GUI:
 
 ```powershell
-cargo run -p disk-cli -- scan "C:\Users\me" --top 30
-cargo run -p disk-cli -- scan "D:\" --json --svg map.svg
-cargo run -p disk-cli -- scan "F:\Projects" --threads 8 --gentle
+cargo run -p kerf-cli -- scan "C:\Users\me" --top 30
+cargo run -p kerf-cli -- scan "D:\" --json --svg map.svg
+cargo run -p kerf-cli -- scan "F:\Projects" --threads 8 --gentle
 ```
 
 ## Usage
@@ -154,7 +154,7 @@ cargo run -p disk-cli -- scan "F:\Projects" --threads 8 --gentle
 - **Permanent delete** is opt-in, requires typing `DELETE`, and is blocked for protected
   paths and the scan root.
 - **Dry run** simulates a batch without touching disk; every attempt is appended to
-  `%LOCALAPPDATA%\DiskManager\actions.log`.
+  `%LOCALAPPDATA%\Kerf\actions.log`.
 - Overlapping selections are deduplicated; a folder covers its descendants.
 - Paths are resolved from the scanned tree and re-checked against the root and protection
   rules in Rust.
@@ -164,7 +164,7 @@ cargo run -p disk-cli -- scan "F:\Projects" --threads 8 --gentle
 
 - [docs/PLAN.md](docs/PLAN.md) — product and phased development plan.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — modules, data model, algorithms, safety.
-- [docs/COMPARISON.md](docs/COMPARISON.md) — DiskMap vs DiskManager and adopted ideas.
+- [docs/COMPARISON.md](docs/COMPARISON.md) — DiskMap vs Kerf and adopted ideas.
 - [docs/GROUPING.md](docs/GROUPING.md) — every smart-group rule and how to add one.
 - [docs/API.md](docs/API.md) — UI ⇄ backend contract.
 - [docs/VERIFICATION.md](docs/VERIFICATION.md) — commands, test output and screenshots.
@@ -172,8 +172,8 @@ cargo run -p disk-cli -- scan "F:\Projects" --threads 8 --gentle
 ## Project layout
 
 ```
-crates/disk-core/     scanner, arena, categories, groups, treemap, SVG
-crates/disk-cli/      headless report + SVG export
+crates/kerf-core/     scanner, arena, categories, groups, treemap, SVG
+crates/kerf-cli/      headless report + SVG export
 src-tauri/            Tauri commands, state, settings, Recycle Bin
 src/                  TypeScript UI (Overview, Files, Folders, Map, Settings)
 docs/                 plan, architecture, grouping, API, verification

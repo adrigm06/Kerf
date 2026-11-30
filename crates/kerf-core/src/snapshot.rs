@@ -10,13 +10,9 @@ use crate::model::Tree;
 
 const SNAPSHOT_VERSION: u32 = 2;
 
-/// Root directory for snapshots.
+/// Root directory for snapshots and the actions log.
 pub fn data_dir() -> PathBuf {
-    std::env::var_os("LOCALAPPDATA")
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("APPDATA").map(PathBuf::from))
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("DiskManager")
+    crate::paths::data_dir("LOCALAPPDATA")
 }
 
 /// Stable, filesystem-safe snapshot path for a scan root.

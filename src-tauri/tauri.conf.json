@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Disk Manager",
+  "productName": "Kerf",
   "version": "0.1.0",
-  "identifier": "com.adri.diskmanager",
+  "identifier": "com.adri.kerf",
   "build": {
     "beforeDevCommand": "npm run dev",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Disk Manager",
+        "title": "Kerf",
         "width": 1440,
         "height": 900,
         "minWidth": 1100,

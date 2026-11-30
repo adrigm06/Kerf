@@ -2,14 +2,14 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
 
-use disk_core::actions::{self, ActionOptions, DeleteMode, DeleteTarget, ProtectedPaths};
-use disk_core::export;
-use disk_core::groups::GroupOptions;
-use disk_core::model::{path_is_under, NodeId};
-use disk_core::rules::Rules;
-use disk_core::scan::{scan, ScanError, ScanOptions};
-use disk_core::treemap::TreemapOptions;
-use disk_core::{Category, GroupKind, Tree};
+use kerf_core::actions::{self, ActionOptions, DeleteMode, DeleteTarget, ProtectedPaths};
+use kerf_core::export;
+use kerf_core::groups::GroupOptions;
+use kerf_core::model::{path_is_under, NodeId};
+use kerf_core::rules::Rules;
+use kerf_core::scan::{scan, ScanError, ScanOptions};
+use kerf_core::treemap::TreemapOptions;
+use kerf_core::{Category, GroupKind, Tree};
 use tauri::State;
 
 use crate::dto::{
@@ -194,8 +194,8 @@ fn recompute_groups(inner: &Inner, custom: &[String]) {
     if let Ok(mut guard) = inner.tree.write() {
         if let Some(tree) = guard.as_mut() {
             tree.detect_groups_with_rules(custom, GroupOptions::default(), &compiled);
-            if disk_core::snapshot::save(tree).is_err() {
-                disk_core::snapshot::invalidate(tree.root_path());
+            if kerf_core::snapshot::save(tree).is_err() {
+                kerf_core::snapshot::invalidate(tree.root_path());
             }
         }
     }
@@ -217,7 +217,7 @@ fn ensure_tree_loaded(inner: &Inner) {
     let Some(root) = inner.settings().last_root else {
         return;
     };
-    if let Some(tree) = disk_core::snapshot::load_for(&root) {
+    if let Some(tree) = kerf_core::snapshot::load_for(&root) {
         if let Ok(mut guard) = inner.tree.write() {
             if guard.is_none() {
                 *guard = Some(tree);
@@ -306,8 +306,8 @@ pub fn start_scan(state: State<'_, AppState>, path: String) -> Result<ScanStatus
                 Ok(mut tree) => {
                     let custom = inner_worker.settings().custom_groups;
                     tree.detect_groups_with_rules(&custom, GroupOptions::default(), &compiled);
-                    if disk_core::snapshot::save(&tree).is_err() {
-                        disk_core::snapshot::invalidate(&job_worker.root);
+                    if kerf_core::snapshot::save(&tree).is_err() {
+                        kerf_core::snapshot::invalidate(&job_worker.root);
                     }
                     if let Ok(mut guard) = inner_worker.tree.write() {
                         *guard = Some(tree);
@@ -526,7 +526,7 @@ pub async fn get_cleanup(state: State<'_, AppState>) -> Result<Vec<CleanupSugges
             return Ok(Vec::new());
         };
         let rules = Rules::load().rules;
-        let suggestions = disk_core::cleanup::suggestions(
+        let suggestions = kerf_core::cleanup::suggestions(
             tree,
             &rules.cleanup.rule,
             std::time::SystemTime::now(),
@@ -543,7 +543,7 @@ pub async fn get_cleanup(state: State<'_, AppState>) -> Result<Vec<CleanupSugges
                 risk: suggestion.risk,
                 description: suggestion.description,
                 requires_admin: suggestion.requires_admin,
-                modified: suggestion.modified.and_then(disk_core::format::unix_ms),
+                modified: suggestion.modified.and_then(kerf_core::format::unix_ms),
             })
             .collect())
     })
@@ -557,7 +557,7 @@ pub async fn get_apps(state: State<'_, AppState>) -> Result<Vec<AppItem>, String
     tauri::async_runtime::spawn_blocking(move || {
         ensure_tree_loaded(&inner);
         let guard = inner.tree.read().map_err(|e| e.to_string())?;
-        let apps = disk_core::apps::installed_apps(guard.as_ref());
+        let apps = kerf_core::apps::installed_apps(guard.as_ref());
         Ok(apps
             .into_iter()
             .map(|app| {
@@ -585,7 +585,7 @@ pub async fn get_apps(state: State<'_, AppState>) -> Result<Vec<AppItem>, String
 
 #[tauri::command]
 pub fn uninstall_app(name: String, version: String) -> Result<(), String> {
-    let apps = disk_core::apps::installed_apps(None);
+    let apps = kerf_core::apps::installed_apps(None);
     let app = apps
         .into_iter()
         .find(|app| app.name == name && app.version == version)
@@ -641,7 +641,7 @@ pub async fn get_treemap(
         let root = focus
             .filter(|id| tree.node(*id).is_some_and(|n| !n.deleted))
             .unwrap_or_else(|| tree.root());
-        let layout = disk_core::layout(
+        let layout = kerf_core::layout(
             tree,
             root,
             TreemapOptions {
@@ -816,8 +816,8 @@ fn delete_inner(
             }
             if !result.deleted.is_empty() {
                 tree.resort_and_recolor();
-                if disk_core::snapshot::save(tree).is_err() {
-                    disk_core::snapshot::invalidate(tree.root_path());
+                if kerf_core::snapshot::save(tree).is_err() {
+                    kerf_core::snapshot::invalidate(tree.root_path());
                 }
             }
         }
@@ -1062,7 +1062,7 @@ pub async fn export_svg(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use disk_core::category::Category;
+    use kerf_core::category::Category;
 
     fn sample() -> (Tree, NodeId, NodeId, NodeId) {
         let mut tree = Tree::new("root", "C:\\root");
@@ -1116,7 +1116,7 @@ mod tests {
     #[test]
     fn recycle_bin_is_available() {
         let dir = tempfile::tempdir().unwrap();
-        let file = dir.path().join("diskmanager-recycle-test.txt");
+        let file = dir.path().join("kerf-recycle-test.txt");
         std::fs::write(&file, b"temporary").unwrap();
         let results = actions::delete_paths(
             &[DeleteTarget {

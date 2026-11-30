@@ -1,7 +1,7 @@
-use disk_core::format::unix_ms;
-use disk_core::model::{NodeId, NodeKind, Tree};
-use disk_core::rules::Risk;
-use disk_core::{Category, Group};
+use kerf_core::format::unix_ms;
+use kerf_core::model::{NodeId, NodeKind, Tree};
+use kerf_core::rules::Risk;
+use kerf_core::{Category, Group};
 use serde::Serialize;
 
 #[derive(Debug, Clone, Serialize)]
@@ -360,8 +360,8 @@ pub fn category_items(tree: &Tree, category: Category, limit: usize) -> Vec<File
 #[cfg(test)]
 mod tests {
     use super::*;
-    use disk_core::category::Category;
-    use disk_core::groups::GroupOptions;
+    use kerf_core::category::Category;
+    use kerf_core::groups::GroupOptions;
 
     fn steam_tree() -> (Tree, NodeId) {
         let mut tree = Tree::new("D:", "D:\\");

@@ -1,4 +1,4 @@
-//! User-editable rules loaded from `%APPDATA%\DiskManager\rules`.
+//! User-editable rules loaded from `%APPDATA%\Kerf\rules`.
 //!
 //! Defaults are embedded and copied on first run. Rules are deliberately
 //! optional: an empty/missing rule file leaves the built-in classifier,
@@ -336,11 +336,7 @@ impl Rules {
 }
 
 pub fn data_dir() -> PathBuf {
-    std::env::var_os("APPDATA")
-        .map(PathBuf::from)
-        .or_else(|| std::env::var_os("LOCALAPPDATA").map(PathBuf::from))
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join("DiskManager")
+    crate::paths::data_dir("APPDATA")
 }
 
 pub fn rules_dir() -> PathBuf {

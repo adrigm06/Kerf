@@ -6,21 +6,21 @@ use std::time::Duration;
 
 use anyhow::{anyhow, Context, Result};
 use clap::{Parser, Subcommand};
-use disk_core::category::Category;
-use disk_core::export;
-use disk_core::format;
-use disk_core::groups::GroupOptions;
-use disk_core::model::{NodeId, SizeMeasure, Tree};
-use disk_core::rules::Rules;
-use disk_core::scan::{scan, ScanOptions, ScanProgress};
-use disk_core::treemap::TreemapOptions;
+use kerf_core::category::Category;
+use kerf_core::export;
+use kerf_core::format;
+use kerf_core::groups::GroupOptions;
+use kerf_core::model::{NodeId, SizeMeasure, Tree};
+use kerf_core::rules::Rules;
+use kerf_core::scan::{scan, ScanOptions, ScanProgress};
+use kerf_core::treemap::TreemapOptions;
 use serde_json::json;
 
 #[derive(Parser)]
 #[command(
-    name = "disk-cli",
+    name = "kerf-cli",
     version,
-    about = "Headless Disk Manager scanner, report and SVG exporter"
+    about = "Headless Kerf scanner, report and SVG exporter"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -155,7 +155,7 @@ fn scan_command(args: ScanArgs) -> Result<()> {
     }
 
     if args.snapshot {
-        match disk_core::snapshot::save(&tree) {
+        match kerf_core::snapshot::save(&tree) {
             Ok(path) => eprintln!("snapshot written to {}", path.display()),
             Err(error) => eprintln!("snapshot failed: {error}"),
         }
@@ -185,7 +185,7 @@ fn scan_command(args: ScanArgs) -> Result<()> {
 }
 
 fn print_human(tree: &Tree, top: usize) {
-    println!("Disk Manager scan");
+    println!("Kerf scan");
     println!("  root      {}", tree.root_path());
     println!(
         "  total     {} · {} files · {} folders",

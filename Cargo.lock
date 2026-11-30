@@ -896,51 +896,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "disk-cli"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "clap",
- "disk-core",
- "serde",
- "serde_json",
-]
-
-[[package]]
-name = "disk-core"
-version = "0.1.0"
-dependencies = [
- "bincode",
- "chrono",
- "globset",
- "rayon",
- "serde",
- "tempfile",
- "thiserror 2.0.21",
- "toml 0.8.23",
- "trash",
- "windows 0.61.3",
- "windows-sys 0.61.2",
- "winreg 0.55.0",
- "zstd",
-]
-
-[[package]]
-name = "disk-manager"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "disk-core",
- "rfd",
- "serde",
- "serde_json",
- "sysinfo",
- "tauri",
- "tauri-build",
- "tempfile",
-]
-
-[[package]]
 name = "dispatch2"
 version = "0.3.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2146,6 +2101,51 @@ checksum = "72c22d99362c7aac7d77efab6b49c2181674b165d7e6e7c755b3432ded64bf51"
 dependencies = [
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "kerf"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "kerf-core",
+ "rfd",
+ "serde",
+ "serde_json",
+ "sysinfo",
+ "tauri",
+ "tauri-build",
+ "tempfile",
+]
+
+[[package]]
+name = "kerf-cli"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "clap",
+ "kerf-core",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "kerf-core"
+version = "0.1.0"
+dependencies = [
+ "bincode",
+ "chrono",
+ "globset",
+ "rayon",
+ "serde",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml 0.8.23",
+ "trash",
+ "windows 0.61.3",
+ "windows-sys 0.61.2",
+ "winreg 0.55.0",
+ "zstd",
 ]
 
 [[package]]

@@ -4,13 +4,13 @@ $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $root
 
-Write-Host "== Disk Manager smoke test ==" -ForegroundColor Cyan
+Write-Host "== Kerf smoke test ==" -ForegroundColor Cyan
 
 Write-Host "Building CLI..." -ForegroundColor Yellow
-cargo build -q -p disk-cli
+cargo build -q -p kerf-cli
 if ($LASTEXITCODE -ne 0) { throw "cargo build failed" }
 
-$fixture = Join-Path $env:TEMP ("diskmanager-smoke-" + [guid]::NewGuid().ToString("N"))
+$fixture = Join-Path $env:TEMP ("kerf-smoke-" + [guid]::NewGuid().ToString("N"))
 New-Item -ItemType Directory -Force $fixture | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $fixture "media") | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $fixture "docs") | Out-Null
@@ -27,9 +27,9 @@ New-SizedFile (Join-Path $fixture "docs\report.pdf") 2097152
 New-SizedFile (Join-Path $fixture "code\main.rs") 4096
 New-SizedFile (Join-Path $fixture "archive.zip") 3145728
 
-$exe = Join-Path $root "target\debug\disk-cli.exe"
-$jsonPath = Join-Path $env:TEMP ("diskmanager-report-" + [guid]::NewGuid().ToString("N") + ".json")
-$svgPath = Join-Path $env:TEMP ("diskmanager-map-" + [guid]::NewGuid().ToString("N") + ".svg")
+$exe = Join-Path $root "target\debug\kerf-cli.exe"
+$jsonPath = Join-Path $env:TEMP ("kerf-report-" + [guid]::NewGuid().ToString("N") + ".json")
+$svgPath = Join-Path $env:TEMP ("kerf-map-" + [guid]::NewGuid().ToString("N") + ".svg")
 
 & $exe scan $fixture --json --top 10 | Out-File -FilePath $jsonPath -Encoding utf8
 if ($LASTEXITCODE -ne 0) { throw "scan failed" }

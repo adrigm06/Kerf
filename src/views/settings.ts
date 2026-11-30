@@ -45,7 +45,7 @@ function customGroups(): string {
 
 function rulesCard(): string {
   const info = state.rulesInfo;
-  const path = info?.path ?? '%APPDATA%\\DiskManager\\rules';
+  const path = info?.path ?? '%APPDATA%\\Kerf\\rules';
   const errors = info?.errors ?? [];
   const counts = info
     ? t('{categories} category rules · {groups} group rules · {protected} protected · {cleanup} cleanup', {
@@ -200,11 +200,11 @@ export function renderSettings(): string {
           <section class="info-card privacy-card" aria-labelledby="privacy-title">
             <span class="info-card-icon">${icon('shield-check', { size: 18 })}</span>
             <h2 class="info-card-title" id="privacy-title">${escapeHtml(t('Everything stays local.'))}</h2>
-            <p class="info-card-copy">${escapeHtml(t('Disk Manager reads the filesystem directly on this machine. There is no cloud sync, no account and no telemetry.'))}</p>
+            <p class="info-card-copy">${escapeHtml(t('Kerf reads the filesystem directly on this machine. There is no cloud sync, no account and no telemetry.'))}</p>
             <div class="info-rows">
               <div class="info-row"><span>${escapeHtml(t('Network access'))}</span><strong>${escapeHtml(t('None'))}</strong></div>
               <div class="info-row"><span>${escapeHtml(t('Telemetry'))}</span><strong>${escapeHtml(t('Off'))}</strong></div>
-              <div class="info-row"><span>${escapeHtml(t('Settings file'))}</span><strong class="mono-small">%APPDATA%\\DiskManager</strong></div>
+              <div class="info-row"><span>${escapeHtml(t('Settings file'))}</span><strong class="mono-small">%APPDATA%\\Kerf</strong></div>
             </div>
           </section>
 
@@ -248,7 +248,7 @@ export function renderSettings(): string {
 
           <section class="info-card about-card">
             <div class="info-card-icon">${icon('hard-drive', { size: 18 })}</div>
-            <h2 class="info-card-title">Disk Manager</h2>
+            <h2 class="info-card-title">Kerf</h2>
             <p class="info-card-copy">${escapeHtml(t('v0.1.0 · local-only Windows disk explorer'))}</p>
             <div class="info-rows">
               <div class="info-row"><span>${escapeHtml(t('Runtime'))}</span><strong>${escapeHtml(state.demo ? t('Browser demo') : 'Tauri 2')}</strong></div>

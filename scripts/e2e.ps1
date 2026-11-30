@@ -12,7 +12,7 @@ $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
 Set-Location $root
 
-$fixture = Join-Path "D:\Temp\TEMP\opencode" "diskmanager-e2e"
+$fixture = Join-Path "D:\Temp\TEMP\opencode" "kerf-e2e"
 if (Test-Path $fixture) { Remove-Item -Recurse -Force $fixture }
 New-Item -ItemType Directory -Force $fixture | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $fixture "SteamLibrary\steamapps\common\Cyber Test 2077") | Out-Null
@@ -20,11 +20,11 @@ New-Item -ItemType Directory -Force (Join-Path $fixture "sub") | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $fixture "Project\node_modules") | Out-Null
 
 # Remove stale snapshot/settings from earlier runs so the app starts on Welcome.
-$snapDir = Join-Path $env:LOCALAPPDATA "DiskManager\snapshots"
+$snapDir = Join-Path $env:LOCALAPPDATA "Kerf\snapshots"
 if (Test-Path $snapDir) {
-    Get-ChildItem $snapDir -Filter "*diskmanager_e2e*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+    Get-ChildItem $snapDir -Filter "*kerf_e2e*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
 }
-$settingsFile = Join-Path $env:APPDATA "DiskManager\settings.json"
+$settingsFile = Join-Path $env:APPDATA "Kerf\settings.json"
 if (Test-Path $settingsFile) {
     try {
         $settings = Get-Content $settingsFile -Raw | ConvertFrom-Json
@@ -76,21 +76,21 @@ if ($Release) {
         npx tauri build --no-bundle
         if ($LASTEXITCODE -ne 0) { throw "Tauri release build failed" }
     }
-    $exe = Join-Path $root "target\release\disk-manager.exe"
+    $exe = Join-Path $root "target\release\kerf.exe"
 } else {
     if (-not $SkipBuild) {
         Write-Host "Building Tauri debug executable..." -ForegroundColor Yellow
-        cargo build -p disk-manager
+        cargo build -p kerf
         if ($LASTEXITCODE -ne 0) { throw "Tauri build failed" }
     }
-    $exe = Join-Path $root "target\debug\disk-manager.exe"
+    $exe = Join-Path $root "target\debug\kerf.exe"
 }
 if (-not (Test-Path $exe)) { throw "Missing $exe" }
 
 $before = (Get-ChildItem $fixture -Recurse -File).Count
 $port = 9333
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$port"
-$env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $env:TEMP "diskmanager-e2e-webview"
+$env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $env:TEMP "kerf-e2e-webview"
 $app = $null
 try {
     Write-Host "Launching app (remote debugging :$port)..." -ForegroundColor Yellow
@@ -117,7 +117,7 @@ try {
     Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS -ErrorAction SilentlyContinue
     Remove-Item Env:WEBVIEW2_USER_DATA_FOLDER -ErrorAction SilentlyContinue
     # Do not leave a stale lastRoot pointing at the disposable fixture.
-    $settingsFile = Join-Path $env:APPDATA "DiskManager\settings.json"
+    $settingsFile = Join-Path $env:APPDATA "Kerf\settings.json"
     if (Test-Path $settingsFile) {
         try {
             $settings = Get-Content $settingsFile -Raw | ConvertFrom-Json
@@ -138,9 +138,9 @@ try {
             # Settings cleanup is best-effort.
         }
     }
-    $snapDir = Join-Path $env:LOCALAPPDATA "DiskManager\snapshots"
+    $snapDir = Join-Path $env:LOCALAPPDATA "Kerf\snapshots"
     if (Test-Path $snapDir) {
-        Get-ChildItem $snapDir -Filter "*diskmanager_e2e*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
+        Get-ChildItem $snapDir -Filter "*kerf_e2e*" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue
     }
 }
 

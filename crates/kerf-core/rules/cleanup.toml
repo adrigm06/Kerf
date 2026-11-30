@@ -1,4 +1,4 @@
-# Disk Manager — cleanup suggestions.
+# Kerf — cleanup suggestions.
 # Nothing is selected automatically. Risk: low, medium, high.
 # `path` is a fixed folder; `group_kind` matches a known cache class.
 # `min_age_days` is only applied when greater than zero.

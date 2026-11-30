@@ -56,7 +56,7 @@ const ES: Record<string, string> = {
   'Could not load cleanup suggestions': 'No se pudieron cargar las sugerencias de limpieza',
   'Could not read installed apps': 'No se pudieron leer las aplicaciones instaladas',
   'Settings not saved': 'Ajustes no guardados',
-  'Could not start Disk Manager': 'No se pudo iniciar Disk Manager',
+  'Could not start Kerf': 'No se pudo iniciar Kerf',
 
   /* Shared words */
   'Collapse groups': 'Contraer grupos',
@@ -168,8 +168,8 @@ const ES: Record<string, string> = {
   'Welcome': 'Bienvenido',
   'Local disk explorer': 'Explorador de disco local',
   'See where your space went.': 'Descubre adónde fue tu espacio.',
-  'Pick a drive or folder. Disk Manager maps every byte by category, surfaces the largest files and lets you reclaim space without leaving the Recycle Bin behind.':
-    'Elige una unidad o carpeta. Disk Manager asigna cada byte a una categoría, muestra los archivos más grandes y te permite recuperar espacio sin renunciar a la Papelera de reciclaje.',
+  'Pick a drive or folder. Kerf maps every byte by category, surfaces the largest files and lets you reclaim space without leaving the Recycle Bin behind.':
+    'Elige una unidad o carpeta. Kerf asigna cada byte a una categoría, muestra los archivos más grandes y te permite recuperar espacio sin renunciar a la Papelera de reciclaje.',
   'Available drives': 'Unidades disponibles',
   'or choose a folder': 'o elige una carpeta',
   'Everything stays on this device. No telemetry, no network requests.':
@@ -420,8 +420,8 @@ const ES: Record<string, string> = {
   '{categories} category rules · {groups} group rules · {protected} protected · {cleanup} cleanup':
     '{categories} reglas de categoría · {groups} de grupo · {protected} protegidas · {cleanup} de limpieza',
   'Everything stays local.': 'Todo permanece local.',
-  'Disk Manager reads the filesystem directly on this machine. There is no cloud sync, no account and no telemetry.':
-    'Disk Manager lee el sistema de archivos directamente en este equipo. Sin sincronización en la nube, sin cuenta y sin telemetría.',
+  'Kerf reads the filesystem directly on this machine. There is no cloud sync, no account and no telemetry.':
+    'Kerf lee el sistema de archivos directamente en este equipo. Sin sincronización en la nube, sin cuenta y sin telemetría.',
   'Network access': 'Acceso a la red',
   'None': 'Ninguno',
   'Telemetry': 'Telemetría',

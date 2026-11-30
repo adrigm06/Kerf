@@ -1,13 +1,13 @@
-# DiskMap vs DiskManager — comparison and adopted ideas
+# DiskMap vs Kerf — comparison and adopted ideas
 
 Both projects are local-first Windows disk-space analyzers written in Rust. DiskMap is an
-egui app with a dense, functional UI; DiskManager is a Tauri + HTML/Canvas app designed
+egui app with a dense, functional UI; Kerf is a Tauri + HTML/Canvas app designed
 around the reference screenshot. This document records what DiskMap does better, what we
 adopted, and what remains.
 
 ## 1. At a glance
 
-| Area | DiskMap | DiskManager (after this pass) |
+| Area | DiskMap | Kerf (after this pass) |
 | --- | --- | --- |
 | Shell | egui, native, dense, Spanish | Tauri 2 + WebView2, premium dark UI, **Spanish + English** |
 | Scan | `FindFirstFileExW` + `FIND_FIRST_EX_LARGE_FETCH`, work-stealing workers + collector | `FindFirstFileExW` fast path + Rayon BFS collector |
@@ -22,7 +22,7 @@ adopted, and what remains.
 | Actions | Trash + permanent delete, protected paths, dry-run, actions log | Trash default + opt-in permanent delete, protected paths, dry-run, actions log |
 | Views | Grandes, Carpetas, Proyectos, Limpieza, Apps | Overview, Files, Folders, Map, Cleanup, **Apps** |
 | Snapshots | bincode + zstd, manual save/load | **bincode + zstd, auto-save + auto-restore** |
-| Tests | 73 | 65 core + 8 backend |
+| Tests | 73 | 69 core + 8 backend |
 | Binary | 5.78 MB | 7.46 MB |
 | UI language | Spanish | **Spanish (default) + English switch** |
 
@@ -40,7 +40,7 @@ Everything else in the reference IA is now ported: allocated size, hard-link ded
 placeholders, snapshots, cleanup rules, installed apps, protected paths, dry-run, actions
 log, user TOML rules and Spanish/English UI.
 
-## 3. What DiskManager does better
+## 3. What Kerf does better
 
 1. **Visual design.** The reference-inspired dark UI, category strip, typography, cards,
    details rail and map are more polished than DiskMap's egui layout.
@@ -80,7 +80,7 @@ folder name.
 ### 4.3 Snapshots
 
 The full tree is serialized with bincode, compressed with zstd and written atomically to
-`%LOCALAPPDATA%\DiskManager\snapshots\`. A scan saves automatically; a deletion or custom
+`%LOCALAPPDATA%\Kerf\snapshots\`. A scan saves automatically; a deletion or custom
 group change refreshes the snapshot. On startup, the first overview request restores the
 last root instantly. A 110k-file / 675 GB tree is a **1.98 MB** snapshot and restores in
 well under a second; `snapshot-overview.png` shows the restored library without a rescan.
@@ -93,7 +93,7 @@ screen.
 
 ## 5. Deliberately not adopted
 
-- **Permanent deletion.** DiskManager stays Recycle-Bin-only by design. If we add it
+- **Permanent deletion.** Kerf stays Recycle-Bin-only by design. If we add it
   later it must go through a protected-path list, an explicit confirmation and a log.
 - **egui.** The Tauri UI is the product's differentiator; no reason to switch.
 - **Full arena rewrite.** A 56-byte node is attractive for multi-million scans, but the
@@ -114,7 +114,7 @@ screen.
 
 ## 7. Verification
 
-- 65 core tests (including VDF, snapshots, cleanup, apps and Win32 enumeration) and 8 backend tests pass.
+- 69 core tests (including VDF, snapshots, cleanup, apps, data-dir migration and Win32 enumeration) and 8 backend tests pass.
 - `snapshot-overview.png` proves auto-restore of a 110k-file library.
 - `steam-report.json` was regenerated with the fast scanner and real ACF names.
 - The release E2E still passes (UI scan, custom group add/remove, two-file multi-select,

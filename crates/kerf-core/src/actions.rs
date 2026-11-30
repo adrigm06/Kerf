@@ -1,6 +1,6 @@
 //! Destructive actions, protection checks and the actions log.
 //!
-//! Every filesystem mutation in DiskManager goes through this module. Recycle
+//! Every filesystem mutation in Kerf goes through this module. Recycle
 //! Bin is the default; permanent deletion is opt-in and must be confirmed by the
 //! UI. Paths in the protected list are refused before anything touches disk.
 
@@ -122,7 +122,7 @@ pub struct ActionResult {
 pub struct ActionOptions {
     pub mode: DeleteMode,
     pub dry_run: bool,
-    /// `None` uses `%LOCALAPPDATA%\DiskManager\actions.log`.
+    /// `None` uses `%LOCALAPPDATA%\Kerf\actions.log`.
     pub log_path: Option<PathBuf>,
 }
 
@@ -556,7 +556,7 @@ mod tests {
         let results = delete_paths(
             &[DeleteTarget {
                 id: 1,
-                path: PathBuf::from(r"C:\DiskManager\does-not-exist\ghost"),
+                path: PathBuf::from(r"C:\Kerf\does-not-exist\ghost"),
                 bytes: 123,
             }],
             &ProtectedPaths::default(),

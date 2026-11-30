@@ -1,5 +1,5 @@
 [package]
-name = "disk-core"
+name = "kerf-core"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

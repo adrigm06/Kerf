@@ -85,7 +85,7 @@ pub fn treemap_svg(tree: &Tree, root: u32, opts: TreemapOptions) -> String {
     let y0 = opts.height.max(150.0) + 26.0;
     let _ = write!(
         s,
-        r##"<text x="18" y="{:.1}" fill="#8B929C" font-size="10" letter-spacing="0.8">DISK MANAGER - {}</text>
+        r##"<text x="18" y="{:.1}" fill="#8B929C" font-size="10" letter-spacing="0.8">KERF - {}</text>
 "##,
         y0 - 12.0,
         escape(&format!(

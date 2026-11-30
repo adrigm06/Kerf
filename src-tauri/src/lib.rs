@@ -5,6 +5,8 @@ mod state;
 use state::AppState;
 
 pub fn run() {
+    kerf_core::paths::migrate_legacy_dirs();
+
     tauri::Builder::default()
         .manage(AppState::new())
         .invoke_handler(tauri::generate_handler![
@@ -36,5 +38,5 @@ pub fn run() {
             commands::export_svg,
         ])
         .run(tauri::generate_context!())
-        .expect("error while running Disk Manager");
+        .expect("error while running Kerf");
 }

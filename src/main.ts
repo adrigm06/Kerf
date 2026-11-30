@@ -66,9 +66,9 @@ function shellMarkup(): string {
   return `<div class="app-shell">
   <header class="topbar">
     <div class="shell-inner topbar-inner">
-      <div class="brand" aria-label="Disk Manager">
+      <div class="brand" aria-label="Kerf">
         <span class="brand-mark">${logoMark(22)}</span>
-        <span class="wordmark">Disk Manager</span>
+        <span class="wordmark">Kerf</span>
       </div>
       <nav class="nav" aria-label="${escapeHtml(t('Views'))}">
         ${NAV_ITEMS.map(
@@ -274,8 +274,8 @@ function updateChrome(): void {
 
   const title =
     activeView === 'overview'
-      ? 'Disk Manager'
-      : `Disk Manager — ${t(VIEW_TITLES[activeView])}`;
+      ? 'Kerf'
+      : `Kerf — ${t(VIEW_TITLES[activeView])}`;
   document.title = title;
 }
 
@@ -1729,7 +1729,7 @@ async function init(): Promise<void> {
     app?.setAttribute('aria-busy', 'false');
     showToast({
       kind: 'error',
-      title: t('Could not start Disk Manager'),
+      title: t('Could not start Kerf'),
       message: api.errorMessage(error),
     });
   }

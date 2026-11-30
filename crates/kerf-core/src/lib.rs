@@ -1,4 +1,4 @@
-//! Disk Manager core: scanning, categorization, smart groups and treemap layout.
+//! Kerf core: scanning, categorization, smart groups and treemap layout.
 //!
 //! The crate has no UI dependencies and is shared by the Tauri app and the CLI.
 
@@ -11,6 +11,7 @@ pub mod export;
 pub mod format;
 pub mod groups;
 pub mod model;
+pub mod paths;
 pub mod rules;
 pub mod scan;
 #[cfg(windows)]

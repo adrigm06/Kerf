@@ -631,7 +631,7 @@ let scanRuntime: ScanRuntime | null = null;
 function loadSettings(): Settings {
   const fallback: Settings = { ...DEFAULT_SETTINGS, customGroups: [...DEFAULT_SETTINGS.customGroups] };
   try {
-    const raw = localStorage.getItem('disk-manager:demo-settings');
+    const raw = localStorage.getItem('kerf:demo-settings');
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<Settings>;
     return {
@@ -662,7 +662,7 @@ let settings = loadSettings();
 
 function persistSettings(): void {
   try {
-    localStorage.setItem('disk-manager:demo-settings', JSON.stringify(settings));
+    localStorage.setItem('kerf:demo-settings', JSON.stringify(settings));
   } catch {
     // Local storage can be blocked; demo state simply stays in memory.
   }
@@ -1255,7 +1255,7 @@ export async function getSettings(): Promise<Settings> {
 
 export async function getRulesInfo(): Promise<RulesInfo> {
   return {
-    path: '%APPDATA%\\DiskManager\\rules',
+    path: '%APPDATA%\\Kerf\\rules',
     errors: [],
     categories: 0,
     groups: 0,

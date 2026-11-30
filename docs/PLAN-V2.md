@@ -1,4 +1,4 @@
-# Disk Manager v2 — implementation plan
+# Kerf v2 — implementation plan
 
 Status: planned · started 2026-11-30 · every phase ends with a local commit
 
@@ -24,8 +24,8 @@ recompiling.
 
 Deliverables:
 
-- `disk-core::rules` with `Rules { categories, groups, protected, cleanup }`.
-- Embedded default TOML files copied to `%APPDATA%\DiskManager\rules\` on first run.
+- `kerf-core::rules` with `Rules { categories, groups, protected, cleanup }`.
+- Embedded default TOML files copied to `%APPDATA%\Kerf\rules\` on first run.
 - Category overrides: extension map and path globs layered over the built-in classifier.
 - Group rules: glob-matched directories become groups with a kind/category/priority.
 - Protected paths list used by the action layer (Phase 3).
@@ -83,13 +83,13 @@ Commit: `feat(core): measure allocated size and deduplicate hard links`.
 
 Deliverables:
 
-- `disk-core::actions`:
+- `kerf-core::actions`:
   - `ProtectedPaths` (volume roots, system-critical names, user rules, scan root).
   - `DeleteMode::{Trash, Permanent}`.
   - `delete_paths(targets, mode, dry_run, protected)` with per-item results.
   - Permanent delete: clear read-only, never follow reparse points, report the exact
     blocking subpath, treat already-missing as success.
-  - Append-only actions log in `%LOCALAPPDATA%\DiskManager\actions.log`.
+  - Append-only actions log in `%LOCALAPPDATA%\Kerf\actions.log`.
 - Backend:
   - `delete_items(ids, mode, dry_run)`; protected checks before any filesystem call.
   - Settings: `dryRun`, `protectedPaths`.
@@ -121,7 +121,7 @@ Commit: `feat: add protected paths, dry-run and permanent delete`.
 
 Deliverables:
 
-- `disk-core::cleanup` driven by rules:
+- `kerf-core::cleanup` driven by rules:
   - user/Windows temp, Windows Update cache, D3D/NVIDIA/AMD shader caches, Chrome/Edge
     caches, old installers in Downloads, stale `node_modules`, `target`, virtualenvs.
 - `CleanupSuggestion { node, name, description, risk, requires_admin, bytes, path,
@@ -150,7 +150,7 @@ Commit: `feat: add cleanup suggestions view`.
 
 Deliverables:
 
-- `disk-core::apps` reads the three Windows Uninstall registry keys (HKLM 64/32, HKCU).
+- `kerf-core::apps` reads the three Windows Uninstall registry keys (HKLM 64/32, HKCU).
 - Fields: name, version, publisher, install location, uninstall string, install date,
   estimated size, matched tree node/real size, category.
 - Backend `get_apps`, `uninstall_app(name, version)` with explicit confirmation.
@@ -203,7 +203,7 @@ Commit: `feat(ui): add Spanish and English localization`.
 - Run `scripts/smoke.ps1`, `scripts/e2e.ps1 -Release`, plus new E2E checks for permanent
   delete (typed confirmation), cleanup selection, apps read-only.
 - Refresh `docs/VERIFICATION.md`, screenshots, release size and README.
-- Build `release\DiskManager.exe` (or `DiskManager-new.exe` if locked).
+- Build `release\Kerf.exe` (or `Kerf-new.exe` if locked).
 - Commit: `docs: verify v2 release` (or split docs/verification).
 
 ## Commit log expected

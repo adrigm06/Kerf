@@ -3,6 +3,10 @@
 All commands below were executed in this repository on Windows 11 x64. Raw outputs are
 stored in `docs/verification/`.
 
+> Rename note: most of these runs predate the rename from Disk Manager to Kerf. Pasted
+> outputs and the raw files in `docs/verification/` still show the old binary and directory
+> names; the commands are written with the current names.
+
 ## 1. Environment
 
 ```
@@ -33,7 +37,7 @@ gzip), 79.55 kB CSS (14.56 kB gzip), local Inter fonts. Raw output:
 npx tauri build --no-bundle
 ```
 
-Result: `target\release\disk-manager.exe`, **7.46 MB**, built from the final source.
+Result: `target\release\kerf.exe`, **7.46 MB**, built from the final source.
 The documented build script (which runs the same `npx tauri build --no-bundle` plus the
 frontend build and copy step) is recorded in
 [verification/build-script.txt](verification/build-script.txt).
@@ -44,10 +48,10 @@ The documented build script was also run end-to-end:
 .\scripts\build.ps1 -SkipInstall
 ```
 
-It produced `release\DiskManager.exe` (7.46 MB) or `release\DiskManager-new.exe` when the
+It produced `release\Kerf.exe` (7.46 MB) or `release\Kerf-new.exe` when the
 previous executable is running. Raw: [verification/build-script.txt](verification/build-script.txt)
 
-A portable copy is in `release\DiskManager.exe` (requires the WebView2 runtime, which is
+A portable copy is in `release\Kerf.exe` (requires the WebView2 runtime, which is
 preinstalled on current Windows 10/11).
 
 ## 3. Tests
@@ -55,7 +59,7 @@ preinstalled on current Windows 10/11).
 ### Core library
 
 ```powershell
-cargo test -p disk-core
+cargo test -p kerf-core
 ```
 
 **65 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
@@ -73,7 +77,7 @@ Raw: [verification/core-tests.txt](verification/core-tests.txt)
 ### Tauri backend
 
 ```powershell
-cargo test -p disk-manager --lib
+cargo test -p kerf --lib
 ```
 
 **8 passed, 0 failed.** Covers the deletion planner (root protection, descendant
@@ -119,7 +123,7 @@ Raw: [verification/smoke-test.txt](verification/smoke-test.txt)
 ### 5.1 Windows system folder
 
 ```powershell
-target\release\disk-cli.exe scan C:\Windows\System32 --threads 6 --json --top 5
+target\release\kerf-cli.exe scan C:\Windows\System32 --threads 6 --json --top 5
 ```
 
 | Metric | Value |
@@ -137,7 +141,7 @@ Raw: [verification/system32-report.json](verification/system32-report.json)
 ### 5.2 Real Steam library
 
 ```powershell
-target\release\disk-cli.exe scan E:\SteamLibrary\steamapps\common --threads 6 --json --top 5
+target\release\kerf-cli.exe scan E:\SteamLibrary\steamapps\common --threads 6 --json --top 5
 ```
 
 | Metric | Value |
@@ -162,7 +166,7 @@ Raw: [verification/steam-report.json](verification/steam-report.json)
 ### 5.3 Project detection
 
 ```powershell
-target\release\disk-cli.exe scan F:\AAAProgramacion\TESTS --threads 6 --json --top 5
+target\release\kerf-cli.exe scan F:\AAAProgramacion\TESTS --threads 6 --json --top 5
 ```
 
 | Metric | Value |
@@ -192,11 +196,11 @@ The CLI exported `projects-map.svg` with grouping enabled; headless Edge rendere
 ### 5.5 Snapshot persistence
 
 ```powershell
-target\release\disk-cli.exe scan E:\SteamLibrary\steamapps\common --threads 6 --snapshot
+target\release\kerf-cli.exe scan E:\SteamLibrary\steamapps\common --threads 6 --snapshot
 ```
 
 The 110,052-file / 675 GB tree produced a **1.98 MB** snapshot
-(`%LOCALAPPDATA%\DiskManager\snapshots\...bin`). The app was then launched with
+(`%LOCALAPPDATA%\Kerf\snapshots\...bin`). The app was then launched with
 `lastRoot` pointing at the library; the first `get_overview` call restored the snapshot and
 returned:
 
@@ -213,7 +217,7 @@ No scan was performed. The restored overview is:
 ### 5.6 Allocated size and hard links
 
 ```powershell
-target\release\disk-cli.exe scan C:\Windows\System32 --threads 6 --allocated --json
+target\release\kerf-cli.exe scan C:\Windows\System32 --threads 6 --allocated --json
 ```
 
 Allocated mode reported **8,421,327,978 bytes in 217 ms** (logical mode: 8,781,531,947 in

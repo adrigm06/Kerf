@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 
-use disk_core::{ScanProgress, SizeMeasure, Tree};
+use kerf_core::{ScanProgress, SizeMeasure, Tree};
 use serde::{Deserialize, Serialize};
 
 pub struct AppState {
@@ -181,11 +181,7 @@ pub fn normalize(path: &str) -> String {
 }
 
 fn settings_path() -> PathBuf {
-    let base = std::env::var_os("APPDATA")
-        .map(PathBuf::from)
-        .or_else(|| std::env::current_dir().ok())
-        .unwrap_or_else(|| PathBuf::from("."));
-    base.join("DiskManager").join("settings.json")
+    kerf_core::paths::data_dir("APPDATA").join("settings.json")
 }
 
 fn load_settings(path: &PathBuf) -> Settings {
