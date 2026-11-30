@@ -378,6 +378,8 @@ collapses each project into a single labeled tile.
   is in progress.
 - Reparse points are skipped by the scanner (27 skipped in the Steam library scan).
 - No network access, telemetry or elevation.
+- The built HTML carries the Content Security Policy from `tauri.conf.json`; the webview
+  has no asset-protocol handler and `connect-src` lists only Tauri IPC.
 
 ## 9. Performance notes
 

@@ -388,7 +388,13 @@ advisory; it never deletes anything and cannot bypass the Recycle Bin flow. See
   root before deletion.
 - Reparse points are never followed, preventing scans or permanent deletes from escaping
   the selected root.
-- Asset protocol is enabled for local image previews; no remote origins.
+- The webview runs with an explicit Content Security Policy: scripts and styles are loaded
+  from the bundle only, and `connect-src` is limited to Tauri IPC. There is no remote origin
+  in the allowlist.
+- The asset protocol is disabled and the `protocol-asset` feature is not compiled in. The
+  webview therefore cannot read arbitrary files from disk even if a script is injected.
+- `@tauri-apps/api` is the only frontend runtime dependency; there is no third-party script
+  in the bundle.
 
 ## 16. Performance budget
 

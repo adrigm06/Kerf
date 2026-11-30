@@ -50,13 +50,6 @@ export function demoDataReady(): boolean {
   return mock.isDemoReady();
 }
 
-/** convertFileSrc is only imported once the real shell is present. */
-export async function assetUrl(path: string): Promise<string> {
-  if (isDemoMode()) return '';
-  const core = await import('@tauri-apps/api/core');
-  return core.convertFileSrc(path);
-}
-
 export async function listDrives(): Promise<DriveInfo[]> {
   if (isDemoMode()) return mock.listDrives();
   return invokeCommand<DriveInfo[]>('list_drives');
