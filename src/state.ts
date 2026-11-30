@@ -1,5 +1,6 @@
 import { CATEGORIES } from './catalog';
 import type {
+  AiConfigPublic,
   Category,
   DriveInfo,
   FileItem,
@@ -34,6 +35,9 @@ export interface AppState {
   scanStatus: ScanStatus | null;
   scanExpectedBytes: number;
   mapFocus: number | null;
+  ai: AiConfigPublic | null;
+  aiBusy: boolean;
+  aiStatus: string | null;
 }
 
 export const state: AppState = {
@@ -63,6 +67,9 @@ export const state: AppState = {
   scanStatus: null,
   scanExpectedBytes: 0,
   mapFocus: null,
+  ai: null,
+  aiBusy: false,
+  aiStatus: null,
 };
 
 export const VIEW_TITLES: Record<ViewName, string> = {

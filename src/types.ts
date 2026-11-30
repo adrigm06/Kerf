@@ -197,3 +197,56 @@ export interface ScanProgress {
   expectedBytes: number;
   startedAt: number;
 }
+
+export type AiVerdict = 'safe' | 'caution' | 'risky' | 'unknown';
+export type AiMode = 'explain' | 'delete_advice' | 'custom';
+
+export interface AiModel {
+  id: string;
+  name: string;
+  provider: string; // 'opencode' | 'opencode-go'
+  context: number | null;
+  free: boolean;
+}
+
+export interface AiConfig {
+  enabled: boolean;
+  consent: boolean;
+  model: string | null;
+  modelProvider: string | null;
+  redactPaths: boolean;
+  models: AiModel[];
+}
+
+export interface AiConfigPublic extends AiConfig {
+  hasKey: boolean;
+  keyHint: string | null;
+}
+
+export interface AiConfigInput {
+  enabled: boolean;
+  consent: boolean;
+  model: string | null;
+  modelProvider: string | null;
+  redactPaths: boolean;
+  apiKey?: string | null;
+}
+
+export interface AiAnswer {
+  verdict: AiVerdict;
+  confidence: number;
+  purpose: string;
+  explanation: string;
+  evidence: string[];
+  suggestedAction: string;
+  model: string;
+  cached: boolean;
+  localRisk: AiVerdict;
+}
+
+export interface AiTestResult {
+  ok: boolean;
+  model: string;
+  latencyMs: number;
+  message: string;
+}

@@ -7,6 +7,13 @@ import {
   rootNameFromPath,
 } from './format';
 import type {
+  AiAnswer,
+  AiConfigInput,
+  AiConfigPublic,
+  AiModel,
+  AiMode,
+  AiTestResult,
+  AiVerdict,
   Category,
   DeleteResult,
   DriveInfo,
@@ -640,6 +647,30 @@ function loadSettings(): Settings {
 }
 
 let settings = loadSettings();
+
+const AI_MODELS: AiModel[] = [
+  { id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash', provider: 'opencode', context: 128_000, free: true },
+  { id: 'glm-5.3', name: 'GLM-5.3', provider: 'opencode', context: 200_000, free: false },
+  { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', provider: 'opencode', context: 200_000, free: false },
+  { id: 'kimi-k3', name: 'Kimi K3', provider: 'opencode', context: 256_000, free: false },
+];
+
+const DEFAULT_AI_CONFIG: AiConfigPublic = {
+  enabled: true,
+  consent: true,
+  model: 'deepseek-v4.1-flash',
+  modelProvider: 'opencode',
+  redactPaths: true,
+  models: AI_MODELS,
+  hasKey: true,
+  keyHint: 'oc_sk_…demo',
+};
+
+let aiConfig: AiConfigPublic = { ...DEFAULT_AI_CONFIG, models: [...AI_MODELS] };
+
+function aiConfigSnapshot(): AiConfigPublic {
+  return { ...aiConfig, models: aiConfig.models.map((model) => ({ ...model })) };
+}
 
 function persistSettings(): void {
   try {
@@ -1631,6 +1662,181 @@ export async function removeCustomGroup(path: string): Promise<GroupItem[]> {
   };
   persistSettings();
   return getGroups();
+}
+
+/* ------------------------------------------------------------------ */
+/* AI assistant (demo)                                                 */
+/* ------------------------------------------------------------------ */
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function aiLocalRisk(node: NodeInfo | null): AiVerdict {
+  if (!node) return 'unknown';
+  const haystack = `${node.name} ${node.path}`.toLowerCase();
+  if (
+    /(^|[\\/])(temp|tmp|cache|caches|crashdumps)([\\/]|$)/.test(haystack) ||
+    /\.(tmp|temp|cache)$/.test(haystack)
+  ) {
+    return 'safe';
+  }
+  if (node.category === 'system') return 'risky';
+  return 'caution';
+}
+
+function aiPurpose(node: NodeInfo): string {
+  switch (node.category) {
+    case 'games':
+      return `${node.name} holds a game installation with its packed assets.`;
+    case 'appdata':
+      return `${node.name} stores application state and cache data.`;
+    case 'aimodels':
+      return `${node.name} contains local AI model weights used for inference.`;
+    case 'development':
+      return `${node.name} contains project sources, dependencies, or build output.`;
+    case 'documents':
+      return `${node.name} contains documents and reports.`;
+    case 'video':
+      return `${node.name} contains recorded or exported video.`;
+    case 'audio':
+      return `${node.name} contains audio recordings or mixes.`;
+    case 'images':
+      return `${node.name} contains photos or edited images.`;
+    case 'archives':
+      return `${node.name} contains archives or installers.`;
+    case 'applications':
+      return `${node.name} contains installed application files.`;
+    case 'system':
+      return `${node.name} is part of the operating system or driver data.`;
+    case 'other':
+      return `${node.name} contains miscellaneous files.`;
+  }
+  return `${node.name} contains files from the current scan.`;
+}
+
+const AI_RISK_NOTE: Record<AiVerdict, string> = {
+  safe: 'This data is temporary or regenerable, so removing it is low risk.',
+  caution: 'It may still be in use, so review it before deleting anything.',
+  risky: 'It belongs to the system or an active runtime and should stay in place.',
+  unknown: 'There is not enough local context to judge it safely.',
+};
+
+function aiSuggestedAction(mode: AiMode, verdict: AiVerdict): string {
+  if (mode !== 'delete_advice') return 'Keep it. Revisit this item when you need more space.';
+  switch (verdict) {
+    case 'safe':
+      return 'Safe to delete. This data is recreated when the app needs it again.';
+    case 'caution':
+      return 'Back it up or move it to another drive before deleting.';
+    case 'risky':
+      return 'Do not delete it.';
+    default:
+      return 'Inspect the contents manually before deleting.';
+  }
+}
+
+function aiAnswerFor(node: NodeInfo | null, question: string | null, mode: AiMode): AiAnswer {
+  const model = aiConfig.model ?? 'deepseek-v4.1-flash';
+
+  if (!node) {
+    return {
+      verdict: 'unknown',
+      confidence: 0.32,
+      purpose: 'Unknown item',
+      explanation:
+        'The selected item is no longer part of the current scan, so there is nothing to analyse. Rescan the folder and try again.',
+      evidence: ['Node id not present in the demo scan.'],
+      suggestedAction: 'Rescan before taking any action.',
+      model,
+      cached: false,
+      localRisk: 'unknown',
+    };
+  }
+
+  const localRisk = aiLocalRisk(node);
+  const label = categoryLabel(node.category);
+  const purpose = aiPurpose(node);
+  const modified = node.modified ? new Date(node.modified).toLocaleDateString() : 'unknown';
+  const scope =
+    node.kind === 'dir'
+      ? `It is a folder of ${formatBytes(node.size)} across ${node.files.toLocaleString()} files`
+      : `It is a single file of ${formatBytes(node.size)}`;
+  const questionLine = question ? ` You asked: "${question}".` : '';
+  const explanation =
+    mode === 'explain'
+      ? `${scope}, classified as ${label} and last modified ${modified}. ${AI_RISK_NOTE[localRisk]}${questionLine}`
+      : `${scope}. ${AI_RISK_NOTE[localRisk]}${questionLine}`;
+  const confidence = localRisk === 'safe' ? 0.91 : localRisk === 'risky' ? 0.87 : 0.79;
+
+  return {
+    verdict: localRisk,
+    confidence,
+    purpose,
+    explanation,
+    evidence: [
+      `Path: ${node.path}`,
+      `${node.kind === 'dir' ? 'Folder' : 'File'} size: ${formatBytes(node.size)}${
+        node.kind === 'dir' ? ` (${node.files.toLocaleString()} files)` : ''
+      }`,
+      `Category: ${label}`,
+      `Last modified: ${modified}`,
+    ],
+    suggestedAction: aiSuggestedAction(mode, localRisk),
+    model,
+    cached: false,
+    localRisk,
+  };
+}
+
+export async function getAiConfig(): Promise<AiConfigPublic> {
+  return aiConfigSnapshot();
+}
+
+export async function saveAiConfig(input: AiConfigInput): Promise<AiConfigPublic> {
+  const apiKey = typeof input.apiKey === 'string' ? input.apiKey.trim() : '';
+  aiConfig = {
+    enabled: Boolean(input.enabled),
+    consent: Boolean(input.consent),
+    model: input.model,
+    modelProvider: input.modelProvider,
+    redactPaths: Boolean(input.redactPaths),
+    models: [...AI_MODELS],
+    hasKey: apiKey ? true : aiConfig.hasKey,
+    keyHint: apiKey ? 'oc_sk_…demo' : aiConfig.keyHint,
+  };
+  return aiConfigSnapshot();
+}
+
+export async function clearAiKey(): Promise<AiConfigPublic> {
+  aiConfig = { ...aiConfig, hasKey: false, keyHint: null };
+  return aiConfigSnapshot();
+}
+
+export async function listAiModels(): Promise<AiModel[]> {
+  return aiConfig.models.map((model) => ({ ...model }));
+}
+
+export async function testAiConnection(): Promise<AiTestResult> {
+  const started = performance.now();
+  await delay(480);
+  return {
+    ok: true,
+    model: aiConfig.model ?? 'deepseek-v4.1-flash',
+    latencyMs: Math.max(1, Math.round(performance.now() - started)),
+    message: 'Connection healthy. Demo responses are generated locally.',
+  };
+}
+
+export async function askAi(options: {
+  nodeId: number;
+  question?: string | null;
+  mode: AiMode;
+}): Promise<AiAnswer> {
+  await delay(500);
+  const node = await getNode(options.nodeId);
+  const question = options.question?.trim() || null;
+  return aiAnswerFor(node, question, options.mode);
 }
 
 export async function exportSvg(options: {
