@@ -31,6 +31,7 @@ function setBackgroundInert(inert: boolean): void {
 
 function answerMarkup(answer: AiAnswer): string {
   const confidence = Math.round(answer.confidence * 100);
+  const source = answer.providerName ? `${answer.providerName} · ${answer.model}` : answer.model;
   const evidence = answer.evidence.length
     ? `<ul class="ai-evidence">${answer.evidence.map((item) => `<li>${icon('check', { size: 11 })}<span>${escapeHtml(item)}</span></li>`).join('')}</ul>`
     : '';
@@ -49,7 +50,7 @@ function answerMarkup(answer: AiAnswer): string {
         : ''
     }
     <div class="ai-answer-meta">
-      <span>${escapeHtml(answer.model)}</span>
+      <span>${escapeHtml(source)}</span>
       <span>Metadata only · contents not read</span>
       ${answer.cached ? '<span>Cached</span>' : ''}
     </div>

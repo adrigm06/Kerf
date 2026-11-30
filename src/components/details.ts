@@ -10,7 +10,7 @@ import {
   relativeTime,
 } from '../format';
 import { icon } from '../icons';
-import { state } from '../state';
+import { activeAiProvider, state } from '../state';
 import { selection } from '../store';
 import type { GroupItem, GroupKind, Overview, SelectableItem } from '../types';
 import { genericPreviewArt, imagePreview } from './art';
@@ -25,16 +25,22 @@ interface DetailsOptions {
 
 function aiAskMarkup(item: SelectableItem): string {
   const ai = state.ai;
-  const ready = Boolean(ai?.enabled && ai.hasKey && ai.model);
+  const provider = activeAiProvider(ai);
+  const needsKey = provider ? provider.auth !== 'none' : true;
+  const ready = Boolean(
+    ai?.enabled && provider && (!needsKey || provider.hasKey) && provider.model,
+  );
   const reason = !ai
     ? 'Loading AI settings…'
     : !ai.enabled
       ? 'The AI assistant is off.'
-      : !ai.hasKey
-        ? 'Add your OpenCode API key in Settings.'
-        : !ai.model
-          ? 'Select an OpenCode model in Settings.'
-          : 'Only file metadata is sent. Contents are never read.';
+      : !provider
+        ? 'No AI provider configured.'
+        : needsKey && !provider.hasKey
+          ? `Add the API key for ${provider.name} in Settings.`
+          : !provider.model
+            ? `Select a model for ${provider.name} in Settings.`
+            : `Uses ${provider.name}. Only file metadata is sent; contents are never read.`;
   return `<div class="ai-ask">
     <div class="ai-ask-head">
       <span class="ai-ask-icon">${icon('sparkles', { size: 14 })}</span>

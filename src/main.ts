@@ -20,6 +20,7 @@ import {
 import { icon, logoMark } from './icons';
 import { selection } from './store';
 import {
+  activeAiProvider,
   defaultScanPath,
   findListItem,
   groupToSelectable,
@@ -30,6 +31,8 @@ import type {
   AiConfigInput,
   AiConfigPublic,
   AiMode,
+  AiProvider,
+  AiProviderInput,
   Category,
   FolderFilter,
   ScanStatus,
@@ -39,6 +42,7 @@ import type {
 } from './types';
 import { failAiModal, openAiModal, resolveAiModal } from './ui/ai-modal';
 import { openDeleteModal } from './ui/modal';
+import { openProviderModal } from './ui/provider-modal';
 import { showToast } from './ui/toast';
 import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
 import { categoryTooltip, renderOverview } from './views/overview';
@@ -545,9 +549,29 @@ function aiInputFromState(overrides: Partial<AiConfigInput> = {}): AiConfigInput
   return {
     enabled: ai?.enabled ?? false,
     consent: ai?.consent ?? false,
-    model: ai?.model ?? null,
-    modelProvider: ai?.modelProvider ?? null,
     redactPaths: ai?.redactPaths ?? true,
+    activeProvider: ai?.activeProvider ?? 'opencode',
+    ...overrides,
+  };
+}
+
+function currentAiProvider(): AiProvider | null {
+  return activeAiProvider(state.ai);
+}
+
+function providerToInput(
+  provider: AiProvider,
+  overrides: Partial<AiProviderInput> = {},
+): AiProviderInput {
+  return {
+    id: provider.id,
+    name: provider.name,
+    kind: provider.kind,
+    baseUrl: provider.baseUrl,
+    auth: provider.auth,
+    model: provider.model,
+    modelPlan: provider.modelPlan,
+    isLocal: provider.isLocal,
     ...overrides,
   };
 }
@@ -573,19 +597,57 @@ async function saveAiSettings(
   }
 }
 
-async function refreshAiModels(): Promise<void> {
-  if (!state.ai?.hasKey) {
-    showToast({ kind: 'info', title: 'API key required', message: 'Save your OpenCode API key first.' });
+async function saveAiProviderConfig(
+  input: AiProviderInput,
+  options: { toast?: boolean } = {},
+): Promise<AiConfigPublic | null> {
+  state.aiBusy = true;
+  renderCurrentView();
+  try {
+    const ai = await api.saveAiProvider(input);
+    state.ai = ai;
+    state.aiStatus = ai.enabled ? 'Ready' : 'Off';
+    if (options.toast) showToast({ title: 'Provider saved' });
+    return ai;
+  } catch (error) {
+    showToast({ kind: 'error', title: 'Provider not saved', message: api.errorMessage(error) });
+    return null;
+  } finally {
+    state.aiBusy = false;
+    renderCurrentView();
+  }
+}
+
+async function refreshAiModels(providerId?: string): Promise<void> {
+  const provider = currentAiProvider();
+  const id = providerId ?? provider?.id;
+  if (!provider || !id) return;
+  if (provider.auth !== 'none' && !provider.hasKey) {
+    showToast({
+      kind: 'info',
+      title: 'API key required',
+      message: `Save the API key for ${provider.name} first.`,
+    });
     return;
   }
   state.aiBusy = true;
   state.aiStatus = 'Loading models…';
   renderCurrentView();
   try {
-    const models = await api.listAiModels();
-    if (state.ai) state.ai = { ...state.ai, models };
+    const models = await api.listAiModels(id);
+    if (state.ai) {
+      state.ai = {
+        ...state.ai,
+        providers: state.ai.providers.map((entry) =>
+          entry.id === id ? { ...entry, models } : entry,
+        ),
+      };
+    }
     state.aiStatus = `${models.length} models loaded`;
-    showToast({ title: 'Models loaded', message: `${models.length} paid chat models available.` });
+    showToast({
+      title: 'Models loaded',
+      message: `${models.length} chat models available for ${provider.name}.`,
+    });
   } catch (error) {
     state.aiStatus = null;
     showToast({ kind: 'error', title: 'Could not load models', message: api.errorMessage(error) });
@@ -596,25 +658,39 @@ async function refreshAiModels(): Promise<void> {
 }
 
 async function saveAiKey(): Promise<void> {
+  const provider = currentAiProvider();
   const input = document.getElementById('ai-api-key') as HTMLInputElement | null;
   const key = input?.value.trim() ?? '';
-  if (!key && !state.ai?.hasKey) {
-    showToast({ kind: 'error', title: 'API key required', message: 'Paste your OpenCode API key first.' });
+  if (!provider) return;
+  if (!key && !provider.hasKey && provider.auth !== 'none') {
+    showToast({
+      kind: 'error',
+      title: 'API key required',
+      message: `Paste the API key for ${provider.name}.`,
+    });
     return;
   }
-  const saved = await saveAiSettings(aiInputFromState({ apiKey: key || null }), { toast: true });
-  if (saved?.hasKey && saved.models.length === 0) {
-    await refreshAiModels();
+  const saved = await saveAiProviderConfig(
+    providerToInput(provider, { apiKey: key || null }),
+    { toast: true },
+  );
+  if (saved && provider.auth !== 'none') {
+    await refreshAiModels(provider.id);
   }
 }
 
 async function clearAiKeyFlow(): Promise<void> {
+  const provider = currentAiProvider();
+  if (!provider) return;
   state.aiBusy = true;
   renderCurrentView();
   try {
-    state.ai = await api.clearAiKey();
+    state.ai = await api.clearAiKey(provider.id);
     state.aiStatus = 'Key removed';
-    showToast({ title: 'API key removed', message: 'The AI assistant is off.' });
+    showToast({
+      title: 'API key removed',
+      message: `${provider.name} is no longer ready.`,
+    });
   } catch (error) {
     showToast({ kind: 'error', title: 'Could not remove the API key', message: api.errorMessage(error) });
   } finally {
@@ -624,12 +700,16 @@ async function clearAiKeyFlow(): Promise<void> {
 }
 
 async function testAiConnectionFlow(): Promise<void> {
+  const provider = currentAiProvider();
+  if (!provider) return;
   state.aiBusy = true;
   state.aiStatus = 'Testing…';
   renderCurrentView();
   try {
-    const result = await api.testAiConnection();
-    state.aiStatus = result.ok ? `Connected · ${result.model} · ${result.latencyMs} ms` : result.message;
+    const result = await api.testAiConnection(provider.id);
+    state.aiStatus = result.ok
+      ? `Connected · ${result.providerName} · ${result.model} · ${result.latencyMs} ms`
+      : result.message;
     showToast({
       kind: result.ok ? 'success' : 'error',
       title: result.ok ? 'AI connection works' : 'AI connection failed',
@@ -646,21 +726,36 @@ async function testAiConnectionFlow(): Promise<void> {
 
 async function toggleAiEnabled(): Promise<void> {
   const next = !(state.ai?.enabled ?? false);
-  if (next && !state.ai?.consent) {
-    showToast({
-      kind: 'info',
-      title: 'Confirm the privacy notice',
-      message: 'Tick the notice in the AI card before enabling the assistant.',
-    });
-    return;
-  }
-  if (next && !state.ai?.hasKey) {
-    showToast({ kind: 'info', title: 'API key required', message: 'Save your OpenCode API key first.' });
-    return;
-  }
-  if (next && !state.ai?.model) {
-    showToast({ kind: 'info', title: 'Select a model', message: 'Load the model list and choose one first.' });
-    return;
+  const provider = currentAiProvider();
+  if (next) {
+    if (!state.ai?.consent) {
+      showToast({
+        kind: 'info',
+        title: 'Confirm the privacy notice',
+        message: 'Tick the notice in the AI card before enabling the assistant.',
+      });
+      return;
+    }
+    if (!provider) {
+      showToast({ kind: 'info', title: 'No provider', message: 'Add an AI provider first.' });
+      return;
+    }
+    if (provider.auth !== 'none' && !provider.hasKey) {
+      showToast({
+        kind: 'info',
+        title: 'API key required',
+        message: `Save the API key for ${provider.name} first.`,
+      });
+      return;
+    }
+    if (!provider.model) {
+      showToast({
+        kind: 'info',
+        title: 'Select a model',
+        message: `Choose a model for ${provider.name} first.`,
+      });
+      return;
+    }
   }
   await saveAiSettings(aiInputFromState({ enabled: next }));
 }
@@ -671,33 +766,141 @@ async function toggleAiConsent(consent: boolean): Promise<void> {
   );
 }
 
+async function selectAiProvider(providerId: string): Promise<void> {
+  const ai = state.ai;
+  if (!ai || !ai.providers.some((provider) => provider.id === providerId)) return;
+  const next = ai.providers.find((provider) => provider.id === providerId);
+  if (!next) return;
+  const ready = Boolean(
+    ai.consent && (next.auth === 'none' || next.hasKey) && next.model,
+  );
+  const enabled = Boolean(ai.enabled && ready);
+  await saveAiSettings(aiInputFromState({ activeProvider: providerId, enabled }));
+  if (enabled) state.aiStatus = `Ready · ${next.name}`;
+}
+
 async function handleAiModelChange(value: string): Promise<void> {
-  const separator = value.indexOf('::');
-  if (separator <= 0) return;
-  const provider = value.slice(0, separator);
-  const model = value.slice(separator + 2);
+  const provider = currentAiProvider();
+  if (!provider || !value) return;
+  let model = value;
+  let modelPlan = provider.modelPlan;
+  if (provider.kind === 'open_code') {
+    const separator = value.indexOf('::');
+    if (separator <= 0) return;
+    modelPlan = value.slice(0, separator);
+    model = value.slice(separator + 2);
+  }
   if (!model) return;
-  await saveAiSettings(aiInputFromState({ model, modelProvider: provider }));
+  await saveAiProviderConfig(providerToInput(provider, { model, modelPlan }));
+}
+
+async function saveAiManualModel(): Promise<void> {
+  const provider = currentAiProvider();
+  const input = document.getElementById('ai-model-manual') as HTMLInputElement | null;
+  const model = input?.value.trim() ?? '';
+  if (!provider || !model) {
+    showToast({ kind: 'info', title: 'Model required', message: 'Type a model ID first.' });
+    return;
+  }
+  let modelPlan = provider.modelPlan;
+  if (provider.kind === 'open_code') {
+    const match = provider.models.find((entry) => entry.id === model);
+    modelPlan = match?.provider ?? provider.modelPlan ?? null;
+    if (modelPlan !== 'opencode' && modelPlan !== 'opencode-go') modelPlan = null;
+  }
+  await saveAiProviderConfig(providerToInput(provider, { model, modelPlan }));
+}
+
+function openAddProviderFlow(): void {
+  const existing = new Set(state.ai?.providers.map((provider) => provider.id) ?? []);
+  openProviderModal({
+    onSave: async (input) => {
+      const saved = await api.saveAiProvider(input);
+      const added = saved.providers.find((provider) => !existing.has(provider.id));
+      if (added) {
+        state.ai = await api.saveAiConfig({
+          enabled: false,
+          consent: saved.consent,
+          redactPaths: saved.redactPaths,
+          activeProvider: added.id,
+        });
+      } else {
+        state.ai = saved;
+      }
+      state.aiStatus = 'Provider added';
+      showToast({ title: 'Provider added', message: added?.name ?? input.name });
+      renderCurrentView();
+    },
+  });
+}
+
+function openEditProviderFlow(): void {
+  const provider = currentAiProvider();
+  if (!provider) return;
+  openProviderModal({
+    provider,
+    onSave: async (input) => {
+      state.ai = await api.saveAiProvider(input);
+      state.aiStatus = 'Provider saved';
+      showToast({ title: 'Provider saved', message: input.name });
+      renderCurrentView();
+    },
+  });
+}
+
+async function deleteAiProviderFlow(): Promise<void> {
+  const provider = currentAiProvider();
+  const ai = state.ai;
+  if (!provider || !ai || ai.providers.length <= 1) return;
+  const confirmed = window.confirm(
+    `Remove ${provider.name}? Its saved API key will be deleted.`,
+  );
+  if (!confirmed) return;
+  state.aiBusy = true;
+  renderCurrentView();
+  try {
+    state.ai = await api.deleteAiProvider(provider.id);
+    state.aiStatus = 'Provider removed';
+    showToast({ title: 'Provider removed', message: provider.name });
+  } catch (error) {
+    showToast({ kind: 'error', title: 'Could not remove the provider', message: api.errorMessage(error) });
+  } finally {
+    state.aiBusy = false;
+    renderCurrentView();
+  }
 }
 
 async function askAiFlow(id: number, mode: AiMode, question?: string): Promise<void> {
   const item = resolveSelectable(id);
   if (!item || document.querySelector('.modal-overlay')) return;
   const ai = state.ai;
+  const provider = currentAiProvider();
   if (!ai?.enabled) {
     showToast({
       kind: 'info',
       title: 'AI assistant is off',
-      message: 'Enable it in Settings and add your OpenCode API key.',
+      message: 'Enable it in Settings and configure a provider.',
     });
     return;
   }
-  if (!ai.hasKey) {
-    showToast({ kind: 'info', title: 'API key required', message: 'Add your OpenCode API key in Settings.' });
+  if (!provider) {
+    showToast({ kind: 'info', title: 'No provider', message: 'Add an AI provider in Settings.' });
     return;
   }
-  if (!ai.model) {
-    showToast({ kind: 'info', title: 'Select a model', message: 'Choose an OpenCode model in Settings first.' });
+  if (provider.auth !== 'none' && !provider.hasKey) {
+    showToast({
+      kind: 'info',
+      title: 'API key required',
+      message: `Add the API key for ${provider.name} in Settings.`,
+    });
+    return;
+  }
+  if (!provider.model) {
+    showToast({
+      kind: 'info',
+      title: 'Select a model',
+      message: `Choose a model for ${provider.name} in Settings.`,
+    });
     return;
   }
   openAiModal(item, mode);
@@ -1314,6 +1517,18 @@ function handleAction(action: string, element: HTMLElement): void {
     case 'ai-test':
       void testAiConnectionFlow();
       break;
+    case 'ai-add-provider':
+      openAddProviderFlow();
+      break;
+    case 'ai-edit-provider':
+      openEditProviderFlow();
+      break;
+    case 'ai-delete-provider':
+      void deleteAiProviderFlow();
+      break;
+    case 'ai-save-manual-model':
+      void saveAiManualModel();
+      break;
     case 'ai-explain':
       void askAiFlow(Number(element.dataset.id), 'explain');
       break;
@@ -1394,6 +1609,8 @@ document.addEventListener('change', (event) => {
       state.filesSort = target.value as SortKey;
       sortFiles();
       refreshFilesResults();
+    } else if (target.id === 'ai-provider') {
+      void selectAiProvider(target.value);
     } else if (target.id === 'ai-model') {
       void handleAiModelChange(target.value);
     }
