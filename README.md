@@ -124,15 +124,20 @@ A real 110k-file Steam library restored from a 1.98 MB snapshot, no rescan:
 
 Kerf is a portable Windows executable — no installer, no admin rights, no services.
 
-1. Download `Kerf.exe` from [Releases](https://github.com/adrigm06/Kerf/releases).
-2. Put it anywhere you like and run it.
-3. Pick a drive or **Choose a folder**.
+```powershell
+# build the portable executable (see Development for the toolchain)
+.\scripts\build.ps1
+
+.\release\Kerf.exe
+```
+
+Portable builds will be published under [Releases](https://github.com/adrigm06/Kerf/releases)
+when tagged.
 
 **Requirements:** Windows 10/11 x64 and the WebView2 runtime (preinstalled on current
 Windows).
 
-> The executable is unsigned, so Windows SmartScreen may warn on first run. Verify the
-> source and the checksum published with the release.
+> The executable is unsigned, so Windows SmartScreen may warn on first run.
 
 ## Usage
 
