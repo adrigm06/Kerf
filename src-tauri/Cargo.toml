@@ -22,6 +22,8 @@ rfd = "0.16"
 sysinfo = { version = "0.33", default-features = false, features = ["disk"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 trash = "5.4"
+reqwest = { version = "0.13", default-features = false, features = ["json", "native-tls", "http2", "system-proxy"] }
+keyring = { version = "3.6", features = ["windows-native"] }
 
 [dev-dependencies]
 tempfile = "3"

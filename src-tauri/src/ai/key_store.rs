@@ -1,0 +1,58 @@
+const SERVICE: &str = "DiskManager";
+const ACCOUNT: &str = "opencode-api-key";
+
+fn entry() -> Result<keyring::Entry, String> {
+    keyring::Entry::new(SERVICE, ACCOUNT)
+        .map_err(|error| format!("Could not open Windows Credential Manager: {error}"))
+}
+
+pub fn set_key(key: &str) -> Result<(), String> {
+    entry()?.set_password(key).map_err(|error| {
+        format!("Could not save the API key in Windows Credential Manager: {error}")
+    })
+}
+
+pub fn get_key() -> Result<Option<String>, String> {
+    match entry()?.get_password() {
+        Ok(key) => Ok(Some(key)),
+        Err(keyring::Error::NoEntry) => Ok(None),
+        Err(error) => Err(format!(
+            "Could not read the API key from Windows Credential Manager: {error}"
+        )),
+    }
+}
+
+pub fn delete_key() -> Result<(), String> {
+    match entry()?.delete_credential() {
+        Ok(()) => Ok(()),
+        Err(keyring::Error::NoEntry) => Ok(()),
+        Err(error) => Err(format!(
+            "Could not remove the API key from Windows Credential Manager: {error}"
+        )),
+    }
+}
+
+pub fn hint(key: &str) -> String {
+    let key = key.trim();
+    let length = key.chars().count();
+    if length <= 10 {
+        return "••••".to_string();
+    }
+    let prefix: String = key.chars().take(6).collect();
+    let suffix: String = key
+        .chars()
+        .skip(length.saturating_sub(4))
+        .collect::<String>();
+    format!("{prefix}…{suffix}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::hint;
+
+    #[test]
+    fn hint_masks_the_middle() {
+        assert_eq!(hint("oc_sk_1234567890abcdef"), "oc_sk_…cdef");
+        assert_eq!(hint("short"), "••••");
+    }
+}
