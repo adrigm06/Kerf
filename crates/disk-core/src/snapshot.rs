@@ -50,8 +50,8 @@ pub fn save_to(tree: &Tree, path: &Path) -> Result<(), String> {
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis() as u64)
         .unwrap_or(0);
-    let encoded = bincode::serialize(&(SNAPSHOT_VERSION, saved_at_ms, tree))
-        .map_err(|e| e.to_string())?;
+    let encoded =
+        bincode::serialize(&(SNAPSHOT_VERSION, saved_at_ms, tree)).map_err(|e| e.to_string())?;
     let compressed = zstd::encode_all(encoded.as_slice(), 3).map_err(|e| e.to_string())?;
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;

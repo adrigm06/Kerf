@@ -89,7 +89,8 @@ pub fn list_directory(path: &Path) -> Result<Vec<RawEntry>, ListError> {
             let attributes = data.dwFileAttributes;
             let is_dir = attributes & FILE_ATTRIBUTE_DIRECTORY != 0;
             let is_reparse = attributes & FILE_ATTRIBUTE_REPARSE_POINT != 0;
-            let is_cloud = attributes & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS) != 0;
+            let is_cloud =
+                attributes & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS) != 0;
             let size = if is_dir || is_cloud {
                 0
             } else {

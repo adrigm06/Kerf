@@ -148,8 +148,10 @@ impl Tree {
             .collect();
 
         let mut candidates: Vec<Candidate> = Vec::new();
-        let mut steam_cache: std::collections::HashMap<String, std::collections::HashMap<String, String>> =
-            std::collections::HashMap::new();
+        let mut steam_cache: std::collections::HashMap<
+            String,
+            std::collections::HashMap<String, String>,
+        > = std::collections::HashMap::new();
         for (idx, node) in self.nodes.iter().enumerate() {
             if idx == 0 || node.deleted || node.kind != NodeKind::Dir {
                 continue;
@@ -344,13 +346,14 @@ fn steam_display_name(
     let names = cache
         .entry(key)
         .or_insert_with(|| read_steam_manifest_names(steamapps));
-    let folder = game_path.file_name()?.to_string_lossy().to_ascii_lowercase();
+    let folder = game_path
+        .file_name()?
+        .to_string_lossy()
+        .to_ascii_lowercase();
     names.get(&folder).cloned()
 }
 
-fn read_steam_manifest_names(
-    steamapps: &Path,
-) -> std::collections::HashMap<String, String> {
+fn read_steam_manifest_names(steamapps: &Path) -> std::collections::HashMap<String, String> {
     let mut names = std::collections::HashMap::new();
     let Ok(entries) = std::fs::read_dir(steamapps) else {
         return names;
@@ -382,7 +385,8 @@ fn read_steam_manifest_names(
     names
 }
 
-fn library_kind(parent_path: &str) -> Option<GroupKind> {    let p = normalize(parent_path);
+fn library_kind(parent_path: &str) -> Option<GroupKind> {
+    let p = normalize(parent_path);
     let p = p.trim_end_matches('\\');
     const RULES: &[(&str, GroupKind)] = &[
         ("\\steamapps\\common", GroupKind::Steam),
@@ -574,12 +578,7 @@ mod tests {
 
         let mut tree = Tree::new("D:", "D:\\");
         let lib = tree
-            .push_dir(
-                0,
-                "SteamLibrary",
-                &steam_root.to_string_lossy(),
-                None,
-            )
+            .push_dir(0, "SteamLibrary", &steam_root.to_string_lossy(), None)
             .unwrap();
         let apps = tree
             .push_dir(lib, "steamapps", &steamapps.to_string_lossy(), None)
