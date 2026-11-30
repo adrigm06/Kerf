@@ -496,6 +496,9 @@ pub fn apply_provider(state: &AiState, input: AiProviderInput) -> Result<AiConfi
     {
         config.active_provider = config.providers[0].id.clone();
     }
+    if config.enabled && !active_ready(&config) {
+        config.enabled = false;
+    }
 
     save(&state.config_path, &config)?;
     *state.config.lock().map_err(|error| error.to_string())? = config.clone();
@@ -525,6 +528,9 @@ pub fn delete_provider(state: &AiState, provider_id: &str) -> Result<AiConfigPub
     }
     key_store::delete_key(provider_id)?;
     config.sanitize();
+    if config.enabled && !active_ready(&config) {
+        config.enabled = false;
+    }
     save(&state.config_path, &config)?;
     *state.config.lock().map_err(|error| error.to_string())? = config.clone();
     state
@@ -583,6 +589,13 @@ pub fn set_models(state: &AiState, provider_id: &str, models: Vec<AiModel>) -> R
     save(&state.config_path, &config)?;
     *state.config.lock().map_err(|error| error.to_string())? = config;
     Ok(())
+}
+
+fn active_ready(config: &AiConfig) -> bool {
+    config.active().is_some_and(|provider| {
+        (!provider.auth.requires_key() || key_store::get_key(&provider.id).ok().flatten().is_some())
+            && provider.model.is_some()
+    })
 }
 
 pub fn is_local_host(url: &str) -> bool {
@@ -792,6 +805,24 @@ mod tests {
         assert!(
             validate_base_url("https://api.example.com/v1", ProviderKind::OpenAiCompatible).is_ok()
         );
+    }
+
+    #[test]
+    fn local_provider_is_ready_without_a_key() {
+        let mut config = AiConfig::default();
+        let mut local = AiProvider {
+            id: "local".into(),
+            name: "Local".into(),
+            kind: ProviderKind::OpenAiCompatible,
+            base_url: "http://localhost:1234/v1".into(),
+            auth: AuthKind::None,
+            model: Some("qwen".into()),
+            ..Default::default()
+        };
+        local.sanitize(1);
+        config.providers.push(local);
+        config.active_provider = "local".into();
+        assert!(active_ready(&config));
     }
 
     #[test]
