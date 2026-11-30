@@ -117,8 +117,10 @@ async fn send(
     let mut request = client
         .post(url)
         .header("Content-Type", "application/json")
-        .header("x-opencode-session", session_id)
         .json(body);
+    if target.kind == ProviderKind::OpenCode {
+        request = request.header("x-opencode-session", session_id);
+    }
     if let Some((name, value)) = auth_header(target.auth, target.key)? {
         request = request.header(name, value);
     }
