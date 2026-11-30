@@ -31,6 +31,9 @@ telemetry, no background service.
   confirmed vendor uninstall command.
 - **Spanish and English** - Spanish by default, with an immediate language switch in Settings
   that persists across launches.
+- **Optional AI assistant** - off by default; pick OpenCode, an OpenAI-compatible provider,
+  the OpenAI Responses API or a local Ollama/LM Studio server to explain an item or assess
+  removal, using file metadata only.
 - **Safe actions** - protected paths, dry-run mode and an append-only actions log.
 - **Real sizes** — logical or allocated/compressed bytes, hard-link deduplication and
   cloud placeholders counted as zero local bytes.
@@ -41,8 +44,9 @@ telemetry, no background service.
   restored on startup without touching the disk.
 - **Real Steam names** — `appmanifest_*.acf` supplies names like `R.E.P.O.` or
   `HELLDIVERS™ 2` instead of folder names.
-- **Local only** — settings in `%APPDATA%\Kerf`, snapshots in
-  `%LOCALAPPDATA%\Kerf`, no network calls.
+- **Local by default** - settings in `%APPDATA%\Kerf`, snapshots in
+  `%LOCALAPPDATA%\Kerf`, no background network calls. The optional AI assistant contacts
+  only the selected provider, on explicit actions.
 
 ## Screenshots
 
@@ -63,7 +67,7 @@ A real 110k-file Steam library restored from a 1.98 MB snapshot (no rescan):
 
 ## Verified
 
-- **65** core tests and **8** backend tests pass (`cargo test --workspace`).
+- **93** core tests and **38** backend tests pass (`cargo test --workspace`).
 - The release executable was driven end-to-end through WebView2 DevTools: UI scan, custom
   group add/remove, two-file multi-select (8 MB to free), delete confirmation, Recycle Bin
   move, file count 7 → 5, plus cleanup/apps views and a live Spanish/English switch. See
@@ -174,9 +178,9 @@ cargo run -p kerf-cli -- scan "F:\Projects" --threads 8 --gentle
 ```
 crates/kerf-core/     scanner, arena, categories, groups, treemap, SVG
 crates/kerf-cli/      headless report + SVG export
-src-tauri/            Tauri commands, state, settings, Recycle Bin
-src/                  TypeScript UI (Overview, Files, Folders, Map, Settings)
-docs/                 plan, architecture, grouping, API, verification
+src-tauri/            Tauri commands, state, settings, Recycle Bin, optional AI client
+src/                  TypeScript UI (Overview, Files, Folders, Map, Cleanup, Apps, Settings)
+docs/                 plan, architecture, grouping, AI, API, verification
 scripts/              build and smoke test
 ```
 
@@ -189,6 +193,10 @@ scripts/              build and smoke test
 - Snapshots are per-root and are not pruned automatically.
 - The portable executable is unsigned; Windows SmartScreen may show a warning on first run.
 - Permanent delete is irreversible; use the dry-run switch to preview a batch first.
+- AI answers are metadata-only guesses and can be wrong; they are advisory, not a safety
+  guarantee. Chat history, streaming, tool calling and bundled models are not included.
+  Local models need a separate Ollama/LM Studio server, and usage is billed by the selected
+  provider.
 
 ## License
 

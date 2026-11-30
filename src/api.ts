@@ -1,6 +1,13 @@
 import * as mock from './mock';
 import type {
   AppItem,
+  AiAnswer,
+  AiConfigInput,
+  AiConfigPublic,
+  AiModel,
+  AiMode,
+  AiProviderInput,
+  AiTestResult,
   Category,
   CleanupSuggestion,
   DeleteMode,
@@ -214,6 +221,60 @@ export async function exportSvg(options: {
     width: Math.max(1, Math.round(options.width)),
     height: Math.max(1, Math.round(options.height)),
     grouping: options.grouping,
+  });
+}
+
+export async function getAiConfig(): Promise<AiConfigPublic> {
+  if (isDemoMode()) return mock.getAiConfig();
+  return invokeCommand<AiConfigPublic>('get_ai_config');
+}
+
+export async function saveAiConfig(input: AiConfigInput): Promise<AiConfigPublic> {
+  if (isDemoMode()) return mock.saveAiConfig(input);
+  return invokeCommand<AiConfigPublic>('save_ai_config', { input });
+}
+
+export async function saveAiProvider(input: AiProviderInput): Promise<AiConfigPublic> {
+  if (isDemoMode()) return mock.saveAiProvider(input);
+  return invokeCommand<AiConfigPublic>('save_ai_provider', { input });
+}
+
+export async function deleteAiProvider(providerId: string): Promise<AiConfigPublic> {
+  if (isDemoMode()) return mock.deleteAiProvider(providerId);
+  return invokeCommand<AiConfigPublic>('delete_ai_provider', { providerId });
+}
+
+export async function clearAiKey(providerId: string): Promise<AiConfigPublic> {
+  if (isDemoMode()) return mock.clearAiKey(providerId);
+  return invokeCommand<AiConfigPublic>('clear_ai_key', { providerId });
+}
+
+export async function listAiModels(providerId?: string | null): Promise<AiModel[]> {
+  if (isDemoMode()) return mock.listAiModels(providerId);
+  return invokeCommand<AiModel[]>('list_ai_models', { providerId: providerId ?? null });
+}
+
+export async function testAiConnection(providerId?: string | null): Promise<AiTestResult> {
+  if (isDemoMode()) return mock.testAiConnection(providerId);
+  return invokeCommand<AiTestResult>('test_ai_connection', { providerId: providerId ?? null });
+}
+
+export async function askAi(options: {
+  nodeId: number;
+  question?: string | null;
+  mode: AiMode;
+}): Promise<AiAnswer> {
+  if (isDemoMode()) {
+    return mock.askAi({
+      nodeId: options.nodeId,
+      question: options.question ?? null,
+      mode: options.mode,
+    });
+  }
+  return invokeCommand<AiAnswer>('ask_ai', {
+    nodeId: options.nodeId,
+    question: options.question ?? null,
+    mode: options.mode,
   });
 }
 

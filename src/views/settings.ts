@@ -1,8 +1,8 @@
 import { escapeHtml, formatBytes } from '../format';
 import { icon } from '../icons';
 import { getLanguage, t } from '../i18n';
-import { state } from '../state';
-import type { Settings } from '../types';
+import { activeAiProvider, state } from '../state';
+import type { AiAuthKind, AiConfigPublic, AiProvider, AiProviderKind, Settings } from '../types';
 
 function autoThreads(): number {
   const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 8 : 8;
@@ -97,6 +97,178 @@ function languageCard(): string {
       ${option('en', t('English'))}
       ${option('es', t('Español'))}
     </div>
+  </section>`;
+}
+
+function providerKindLabel(kind: AiProviderKind): string {
+  switch (kind) {
+    case 'open_code':
+      return 'OpenCode';
+    case 'open_ai_responses':
+      return 'OpenAI Responses';
+    default:
+      return 'OpenAI-compatible';
+  }
+}
+
+function authLabel(auth: AiAuthKind): string {
+  switch (auth) {
+    case 'bearer':
+      return 'Bearer token';
+    case 'api_key':
+      return 'api-key header';
+    default:
+      return 'No key';
+  }
+}
+
+function aiModelOptions(provider: AiProvider): string {
+  const opencode = provider.kind === 'open_code';
+  const current = provider.model
+    ? opencode
+      ? `${provider.modelPlan ?? 'opencode'}::${provider.model}`
+      : provider.model
+    : '';
+  if (provider.models.length === 0) {
+    return `<option value="">${provider.model ? 'Current model' : 'Load models or enter an ID'}</option>`;
+  }
+  const groups = opencode
+    ? [
+        { id: 'opencode', label: 'OpenCode' },
+        { id: 'opencode-go', label: 'OpenCode Go' },
+      ]
+    : [{ id: provider.id, label: provider.name }];
+  const options = groups
+    .map((group) => {
+      const models = provider.models.filter((model) => model.provider === group.id);
+      if (models.length === 0) return '';
+      return `<optgroup label="${escapeHtml(group.label)}">${models
+        .map((model) => {
+          const value = opencode ? `${model.provider}::${model.id}` : model.id;
+          return `<option value="${escapeHtml(value)}" ${current === value ? 'selected' : ''}>${escapeHtml(model.name)}${model.free ? ' · free' : ''}</option>`;
+        })
+        .join('')}</optgroup>`;
+    })
+    .join('');
+  const currentMissing =
+    current &&
+    !provider.models.some((model) => (opencode ? `${model.provider}::${model.id}` : model.id) === current)
+      ? `<option value="${escapeHtml(current)}" selected>${escapeHtml(provider.model ?? '')} (current)</option>`
+      : '';
+  return `<option value="">Select a model</option>${currentMissing}${options}`;
+}
+
+function aiCard(): string {
+  const ai: AiConfigPublic = state.ai ?? {
+    enabled: false,
+    consent: false,
+    redactPaths: true,
+    activeProvider: 'opencode',
+    providers: [
+      {
+        id: 'opencode',
+        name: 'OpenCode',
+        kind: 'open_code',
+        baseUrl: 'https://opencode.ai/inference',
+        auth: 'bearer',
+        model: null,
+        modelPlan: null,
+        models: [],
+        isLocal: false,
+        hasKey: false,
+        keyHint: null,
+      },
+    ],
+  };
+  const provider = activeAiProvider(ai);
+  const busy = state.aiBusy;
+  const status = state.aiStatus ?? (ai.enabled ? t('Ready') : t('Disabled'));
+  if (!provider) {
+    return `<section class="settings-card ai-card"><p class="setting-desc">${escapeHtml(t('No AI provider configured.'))}</p></section>`;
+  }
+  const needsKey = provider.auth !== 'none';
+  const ready = Boolean((!needsKey || provider.hasKey) && provider.model);
+  const canEnable = ai.consent && ready;
+  const keyPlaceholder = provider.hasKey ? t('Key saved · {hint}', { hint: provider.keyHint ?? '••••' }) : t('Paste the API key');
+  const providerOptions = ai.providers
+    .map(
+      (entry) =>
+        `<option value="${escapeHtml(entry.id)}" ${entry.id === ai.activeProvider ? 'selected' : ''}>${escapeHtml(entry.name)}</option>`,
+    )
+    .join('');
+
+  return `<section class="settings-card ai-card" aria-labelledby="ai-settings-title">
+    <div class="settings-card-head">
+      <span class="settings-card-icon ai-icon">${icon('sparkles', { size: 16 })}</span>
+      <div class="settings-card-head-copy">
+        <h2 class="settings-card-title" id="ai-settings-title">${escapeHtml(t('AI assistant'))}</h2>
+        <p class="settings-card-sub">${escapeHtml(t('Pick a provider and ask what a file is and whether it is safe to remove. Optional and off by default.'))}</p>
+      </div>
+      <button type="button" class="switch${ai.enabled ? ' is-on' : ''}" role="switch" aria-checked="${ai.enabled}" aria-label="${escapeHtml(t('Enable the AI assistant'))}" data-action="toggle-ai-enabled" ${canEnable || ai.enabled ? '' : 'disabled'} title="${escapeHtml(t(canEnable || ai.enabled ? 'Enable or disable the AI assistant' : 'Add a key, confirm the notice and select a model first'))}"><span class="switch-knob"></span></button>
+    </div>
+
+    <div class="ai-provider-bar">
+      <label class="setting-title" for="ai-provider">${escapeHtml(t('Provider'))}</label>
+      <div class="ai-provider-controls">
+        <select id="ai-provider" class="select-input" ${busy ? 'disabled' : ''}>${providerOptions}</select>
+        <button type="button" class="btn btn-sm btn-secondary" data-action="ai-add-provider" ${busy ? 'disabled' : ''}>${icon('plus', { size: 13 })}<span>${escapeHtml(t('Add provider'))}</span></button>
+        <button type="button" class="btn btn-sm btn-secondary" data-action="ai-edit-provider" ${busy ? 'disabled' : ''}>${icon('sliders', { size: 13 })}<span>${escapeHtml(t('Edit'))}</span></button>
+        <button type="button" class="icon-btn bordered danger" data-action="ai-delete-provider" aria-label="${escapeHtml(t('Delete provider'))}" title="${escapeHtml(t('Delete provider'))}" ${ai.providers.length <= 1 || busy ? 'disabled' : ''}>${icon('trash', { size: 13 })}</button>
+      </div>
+      <div class="ai-provider-meta">
+        <span class="ai-provider-pill">${escapeHtml(providerKindLabel(provider.kind))}</span>
+        <span class="ai-provider-pill">${escapeHtml(authLabel(provider.auth))}</span>
+        <span class="ai-provider-pill${provider.isLocal ? ' is-local' : ''}">${escapeHtml(t(provider.isLocal ? 'Local' : 'Cloud'))}</span>
+        <span class="ai-provider-url" title="${escapeHtml(provider.baseUrl)}">${escapeHtml(provider.baseUrl || '—')}</span>
+      </div>
+    </div>
+
+    <div class="ai-grid">
+      <div class="ai-field">
+        <label class="setting-title" for="ai-api-key">${escapeHtml(t('API key'))}</label>
+        ${
+          needsKey
+            ? `<div class="ai-input-row">
+                <input id="ai-api-key" class="text-input" type="password" placeholder="${escapeHtml(keyPlaceholder)}" autocomplete="off" spellcheck="false" ${busy ? 'disabled' : ''} />
+                <button type="button" class="btn btn-sm btn-secondary" data-action="ai-save-key" ${busy ? 'disabled' : ''}>${escapeHtml(t('Save key'))}</button>
+                ${provider.hasKey ? `<button type="button" class="icon-btn bordered danger" data-action="ai-clear-key" aria-label="${escapeHtml(t('Remove the API key'))}" title="${escapeHtml(t('Remove key'))}" ${busy ? 'disabled' : ''}>${icon('x', { size: 13 })}</button>` : ''}
+              </div>`
+            : `<p class="ai-no-key">${icon('lock', { size: 13 })}<span>${escapeHtml(t('No key required for this local provider.'))}</span></p>`
+        }
+        <p class="setting-desc">${escapeHtml(t(needsKey ? 'Stored in Windows Credential Manager, never in settings.json or the page.' : 'Local endpoints do not need a key.'))}</p>
+      </div>
+
+      <div class="ai-field">
+        <label class="setting-title" for="ai-model">${escapeHtml(t('Model'))}</label>
+        <div class="ai-input-row">
+          <select id="ai-model" class="select-input" ${provider.models.length === 0 || busy ? 'disabled' : ''}>${aiModelOptions(provider)}</select>
+          <button type="button" class="btn btn-sm btn-secondary" data-action="ai-refresh-models" ${(!needsKey || provider.hasKey) && !busy ? '' : 'disabled'}>${icon('rotate-cw', { size: 13 })}<span>${escapeHtml(t('Load models'))}</span></button>
+        </div>
+        <div class="ai-input-row">
+          <input id="ai-model-manual" class="text-input" type="text" placeholder="${escapeHtml(t('Or type a model ID...'))}" value="${escapeHtml(provider.model ?? '')}" ${busy ? 'disabled' : ''} />
+          <button type="button" class="btn btn-sm btn-secondary" data-action="ai-save-manual-model" ${busy ? 'disabled' : ''}>${escapeHtml(t('Use model'))}</button>
+        </div>
+        <p class="setting-desc">${escapeHtml(t(provider.kind === 'open_code' ? 'Paid OpenCode and Go models are listed; free-tier models only work inside OpenCode.' : 'Uses the provider model list, or the ID you type.'))}</p>
+      </div>
+
+      <div class="ai-field ai-consent">
+        <label class="ai-check">
+          <input type="checkbox" id="ai-consent" ${ai.consent ? 'checked' : ''} ${busy ? 'disabled' : ''} />
+          <span>${escapeHtml(t('I understand that file metadata (name, path, size, category and local risk notes) is sent to'))} <strong>${escapeHtml(provider.name)}</strong> ${escapeHtml(t('when I ask a question.'))}</span>
+        </label>
+        <label class="ai-check">
+          <input type="checkbox" id="ai-redact" ${ai.redactPaths ? 'checked' : ''} ${busy ? 'disabled' : ''} />
+          <span>${escapeHtml(t('Redact my Windows user name from paths before sending them.'))}</span>
+        </label>
+      </div>
+
+      <div class="ai-actions">
+        <button type="button" class="btn btn-sm btn-secondary" data-action="ai-test" ${ready && !busy ? '' : 'disabled'}>${icon('sparkles', { size: 13 })}<span>${escapeHtml(t('Test connection'))}</span></button>
+        <span class="ai-status" id="ai-status" role="status" aria-live="polite">${escapeHtml(status)}</span>
+      </div>
+    </div>
+
+    <div class="ai-privacy-note">${icon('shield-check', { size: 13 })}<span>${escapeHtml(t('The AI is advisory. Local safety rules can raise the risk level but never lower it, and the AI never deletes anything.'))}</span></div>
   </section>`;
 }
 
@@ -196,6 +368,7 @@ export function renderSettings(): string {
 
         <div class="settings-col">
           ${languageCard()}
+          ${aiCard()}
 
           <section class="info-card privacy-card" aria-labelledby="privacy-title">
             <span class="info-card-icon">${icon('shield-check', { size: 18 })}</span>

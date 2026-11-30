@@ -62,11 +62,11 @@ preinstalled on current Windows 10/11).
 cargo test -p kerf-core
 ```
 
-**65 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
+**93 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
 reconstruction, deletion/root protection, protected paths, dry-run, permanent file/dir
 delete, read-only clearing, junction safety, cleanup suggestions (fixed paths, old
 installers, stale node_modules, age filters), installed-app install-date formatting and
-registry reads, Steam detection and ACF display names, custom
+registry reads, the local file-risk engine (24 tests), Steam detection and ACF display names, custom
 groups, user category/group/protected rules, allocated cluster rounding, hard-link
 deduplication, nested group collapsing, project markers, empty-group cleanup, squarified
 treemap containment/area/overlap/determinism/tile cap/group collapsing, VDF parsing,
@@ -80,10 +80,12 @@ Raw: [verification/core-tests.txt](verification/core-tests.txt)
 cargo test -p kerf --lib
 ```
 
-**8 passed, 0 failed.** Covers the deletion planner (root protection, descendant
+**38 passed, 0 failed.** Covers the deletion planner (root protection, descendant
 deduplication, outside-root rejection, unknown/deleted ids), DTO wire format
-(`camelCase`, category strings, group roots), drive enumeration, and a real
-Recycle Bin round-trip.
+(`camelCase`, category strings, group roots), drive enumeration, a real
+Recycle Bin round-trip, AI config migration and provider sanitization, URL validation,
+answer parsing and the local safety clamp, key hints, model-list parsing, endpoint
+selection, and a real local OpenAI-compatible HTTP round-trip.
 
 Raw: [verification/backend-tests.txt](verification/backend-tests.txt)
 
@@ -366,7 +368,7 @@ collapses each project into a single labeled tile.
 
 ## 10. Known limitations
 
-- Logical sizes, not allocated/compressed sizes (allocated size is on the roadmap).
+- Allocated/compressed sizes are available as a scan-time setting; logical is the default.
 - Reparse points/junctions are skipped rather than followed.
 - Snapshots are per-root and not pruned automatically.
 - Recycle Bin availability depends on the volume; network shares may reject it.
@@ -375,3 +377,5 @@ collapses each project into a single labeled tile.
 - The portable executable is unsigned; Windows SmartScreen may show a warning on first run.
 - Very large scans (multi-million entries) use proportional RAM.
 - Permanent delete is irreversible; use the dry-run switch to preview a batch first.
+- AI answers are metadata-only guesses, advisory and can be wrong; no streaming, history,
+  tool calling or bundled model. Local models need a separate Ollama/LM Studio server.

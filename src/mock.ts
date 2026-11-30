@@ -7,6 +7,15 @@ import {
   rootNameFromPath,
 } from './format';
 import type {
+  AiAnswer,
+  AiConfigInput,
+  AiConfigPublic,
+  AiModel,
+  AiMode,
+  AiProvider,
+  AiProviderInput,
+  AiTestResult,
+  AiVerdict,
   Category,
   CleanupSuggestion,
   AppItem,
@@ -659,6 +668,90 @@ function loadSettings(): Settings {
 }
 
 let settings = loadSettings();
+
+const DEMO_AI_MODELS: AiModel[] = [
+  { id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash', provider: 'opencode', context: 128_000, free: false },
+  { id: 'glm-5.3', name: 'GLM-5.3', provider: 'opencode', context: 200_000, free: false },
+  { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', provider: 'opencode', context: 200_000, free: false },
+  { id: 'kimi-k3', name: 'Kimi K3', provider: 'opencode', context: 256_000, free: false },
+];
+const DEMO_LOCAL_MODELS: AiModel[] = [
+  { id: 'qwen2.5-7b-instruct', name: 'Qwen2.5 7B Instruct', provider: 'lmstudio', context: 32_000, free: true },
+  { id: 'llama-3.1-8b-instruct', name: 'Llama 3.1 8B Instruct', provider: 'lmstudio', context: 32_000, free: true },
+];
+
+let aiConfig: AiConfigPublic = {
+  enabled: true,
+  consent: true,
+  redactPaths: true,
+  activeProvider: 'opencode',
+  providers: [
+    {
+      id: 'opencode', name: 'OpenCode', kind: 'open_code',
+      baseUrl: 'https://opencode.ai/inference', auth: 'bearer',
+      model: 'deepseek-v4.1-flash', modelPlan: 'opencode',
+      models: [...DEMO_AI_MODELS], isLocal: false,
+      hasKey: true, keyHint: 'oc_sk_…demo',
+    },
+    {
+      id: 'lmstudio', name: 'LM Studio', kind: 'open_ai_compatible',
+      baseUrl: 'http://localhost:1234/v1', auth: 'none',
+      model: 'qwen2.5-7b-instruct', modelPlan: null,
+      models: [...DEMO_LOCAL_MODELS], isLocal: true,
+      hasKey: false, keyHint: null,
+    },
+  ],
+};
+
+function aiProviderSnapshot(provider: AiProvider): AiProvider {
+  return { ...provider, models: provider.models.map((model) => ({ ...model })) };
+}
+
+function aiConfigSnapshot(): AiConfigPublic {
+  return {
+    enabled: aiConfig.enabled,
+    consent: aiConfig.consent,
+    redactPaths: aiConfig.redactPaths,
+    activeProvider: aiConfig.activeProvider,
+    providers: aiConfig.providers.map(aiProviderSnapshot),
+  };
+}
+
+function findAiProvider(providerId: string): AiProvider | undefined {
+  return aiConfig.providers.find((provider) => provider.id === providerId);
+}
+
+function activeAiProvider(): AiProvider | undefined {
+  return findAiProvider(aiConfig.activeProvider) ?? aiConfig.providers[0];
+}
+
+function selectedAiProvider(providerId?: string | null): AiProvider | undefined {
+  if (providerId) {
+    const provider = findAiProvider(providerId);
+    if (provider) return provider;
+  }
+  return activeAiProvider();
+}
+
+function generatedAiModels(provider: AiProvider): AiModel[] {
+  const plan = provider.modelPlan ?? provider.id;
+  return [
+    {
+      id: `${provider.id}-default`,
+      name: `${provider.name} default`,
+      provider: plan,
+      context: 32_000,
+      free: provider.isLocal,
+    },
+    {
+      id: `${provider.id}-fast`,
+      name: `${provider.name} fast`,
+      provider: plan,
+      context: 16_000,
+      free: provider.isLocal,
+    },
+  ];
+}
 
 function persistSettings(): void {
   try {
@@ -1826,6 +1919,245 @@ export async function removeCustomGroup(path: string): Promise<GroupItem[]> {
   };
   persistSettings();
   return getGroups();
+}
+
+/* ------------------------------------------------------------------ */
+/* AI assistant (demo)                                                 */
+/* ------------------------------------------------------------------ */
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function aiLocalRisk(node: NodeInfo | null): AiVerdict {
+  if (!node) return 'unknown';
+  const haystack = `${node.name} ${node.path}`.toLowerCase();
+  if (
+    /(^|[\\/])(temp|tmp|cache|caches|crashdumps)([\\/]|$)/.test(haystack) ||
+    /\.(tmp|temp|cache)$/.test(haystack)
+  ) {
+    return 'safe';
+  }
+  if (node.category === 'system') return 'risky';
+  return 'caution';
+}
+
+function aiPurpose(node: NodeInfo): string {
+  switch (node.category) {
+    case 'games':
+      return `${node.name} holds a game installation with its packed assets.`;
+    case 'appdata':
+      return `${node.name} stores application state and cache data.`;
+    case 'aimodels':
+      return `${node.name} contains local AI model weights used for inference.`;
+    case 'development':
+      return `${node.name} contains project sources, dependencies, or build output.`;
+    case 'documents':
+      return `${node.name} contains documents and reports.`;
+    case 'video':
+      return `${node.name} contains recorded or exported video.`;
+    case 'audio':
+      return `${node.name} contains audio recordings or mixes.`;
+    case 'images':
+      return `${node.name} contains photos or edited images.`;
+    case 'archives':
+      return `${node.name} contains archives or installers.`;
+    case 'applications':
+      return `${node.name} contains installed application files.`;
+    case 'system':
+      return `${node.name} is part of the operating system or driver data.`;
+    case 'other':
+      return `${node.name} contains miscellaneous files.`;
+  }
+  return `${node.name} contains files from the current scan.`;
+}
+
+const AI_RISK_NOTE: Record<AiVerdict, string> = {
+  safe: 'This data is temporary or regenerable, so removing it is low risk.',
+  caution: 'It may still be in use, so review it before deleting anything.',
+  risky: 'It belongs to the system or an active runtime and should stay in place.',
+  unknown: 'There is not enough local context to judge it safely.',
+};
+
+function aiSuggestedAction(mode: AiMode, verdict: AiVerdict): string {
+  if (mode !== 'delete_advice') return 'Keep it. Revisit this item when you need more space.';
+  switch (verdict) {
+    case 'safe':
+      return 'Safe to delete. This data is recreated when the app needs it again.';
+    case 'caution':
+      return 'Back it up or move it to another drive before deleting.';
+    case 'risky':
+      return 'Do not delete it.';
+    default:
+      return 'Inspect the contents manually before deleting.';
+  }
+}
+
+function aiAnswerFor(
+  node: NodeInfo | null,
+  question: string | null,
+  mode: AiMode,
+  providerName: string,
+  providerModel: string | null,
+): AiAnswer {
+  const model = providerModel ?? DEMO_AI_MODELS[0]?.id ?? 'deepseek-v4.1-flash';
+
+  if (!node) {
+    return {
+      verdict: 'unknown',
+      confidence: 0.32,
+      purpose: 'Unknown item',
+      explanation:
+        'The selected item is no longer part of the current scan, so there is nothing to analyse. Rescan the folder and try again.',
+      evidence: ['Node id not present in the demo scan.'],
+      suggestedAction: 'Rescan before taking any action.',
+      model,
+      providerName,
+      cached: false,
+      localRisk: 'unknown',
+    };
+  }
+
+  const localRisk = aiLocalRisk(node);
+  const label = categoryLabel(node.category);
+  const purpose = aiPurpose(node);
+  const modified = node.modified ? new Date(node.modified).toLocaleDateString() : 'unknown';
+  const scope =
+    node.kind === 'dir'
+      ? `It is a folder of ${formatBytes(node.size)} across ${node.files.toLocaleString()} files`
+      : `It is a single file of ${formatBytes(node.size)}`;
+  const questionLine = question ? ` You asked: "${question}".` : '';
+  const explanation =
+    mode === 'explain'
+      ? `${scope}, classified as ${label} and last modified ${modified}. ${AI_RISK_NOTE[localRisk]}${questionLine}`
+      : `${scope}. ${AI_RISK_NOTE[localRisk]}${questionLine}`;
+  const confidence = localRisk === 'safe' ? 0.91 : localRisk === 'risky' ? 0.87 : 0.79;
+
+  return {
+    verdict: localRisk,
+    confidence,
+    purpose,
+    explanation,
+    evidence: [
+      `Path: ${node.path}`,
+      `${node.kind === 'dir' ? 'Folder' : 'File'} size: ${formatBytes(node.size)}${
+        node.kind === 'dir' ? ` (${node.files.toLocaleString()} files)` : ''
+      }`,
+      `Category: ${label}`,
+      `Last modified: ${modified}`,
+    ],
+    suggestedAction: aiSuggestedAction(mode, localRisk),
+    model,
+    providerName,
+    cached: false,
+    localRisk,
+  };
+}
+
+export async function getAiConfig(): Promise<AiConfigPublic> {
+  return aiConfigSnapshot();
+}
+
+export async function saveAiConfig(input: AiConfigInput): Promise<AiConfigPublic> {
+  aiConfig = {
+    ...aiConfig,
+    enabled: Boolean(input.enabled),
+    consent: Boolean(input.consent),
+    redactPaths: Boolean(input.redactPaths),
+    activeProvider: input.activeProvider,
+  };
+  return aiConfigSnapshot();
+}
+
+export async function saveAiProvider(input: AiProviderInput): Promise<AiConfigPublic> {
+  const requestedId = typeof input.id === 'string' ? input.id.trim() : '';
+  const id = requestedId || `custom-${Date.now()}`;
+  const existing = findAiProvider(id);
+  const apiKey = typeof input.apiKey === 'string' ? input.apiKey.trim() : '';
+  const provider: AiProvider = {
+    id,
+    name: input.name,
+    kind: input.kind,
+    baseUrl: input.baseUrl,
+    auth: input.auth,
+    model: input.model ?? null,
+    modelPlan: input.modelPlan ?? null,
+    models: existing ? existing.models.map((model) => ({ ...model })) : [],
+    isLocal: Boolean(input.isLocal),
+    hasKey: apiKey ? true : (existing?.hasKey ?? false),
+    keyHint: apiKey ? 'oc_sk_…demo' : (existing?.keyHint ?? null),
+  };
+  aiConfig = {
+    ...aiConfig,
+    providers: existing
+      ? aiConfig.providers.map((entry) => (entry.id === id ? provider : entry))
+      : [...aiConfig.providers, provider],
+  };
+  return aiConfigSnapshot();
+}
+
+export async function deleteAiProvider(providerId: string): Promise<AiConfigPublic> {
+  if (aiConfig.providers.length <= 1) return aiConfigSnapshot();
+  const providers = aiConfig.providers.filter((provider) => provider.id !== providerId);
+  if (providers.length === aiConfig.providers.length) return aiConfigSnapshot();
+  const activeProvider =
+    aiConfig.activeProvider === providerId
+      ? (providers[0]?.id ?? aiConfig.activeProvider)
+      : aiConfig.activeProvider;
+  aiConfig = { ...aiConfig, providers, activeProvider };
+  return aiConfigSnapshot();
+}
+
+export async function clearAiKey(providerId: string): Promise<AiConfigPublic> {
+  const providers = aiConfig.providers.map((provider) =>
+    provider.id === providerId
+      ? { ...provider, hasKey: false, keyHint: null, model: null, models: [] }
+      : provider,
+  );
+  aiConfig = {
+    ...aiConfig,
+    enabled: aiConfig.activeProvider === providerId ? false : aiConfig.enabled,
+    providers,
+  };
+  return aiConfigSnapshot();
+}
+
+export async function listAiModels(providerId?: string | null): Promise<AiModel[]> {
+  const provider = selectedAiProvider(providerId);
+  if (!provider) return [];
+  const models = provider.models.length > 0 ? provider.models : generatedAiModels(provider);
+  return models.map((model) => ({ ...model }));
+}
+
+export async function testAiConnection(providerId?: string | null): Promise<AiTestResult> {
+  const started = performance.now();
+  await delay(450);
+  const provider = selectedAiProvider(providerId);
+  return {
+    ok: true,
+    providerName: provider?.name ?? 'OpenCode',
+    model: provider?.model ?? DEMO_AI_MODELS[0]?.id ?? 'deepseek-v4.1-flash',
+    latencyMs: Math.max(1, Math.round(performance.now() - started)),
+    message: 'Connected',
+  };
+}
+
+export async function askAi(options: {
+  nodeId: number;
+  question?: string | null;
+  mode: AiMode;
+}): Promise<AiAnswer> {
+  await delay(500);
+  const node = await getNode(options.nodeId);
+  const question = options.question?.trim() || null;
+  const provider = activeAiProvider();
+  return aiAnswerFor(
+    node,
+    question,
+    options.mode,
+    provider?.name ?? 'OpenCode',
+    provider?.model ?? null,
+  );
 }
 
 export async function exportSvg(options: {

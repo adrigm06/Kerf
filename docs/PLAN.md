@@ -5,9 +5,11 @@
 
 Status: **implemented (v1)** · Verified on Windows 11 · see [VERIFICATION.md](VERIFICATION.md)
 
-Delivered: a portable 5.9 MB Windows executable (Rust + Tauri 2), a tested scanning/
+Delivered: a portable Windows executable (Rust + Tauri 2), a tested scanning/
 categorization/grouping core with fast Win32 enumeration, Steam manifest names and
 instant snapshots, a full treemap UI, Recycle Bin cleanup, and end-to-end evidence.
+An optional, off-by-default AI assistant with OpenCode, OpenAI-compatible and local
+provider profiles is documented in [AI.md](AI.md).
 The phases below are retained as the original plan and acceptance criteria.
 
 ---

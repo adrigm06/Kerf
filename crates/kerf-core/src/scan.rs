@@ -283,7 +283,7 @@ fn scan_dir(
 
     if runtime.opts.gentle {
         let n = progress.dirs.load(Ordering::Relaxed);
-        if n % 128 == 0 {
+        if n.is_multiple_of(128) {
             std::thread::sleep(Duration::from_millis(1));
         }
     }

@@ -5,6 +5,8 @@ use std::sync::{Arc, Mutex, RwLock};
 use kerf_core::{ScanProgress, SizeMeasure, Tree};
 use serde::{Deserialize, Serialize};
 
+use crate::ai::AiState;
+
 pub struct AppState {
     pub inner: Arc<Inner>,
 }
@@ -30,6 +32,7 @@ pub struct Inner {
     pub settings_path: PathBuf,
     pub delete_lock: Mutex<()>,
     pub deleting: AtomicBool,
+    pub ai: AiState,
 }
 
 pub struct ScanJob {
@@ -63,6 +66,10 @@ impl ScanJob {
 impl Inner {
     pub fn new() -> Arc<Self> {
         let settings_path = settings_path();
+        let data_dir = settings_path
+            .parent()
+            .map(|path| path.to_path_buf())
+            .unwrap_or_else(|| PathBuf::from("."));
         let settings = load_settings(&settings_path);
         Arc::new(Self {
             tree: RwLock::new(None),
@@ -71,6 +78,7 @@ impl Inner {
             settings_path,
             delete_lock: Mutex::new(()),
             deleting: AtomicBool::new(false),
+            ai: AiState::new(data_dir),
         })
     }
 

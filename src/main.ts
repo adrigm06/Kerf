@@ -7,6 +7,7 @@ import './styles/cleanup.css';
 import './styles/apps.css';
 import './styles/map.css';
 import './styles/settings.css';
+import './styles/ai.css';
 import './styles/states.css';
 
 import * as api from './api';
@@ -21,6 +22,7 @@ import {
 import { icon, logoMark } from './icons';
 import { selection } from './store';
 import {
+  activeAiProvider,
   defaultScanPath,
   findListItem,
   groupToSelectable,
@@ -29,6 +31,11 @@ import {
   VIEW_TITLES,
 } from './state';
 import type {
+  AiConfigInput,
+  AiConfigPublic,
+  AiMode,
+  AiProvider,
+  AiProviderInput,
   Category,
   FolderFilter,
   Risk,
@@ -38,7 +45,9 @@ import type {
   ViewName,
 } from './types';
 import { getLanguage, setLanguage, t } from './i18n';
-import { openDeleteModal, openUninstallModal } from './ui/modal';
+import { failAiModal, openAiModal, resolveAiModal } from './ui/ai-modal';
+import { openConfirmModal, openDeleteModal, openUninstallModal } from './ui/modal';
+import { openProviderModal } from './ui/provider-modal';
 import { showToast } from './ui/toast';
 import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
 import { categoryTooltip, renderOverview } from './views/overview';
@@ -638,6 +647,375 @@ function scheduleSettingsSave(delay = 220): void {
       showToast({ kind: 'error', title: t('Settings not saved'), message: api.errorMessage(error) });
     }
   }, delay);
+}
+
+/* ------------------------------------------------------------------ */
+/* AI assistant                                                        */
+/* ------------------------------------------------------------------ */
+
+function aiInputFromState(overrides: Partial<AiConfigInput> = {}): AiConfigInput {
+  const ai = state.ai;
+  return {
+    enabled: ai?.enabled ?? false,
+    consent: ai?.consent ?? false,
+    redactPaths: ai?.redactPaths ?? true,
+    activeProvider: ai?.activeProvider ?? 'opencode',
+    ...overrides,
+  };
+}
+
+function currentAiProvider(): AiProvider | null {
+  return activeAiProvider(state.ai);
+}
+
+function providerToInput(
+  provider: AiProvider,
+  overrides: Partial<AiProviderInput> = {},
+): AiProviderInput {
+  return {
+    id: provider.id,
+    name: provider.name,
+    kind: provider.kind,
+    baseUrl: provider.baseUrl,
+    auth: provider.auth,
+    model: provider.model,
+    modelPlan: provider.modelPlan,
+    isLocal: provider.isLocal,
+    ...overrides,
+  };
+}
+
+async function saveAiSettings(
+  input: AiConfigInput,
+  options: { toast?: boolean } = {},
+): Promise<AiConfigPublic | null> {
+  state.aiBusy = true;
+  renderCurrentView();
+  try {
+    const ai = await api.saveAiConfig(input);
+    state.ai = ai;
+    state.aiStatus = ai.enabled ? t('Ready') : t('Disabled');
+    if (options.toast) showToast({ title: t('AI settings saved') });
+    return ai;
+  } catch (error) {
+    showToast({ kind: 'error', title: t('AI settings not saved'), message: api.errorMessage(error) });
+    return null;
+  } finally {
+    state.aiBusy = false;
+    renderCurrentView();
+  }
+}
+
+async function saveAiProviderConfig(
+  input: AiProviderInput,
+  options: { toast?: boolean } = {},
+): Promise<AiConfigPublic | null> {
+  state.aiBusy = true;
+  renderCurrentView();
+  try {
+    const ai = await api.saveAiProvider(input);
+    state.ai = ai;
+    state.aiStatus = ai.enabled ? t('Ready') : t('Disabled');
+    if (options.toast) showToast({ title: t('Provider saved') });
+    return ai;
+  } catch (error) {
+    showToast({ kind: 'error', title: t('Provider not saved'), message: api.errorMessage(error) });
+    return null;
+  } finally {
+    state.aiBusy = false;
+    renderCurrentView();
+  }
+}
+
+async function refreshAiModels(providerId?: string): Promise<void> {
+  const provider = currentAiProvider();
+  const id = providerId ?? provider?.id;
+  if (!provider || !id) return;
+  if (provider.auth !== 'none' && !provider.hasKey) {
+    showToast({
+      kind: 'info',
+      title: t('API key required'),
+      message: t('Save the API key for {provider} first.', { provider: provider.name }),
+    });
+    return;
+  }
+  state.aiBusy = true;
+  state.aiStatus = 'Loading models…';
+  renderCurrentView();
+  try {
+    const models = await api.listAiModels(id);
+    if (state.ai) {
+      state.ai = {
+        ...state.ai,
+        providers: state.ai.providers.map((entry) =>
+          entry.id === id ? { ...entry, models } : entry,
+        ),
+      };
+    }
+    state.aiStatus = t('{n} models loaded', { n: models.length });
+    showToast({
+      title: t('Models loaded'),
+      message: t('{n} chat models available for {provider}.', { n: models.length, provider: provider.name }),
+    });
+  } catch (error) {
+    state.aiStatus = null;
+    showToast({ kind: 'error', title: t('Could not load models'), message: api.errorMessage(error) });
+  } finally {
+    state.aiBusy = false;
+    renderCurrentView();
+  }
+}
+
+async function saveAiKey(): Promise<void> {
+  const provider = currentAiProvider();
+  const input = document.getElementById('ai-api-key') as HTMLInputElement | null;
+  const key = input?.value.trim() ?? '';
+  if (!provider) return;
+  if (!key && !provider.hasKey && provider.auth !== 'none') {
+    showToast({
+      kind: 'error',
+      title: t('API key required'),
+      message: t('Paste the API key for {provider}.', { provider: provider.name }),
+    });
+    return;
+  }
+  const saved = await saveAiProviderConfig(
+    providerToInput(provider, { apiKey: key || null }),
+    { toast: true },
+  );
+  if (saved && provider.auth !== 'none') {
+    await refreshAiModels(provider.id);
+  }
+}
+
+async function clearAiKeyFlow(): Promise<void> {
+  const provider = currentAiProvider();
+  if (!provider) return;
+  state.aiBusy = true;
+  renderCurrentView();
+  try {
+    state.ai = await api.clearAiKey(provider.id);
+    state.aiStatus = 'Key removed';
+    showToast({
+      title: t('API key removed'),
+      message: t('{provider} is no longer ready.', { provider: provider.name }),
+    });
+  } catch (error) {
+    showToast({ kind: 'error', title: t('Could not remove the API key'), message: api.errorMessage(error) });
+  } finally {
+    state.aiBusy = false;
+    renderCurrentView();
+  }
+}
+
+async function testAiConnectionFlow(): Promise<void> {
+  const provider = currentAiProvider();
+  if (!provider) return;
+  state.aiBusy = true;
+  state.aiStatus = 'Testing…';
+  renderCurrentView();
+  try {
+    const result = await api.testAiConnection(provider.id);
+    state.aiStatus = result.ok
+      ? `Connected · ${result.providerName} · ${result.model} · ${result.latencyMs} ms`
+      : result.message;
+    showToast({
+      kind: result.ok ? 'success' : 'error',
+      title: result.ok ? t('AI connection works') : t('AI connection failed'),
+      message: result.message,
+    });
+  } catch (error) {
+    state.aiStatus = null;
+    showToast({ kind: 'error', title: t('AI connection failed'), message: api.errorMessage(error) });
+  } finally {
+    state.aiBusy = false;
+    renderCurrentView();
+  }
+}
+
+async function toggleAiEnabled(): Promise<void> {
+  const next = !(state.ai?.enabled ?? false);
+  const provider = currentAiProvider();
+  if (next) {
+    if (!state.ai?.consent) {
+      showToast({
+        kind: 'info',
+        title: t('Confirm the privacy notice'),
+        message: t('Tick the notice in the AI card before enabling the assistant.'),
+      });
+      return;
+    }
+    if (!provider) {
+      showToast({ kind: 'info', title: t('No provider'), message: t('Add an AI provider first.') });
+      return;
+    }
+    if (provider.auth !== 'none' && !provider.hasKey) {
+      showToast({
+        kind: 'info',
+        title: 'API key required',
+        message: `Save the API key for ${provider.name} first.`,
+      });
+      return;
+    }
+    if (!provider.model) {
+      showToast({
+        kind: 'info',
+        title: t('Select a model'),
+        message: t('Choose a model for {provider} first.', { provider: provider.name }),
+      });
+      return;
+    }
+  }
+  await saveAiSettings(aiInputFromState({ enabled: next }));
+}
+
+async function toggleAiConsent(consent: boolean): Promise<void> {
+  await saveAiSettings(
+    aiInputFromState({ consent, enabled: consent ? (state.ai?.enabled ?? false) : false }),
+  );
+}
+
+async function selectAiProvider(providerId: string): Promise<void> {
+  const ai = state.ai;
+  if (!ai || !ai.providers.some((provider) => provider.id === providerId)) return;
+  const next = ai.providers.find((provider) => provider.id === providerId);
+  if (!next) return;
+  const ready = Boolean(
+    ai.consent && (next.auth === 'none' || next.hasKey) && next.model,
+  );
+  const enabled = Boolean(ai.enabled && ready);
+  await saveAiSettings(aiInputFromState({ activeProvider: providerId, enabled }));
+  if (enabled) state.aiStatus = `Ready · ${next.name}`;
+}
+
+async function handleAiModelChange(value: string): Promise<void> {
+  const provider = currentAiProvider();
+  if (!provider || !value) return;
+  let model = value;
+  let modelPlan = provider.modelPlan;
+  if (provider.kind === 'open_code') {
+    const separator = value.indexOf('::');
+    if (separator <= 0) return;
+    modelPlan = value.slice(0, separator);
+    model = value.slice(separator + 2);
+  }
+  if (!model) return;
+  await saveAiProviderConfig(providerToInput(provider, { model, modelPlan }));
+}
+
+async function saveAiManualModel(): Promise<void> {
+  const provider = currentAiProvider();
+  const input = document.getElementById('ai-model-manual') as HTMLInputElement | null;
+  const model = input?.value.trim() ?? '';
+  if (!provider || !model) {
+    showToast({ kind: 'info', title: t('Model required'), message: t('Type a model ID first.') });
+    return;
+  }
+  let modelPlan = provider.modelPlan;
+  if (provider.kind === 'open_code') {
+    const match = provider.models.find((entry) => entry.id === model);
+    modelPlan = match?.provider ?? provider.modelPlan ?? null;
+    if (modelPlan !== 'opencode' && modelPlan !== 'opencode-go') modelPlan = null;
+  }
+  await saveAiProviderConfig(providerToInput(provider, { model, modelPlan }));
+}
+
+function openAddProviderFlow(): void {
+  const existing = new Set(state.ai?.providers.map((provider) => provider.id) ?? []);
+  openProviderModal({
+    existingIds: [...existing],
+    onSave: async (input) => {
+      const saved = await api.saveAiProvider(input);
+      const added = saved.providers.find((provider) => !existing.has(provider.id));
+      if (added) {
+        state.ai = await api.saveAiConfig({
+          enabled: false,
+          consent: saved.consent,
+          redactPaths: saved.redactPaths,
+          activeProvider: added.id,
+        });
+      } else {
+        state.ai = saved;
+      }
+      state.aiStatus = t('Provider added');
+      showToast({ title: t('Provider added'), message: added?.name ?? input.name });
+      renderCurrentView();
+    },
+  });
+}
+
+function openEditProviderFlow(): void {
+  const provider = currentAiProvider();
+  if (!provider) return;
+  openProviderModal({
+    provider,
+    onSave: async (input) => {
+      state.ai = await api.saveAiProvider(input);
+      state.aiStatus = t('Provider saved');
+      showToast({ title: t('Provider saved'), message: input.name });
+      renderCurrentView();
+    },
+  });
+}
+
+function deleteAiProviderFlow(): void {
+  const provider = currentAiProvider();
+  const ai = state.ai;
+  if (!provider || !ai || ai.providers.length <= 1) return;
+  openConfirmModal({
+    title: t('Remove {provider}?', { provider: provider.name }),
+    message: t('Its saved API key will be deleted. If it is the active provider, the assistant will switch to another one.'),
+    confirmLabel: t('Remove provider'),
+    danger: true,
+    onConfirm: async () => {
+      state.ai = await api.deleteAiProvider(provider.id);
+      state.aiStatus = t('Provider removed');
+      showToast({ title: t('Provider removed'), message: provider.name });
+      renderCurrentView();
+    },
+  });
+}
+
+async function askAiFlow(id: number, mode: AiMode, question?: string): Promise<void> {
+  const item = resolveSelectable(id);
+  if (!item || document.querySelector('.modal-overlay')) return;
+  const ai = state.ai;
+  const provider = currentAiProvider();
+  if (!ai?.enabled) {
+    showToast({
+      kind: 'info',
+      title: t('AI assistant is off'),
+      message: t('Enable it in Settings and configure a provider.'),
+    });
+    return;
+  }
+  if (!provider) {
+    showToast({ kind: 'info', title: t('No provider'), message: t('Add an AI provider in Settings.') });
+    return;
+  }
+  if (provider.auth !== 'none' && !provider.hasKey) {
+    showToast({
+      kind: 'info',
+      title: t('API key required'),
+      message: t('Add the API key for {provider} in Settings.', { provider: provider.name }),
+    });
+    return;
+  }
+  if (!provider.model) {
+    showToast({
+      kind: 'info',
+      title: t('Select a model'),
+      message: t('Choose a model for {provider} in Settings.', { provider: provider.name }),
+    });
+    return;
+  }
+  openAiModal(item, mode);
+  try {
+    const answer = await api.askAi({ nodeId: id, question: question?.trim() || null, mode });
+    resolveAiModal(answer);
+  } catch (error) {
+    failAiModal(api.errorMessage(error));
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1456,6 +1834,47 @@ function handleAction(action: string, element: HTMLElement): void {
       });
       break;
     }
+    case 'toggle-ai-enabled':
+      void toggleAiEnabled();
+      break;
+    case 'ai-save-key':
+      void saveAiKey();
+      break;
+    case 'ai-refresh-models':
+      void refreshAiModels();
+      break;
+    case 'ai-clear-key':
+      void clearAiKeyFlow();
+      break;
+    case 'ai-test':
+      void testAiConnectionFlow();
+      break;
+    case 'ai-add-provider':
+      openAddProviderFlow();
+      break;
+    case 'ai-edit-provider':
+      openEditProviderFlow();
+      break;
+    case 'ai-delete-provider':
+      deleteAiProviderFlow();
+      break;
+    case 'ai-save-manual-model':
+      void saveAiManualModel();
+      break;
+    case 'ai-explain':
+      void askAiFlow(Number(element.dataset.id), 'explain');
+      break;
+    case 'ai-delete-advice':
+      void askAiFlow(Number(element.dataset.id), 'delete_advice');
+      break;
+    case 'ai-custom': {
+      const wrap = element.closest('.ai-ask');
+      const input = wrap?.querySelector<HTMLInputElement>('input[name="ai-question"]');
+      const question = input?.value.trim() ?? '';
+      if (question) void askAiFlow(Number(element.dataset.id), 'custom', question);
+      else input?.focus();
+      break;
+    }
     case 'files-clear-search': {
       state.filesQuery = '';
       const input = document.getElementById('files-search') as HTMLInputElement | null;
@@ -1513,15 +1932,27 @@ document.addEventListener('click', (event) => {
 
 document.addEventListener('change', (event) => {
   const target = event.target;
-  if (!(target instanceof HTMLSelectElement)) return;
-  if (target.id === 'files-category') {
-    state.filesCategory = target.value as Category | 'all';
-    if (filesTimer) window.clearTimeout(filesTimer);
-    void loadFiles();
-  } else if (target.id === 'files-sort') {
-    state.filesSort = target.value as SortKey;
-    sortFiles();
-    refreshFilesResults();
+  if (target instanceof HTMLSelectElement) {
+    if (target.id === 'files-category') {
+      state.filesCategory = target.value as Category | 'all';
+      if (filesTimer) window.clearTimeout(filesTimer);
+      void loadFiles();
+    } else if (target.id === 'files-sort') {
+      state.filesSort = target.value as SortKey;
+      sortFiles();
+      refreshFilesResults();
+    } else if (target.id === 'ai-provider') {
+      void selectAiProvider(target.value);
+    } else if (target.id === 'ai-model') {
+      void handleAiModelChange(target.value);
+    }
+    return;
+  }
+  if (target instanceof HTMLInputElement) {
+    if (target.id === 'ai-consent') void toggleAiConsent(target.checked);
+    else if (target.id === 'ai-redact') {
+      void saveAiSettings(aiInputFromState({ redactPaths: target.checked }));
+    }
   }
 });
 
@@ -1634,6 +2065,19 @@ document.addEventListener('keydown', (event) => {
     return;
   }
 
+  if (
+    event.key === 'Enter' &&
+    target instanceof HTMLInputElement &&
+    target.name === 'ai-question'
+  ) {
+    event.preventDefault();
+    target
+      .closest('.ai-ask')
+      ?.querySelector<HTMLButtonElement>('[data-action="ai-custom"]')
+      ?.click();
+    return;
+  }
+
   if (typing) return;
 
   if (event.key === 'Delete' && selection.count > 0) {
@@ -1698,9 +2142,14 @@ async function init(): Promise<void> {
 
   try {
     if (wantsDemo && demoEnvironment) api.seedDemoData();
-    const [drives, settings] = await Promise.all([api.listDrives(), api.getSettings()]);
+    const [drives, settings, ai] = await Promise.all([
+      api.listDrives(),
+      api.getSettings(),
+      api.getAiConfig().catch(() => null),
+    ]);
     state.drives = drives;
     state.settings = settings;
+    state.ai = ai;
     const language = settings.language === 'en' ? 'en' : 'es';
     if (getLanguage() !== language) {
       setLanguage(language);

@@ -1,3 +1,5 @@
+mod ai;
+mod ai_commands;
 mod commands;
 mod dto;
 mod state;
@@ -36,6 +38,14 @@ pub fn run() {
             commands::add_custom_group,
             commands::remove_custom_group,
             commands::export_svg,
+            ai_commands::get_ai_config,
+            ai_commands::save_ai_config,
+            ai_commands::save_ai_provider,
+            ai_commands::delete_ai_provider,
+            ai_commands::clear_ai_key,
+            ai_commands::list_ai_models,
+            ai_commands::test_ai_connection,
+            ai_commands::ask_ai,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Kerf");

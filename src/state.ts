@@ -1,5 +1,7 @@
 import { CATEGORIES } from './catalog';
 import type {
+  AiConfigPublic,
+  AiProvider,
   Category,
   CleanupSuggestion,
   AppItem,
@@ -47,6 +49,9 @@ export interface AppState {
   appsQuery: string;
   appsLoading: boolean;
   appsLoaded: boolean;
+  ai: AiConfigPublic | null;
+  aiBusy: boolean;
+  aiStatus: string | null;
 }
 
 export const state: AppState = {
@@ -90,6 +95,9 @@ export const state: AppState = {
   appsQuery: '',
   appsLoading: false,
   appsLoaded: false,
+  ai: null,
+  aiBusy: false,
+  aiStatus: null,
 };
 
 export const VIEW_TITLES: Record<ViewName, string> = {
@@ -101,6 +109,15 @@ export const VIEW_TITLES: Record<ViewName, string> = {
   apps: 'Apps',
   settings: 'Settings',
 };
+
+export function activeAiProvider(config: AiConfigPublic | null): AiProvider | null {
+  if (!config) return null;
+  return (
+    config.providers.find((provider) => provider.id === config.activeProvider) ??
+    config.providers[0] ??
+    null
+  );
+}
 
 export function defaultScanPath(): string {
   if (state.overview) return state.overview.summary.root;

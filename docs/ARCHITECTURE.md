@@ -316,9 +316,47 @@ Inner {
   active view without a reload. `format.ts` uses the active locale for numbers, percentages
   and relative dates.
 
-## 13. Security and safety
+## 13. AI assistant
 
-- No network calls, telemetry, elevation or background services.
+Optional and off by default. With it disabled the scanning, grouping and deletion paths are
+unchanged and no automatic network calls are made. All HTTP is performed by Rust
+(`reqwest`); the webview never calls a provider and never receives an API key.
+
+A **provider profile** selects the kind (`open_code`, `open_ai_compatible` or
+`open_ai_responses`), base URL, auth mode (`bearer`, `api_key` or `none`), model and, for
+OpenCode, the plan (`opencode` or `opencode-go`). Only the active profile receives the
+request.
+
+`src-tauri/src/ai/`:
+
+| Module | Responsibility |
+| --- | --- |
+| `config.rs` | Provider/config types; reads and writes `%APPDATA%\Kerf\ai.json`; validates URLs; requires consent, a model and (for keyed providers) a key before enabling. |
+| `key_store.rs` | Stores each key in Windows Credential Manager under `ai-key:<provider-id>`; migrates the legacy DiskManager service; produces the masked hint. |
+| `client.rs` | `reqwest` chat client: OpenCode plan endpoints, generic `/chat/completions`, `/responses`, bearer/`api-key`/no auth, non-streaming requests and actionable HTTP errors. |
+| `models.rs` | Per-kind model discovery, chat/free filtering, context extraction and the connection test. |
+| `context.rs` | Builds the metadata-only JSON payload and optional user-name path redaction. |
+| `prompt.rs` | Versioned system and user prompts with the strict JSON answer schema. |
+| `parse.rs` | Tolerant JSON/fenced/plain-text parsing and the local safety clamp. |
+| `cache.rs` | In-memory 128-entry answer cache keyed by prompt/provider/model/mode/question/path/size/risk. |
+
+`crates/kerf-core/src/risk.rs` is the local risk engine: pure, deterministic for a given
+input, with no filesystem I/O. It returns `safe`, `caution`, `risky` or `unknown` from
+Windows/Program Files/AppData/Temp paths, system files, extensions, smart groups, recency,
+installers and caches.
+
+The final verdict is never more optimistic than the local assessment: local `risky` forces
+`risky`, and a local `unknown` item cannot receive a bare `safe` verdict. The assistant is
+advisory; it never deletes anything and cannot bypass the Recycle Bin flow. See
+[AI.md](AI.md) for setup, payload details and the answer schema.
+
+## 14. Security and safety
+
+- No network calls, telemetry, elevation or background services by default. The optional AI
+  assistant contacts only the selected provider, only on explicit user actions.
+- AI requests never include file contents. API keys live in Windows Credential Manager and
+  are never sent to the webview, written to settings or logged.
+- AI answers are advisory; local risk rules are authoritative and the app never auto-deletes.
 - Deletions go to the Recycle Bin by default.
 - Permanent deletion requires explicit UI confirmation (`DELETE`), is blocked for
   protected paths and the scan root, and is logged.
@@ -328,7 +366,7 @@ Inner {
   the selected root.
 - Asset protocol is enabled for local image previews; no remote origins.
 
-## 14. Performance budget
+## 15. Performance budget
 
 | Operation | Budget | Notes |
 | --- | --- | --- |
@@ -339,7 +377,7 @@ Inner {
 | Search 1M names | < 200 ms | Rust substring scan, debounced in UI |
 | Idle CPU | 0% | no polling when not scanning |
 
-## 15. Known limitations
+## 16. Known limitations
 
 - Logical sizes, not allocated/compressed sizes (allocated size is on the roadmap).
 - Reparse points are skipped (no double counting, but junction targets are not scanned).

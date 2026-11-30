@@ -11,6 +11,7 @@ import {
 } from '../format';
 import { icon } from '../icons';
 import { t } from '../i18n';
+import { activeAiProvider, state } from '../state';
 import { selection } from '../store';
 import type { GroupItem, GroupKind, Overview, SelectableItem } from '../types';
 import { genericPreviewArt, imagePreview } from './art';
@@ -21,6 +22,46 @@ interface DetailsOptions {
   overview: Overview | null;
   groups: GroupItem[];
   variant: 'overview' | 'files';
+}
+
+function aiAskMarkup(item: SelectableItem): string {
+  const ai = state.ai;
+  const provider = activeAiProvider(ai);
+  const needsKey = provider ? provider.auth !== 'none' : true;
+  const ready = Boolean(
+    ai?.enabled && provider && (!needsKey || provider.hasKey) && provider.model,
+  );
+  const reason = !ai
+    ? t('Loading AI settings…')
+    : !ai.enabled
+      ? t('The AI assistant is off.')
+      : !provider
+        ? t('No AI provider configured.')
+        : needsKey && !provider.hasKey
+          ? t('Add the API key for {provider} in Settings.', { provider: provider.name })
+          : !provider.model
+            ? t('Select a model for {provider} in Settings.', { provider: provider.name })
+            : t('Uses {provider}. Only file metadata is sent; contents are never read.', { provider: provider.name });
+  return `<div class="ai-ask">
+    <div class="ai-ask-head">
+      <span class="ai-ask-icon">${icon('sparkles', { size: 14 })}</span>
+      <span>${escapeHtml(t('Ask AI'))}</span>
+      <span class="ai-ask-ready${ready ? ' is-ready' : ''}">${escapeHtml(t(ready ? 'Ready' : 'Setup needed'))}</span>
+    </div>
+    <p class="ai-ask-note">${escapeHtml(reason)}</p>
+    ${
+      ready
+        ? `<div class="ai-ask-actions">
+            <button type="button" class="btn btn-sm btn-secondary" data-action="ai-explain" data-id="${item.id}">${icon('info', { size: 13 })}<span>${escapeHtml(t('Explain'))}</span></button>
+            <button type="button" class="btn btn-sm btn-secondary" data-action="ai-delete-advice" data-id="${item.id}">${icon('shield-check', { size: 13 })}<span>${escapeHtml(t('Can I delete it?'))}</span></button>
+          </div>
+          <div class="ai-ask-form">
+            <input class="text-input" name="ai-question" type="text" placeholder="${escapeHtml(t('Ask about this item…'))}" aria-label="${escapeHtml(t('Ask the AI about {name}', { name: item.name }))}" />
+            <button type="button" class="btn btn-sm btn-primary" data-action="ai-custom" data-id="${item.id}">${escapeHtml(t('Ask'))}</button>
+          </div>`
+        : `<button type="button" class="btn btn-sm btn-secondary full" data-action="open-settings">${icon('settings', { size: 13 })}<span>${escapeHtml(t('Configure AI'))}</span></button>`
+    }
+  </div>`;
 }
 
 function selectedItemMarkup(item: SelectableItem): string {
@@ -84,6 +125,7 @@ function selectedItemMarkup(item: SelectableItem): string {
         ${icon('trash', { size: 14 })}
       </button>
     </div>
+    ${aiAskMarkup(item)}
     ${item.kind === 'dir' ? `<button type="button" class="details-map-link" data-action="open-map-node" data-id="${item.id}">${icon('map', { size: 13 })}<span>${escapeHtml(t('Open in map'))}</span></button>` : ''}
   </div>`;
 }
