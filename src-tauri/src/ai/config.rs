@@ -635,8 +635,10 @@ pub fn validate_base_url(raw: &str, kind: ProviderKind) -> Result<String, String
     }
     let candidate = if raw.contains("://") {
         raw.to_string()
-    } else {
+    } else if is_local_host(&format!("http://{raw}")) {
         format!("http://{raw}")
+    } else {
+        format!("https://{raw}")
     };
     let parsed =
         url::Url::parse(&candidate).map_err(|_| "That base URL is not valid.".to_string())?;
@@ -804,6 +806,18 @@ mod tests {
         );
         assert!(
             validate_base_url("https://api.example.com/v1", ProviderKind::OpenAiCompatible).is_ok()
+        );
+    }
+
+    #[test]
+    fn schemes_are_inferred_for_common_inputs() {
+        assert_eq!(
+            validate_base_url("api.example.com/v1", ProviderKind::OpenAiCompatible).unwrap(),
+            "https://api.example.com/v1"
+        );
+        assert_eq!(
+            validate_base_url("localhost:1234/v1", ProviderKind::OpenAiCompatible).unwrap(),
+            "http://localhost:1234/v1"
         );
     }
 
