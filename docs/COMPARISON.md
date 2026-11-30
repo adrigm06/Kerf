@@ -23,26 +23,22 @@ adopted, and what remains.
 | Views | Grandes, Carpetas, Proyectos, Limpieza, Apps | Overview, Files, Folders, Map, Cleanup, **Apps** |
 | Snapshots | bincode + zstd, manual save/load | **bincode + zstd, auto-save + auto-restore** |
 | Tests | 73 | 65 core + 8 backend |
-| Binary | 5.78 MB | 5.9 MB |
+| Binary | 5.78 MB | 7.46 MB |
 | UI language | Spanish | **Spanish (default) + English switch** |
 
-## 2. What DiskMap does better
+## 2. What DiskMap still does better
 
-1. **Scanner throughput and measurement quality.** Its Win32 layer enumerates with
-   `FindFirstFileExW`, avoids per-file metadata calls, computes allocated size, dedupes
-   hard links and treats cloud placeholders as zero local bytes. The 2.3M-file scan in
-   27.8 s is the strongest number either project has.
-2. **Memory per node.** A 56-byte node plus a shared name buffer is much leaner than our
-   per-node `Box<str>` and child `Vec`.
-3. **Launcher manifests.** Steam app manifests give real game names, app IDs and sizes;
-   Epic/GOG/Ubisoft registry manifests improve coverage.
-4. **Snapshots.** Reopening a scan without walking the disk is a major UX win.
-5. **Cleanup and Apps.** A reviewable cleanup list (temp, shader caches, old installers,
-   dev caches) and a registry-backed installed-apps list complete the reference IA.
-6. **Action safety.** Protected paths, dry-run, an actions log and read-only clearing
-   before permanent deletion.
-7. **Rules.** User-editable TOML for categories, groups, protected paths and cleanup.
-8. **Spanish UI.**
+1. **Memory per node.** A 56-byte node plus a shared name buffer is much leaner than our
+   per-node `Box<str>` and child `Vec`. Our scanner is faster per file in the measured
+   library, but DiskMap has been exercised on a 2.3M-file tree and we have not.
+2. **Launcher manifest coverage.** Steam ACF names are implemented; Epic, GOG and Ubisoft
+   registry manifests would improve game-name coverage further.
+3. **Multi-million-entry benchmarking.** Our largest published scan is 110k files /
+   675 GB; a 2.3M-file comparison would validate the memory budget at that scale.
+
+Everything else in the reference IA is now ported: allocated size, hard-link dedup, cloud
+placeholders, snapshots, cleanup rules, installed apps, protected paths, dry-run, actions
+log, user TOML rules and Spanish/English UI.
 
 ## 3. What DiskManager does better
 
@@ -108,25 +104,17 @@ screen.
 - **Permanent delete / dry-run.** See above; a dry-run and actions log could be added
   without permanent deletion.
 
-## 6. Recommended next steps (highest value first)
+## 6. Remaining ideas (not required for v2 parity)
 
-1. **Cleanup tab.** Port the conservative rules from DiskMap: user/Windows temp, D3D and
-   GPU shader caches, browser caches, old installers in Downloads, stale `node_modules`
-   and `target` directories. Never auto-select; show risk levels and select through the
-   existing selection bar. This completes the reference's "Limpieza" tab.
-2. **Apps tab.** Read the three uninstall registry keys, match `InstallLocation` to tree
-   nodes, show real sizes and optionally launch the uninstaller. Read-only first.
-3. **Allocated size toggle.** Cluster-rounded size is cheap; `GetCompressedFileSizeW`
-   above a threshold is accurate. Add a "Size on disk" setting and show both in details.
-4. **Hard-link dedup and cloud placeholders.** Use the Win32 file ID for files above a
-   threshold; already have the fast enumeration.
-5. **Protected paths + actions log + dry-run.** Safety polish without permanent deletion.
-6. **Spanish localization.** The user base is Spanish; the UI ships in Spanish by default with an
-   English switch persisted in Settings.
+1. **Epic/GOG/Ubisoft manifests.** Extend launcher name resolution beyond Steam ACF.
+2. **Duplicate finder.** Group files by size + hash with a review-only UI.
+3. **Multi-million-entry benchmark.** Validate memory and throughput on a 2M+ file tree.
+4. **CSV/JSON export of the largest files.** Useful for reports outside the app.
+5. **Scheduled scans.** Local-only snapshot refresh on a user-defined interval.
 
 ## 7. Verification
 
-- 39 core tests (including VDF, snapshots and Win32 enumeration) and 8 backend tests pass.
+- 65 core tests (including VDF, snapshots, cleanup, apps and Win32 enumeration) and 8 backend tests pass.
 - `snapshot-overview.png` proves auto-restore of a 110k-file library.
 - `steam-report.json` was regenerated with the fast scanner and real ACF names.
 - The release E2E still passes (UI scan, custom group add/remove, two-file multi-select,

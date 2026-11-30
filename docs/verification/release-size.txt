@@ -1,1 +1,1 @@
-DiskManager.exe size: 5.9 MB
+DiskManager.exe size: 7.46 MB

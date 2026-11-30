@@ -98,7 +98,7 @@ or:
 ```
 
 The executable is written to `target\release\disk-manager.exe` and copied to
-`release\DiskManager.exe` (portable, ~5.9 MB). If an older instance is running and the
+`release\DiskManager.exe` (portable, ~7.46 MB). If an older instance is running and the
 file is locked, the build writes `release\DiskManager-new.exe` instead. It needs the
 WebView2 runtime, which is preinstalled on current Windows 10/11.
 
