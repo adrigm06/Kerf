@@ -15,7 +15,7 @@ computing gzip size...
 [2mdist/[22m[32massets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2  [39m[1m[2m 25.96 kB[22m[1m[22m
 [2mdist/[22m[32massets/inter-latin-wght-normal-Dx4kXJAl.woff2         [39m[1m[2m 48.26 kB[22m[1m[22m
 [2mdist/[22m[32massets/inter-latin-ext-wght-normal-DO1Apj_S.woff2     [39m[1m[2m 85.07 kB[22m[1m[22m
-[2mdist/[22m[35massets/index-Byu0Bof1.css                             [39m[1m[2m 67.39 kB[22m[1m[22m[2m │ gzip: 12.77 kB[22m
+[2mdist/[22m[35massets/index-Dq4SVBau.css                             [39m[1m[2m 67.52 kB[22m[1m[22m[2m │ gzip: 12.78 kB[22m
 [2mdist/[22m[36massets/core-BUhCcD2K.js                               [39m[1m[2m  2.70 kB[22m[1m[22m[2m │ gzip:  1.11 kB[22m
-[2mdist/[22m[36massets/index-BK0HA8EC.js                              [39m[1m[2m141.72 kB[22m[1m[22m[2m │ gzip: 40.91 kB[22m
-[32m✓ built in 464ms[39m
+[2mdist/[22m[36massets/index-BjPAS9FD.js                              [39m[1m[2m141.95 kB[22m[1m[22m[2m │ gzip: 40.95 kB[22m
+[32m✓ built in 472ms[39m

@@ -5,9 +5,10 @@
 
 Status: **implemented (v1)** · Verified on Windows 11 · see [VERIFICATION.md](VERIFICATION.md)
 
-Delivered: a portable 5.32 MB Windows executable (Rust + Tauri 2), a tested scanning/
-categorization/grouping core, a full treemap UI, Recycle Bin cleanup, and end-to-end
-evidence. The phases below are retained as the original plan and acceptance criteria.
+Delivered: a portable 5.9 MB Windows executable (Rust + Tauri 2), a tested scanning/
+categorization/grouping core with fast Win32 enumeration, Steam manifest names and
+instant snapshots, a full treemap UI, Recycle Bin cleanup, and end-to-end evidence.
+The phases below are retained as the original plan and acceptance criteria.
 
 ---
 
@@ -143,7 +144,7 @@ personal tool.
 
 | Area | Target |
 | --- | --- |
-| Scan throughput | 15k+ files/s on SSD with 6 workers; 1M files in roughly 60–90 s (measured 16k files/s on a 110k-file Steam library; 110k files/s on System32) |
+| Scan throughput | 100k+ files/s on SSD with 6 workers; measured 110k files / 675 GB in 273 ms and 19.3k files / 8.8 GB in 70 ms (warm cache) |
 | UI | 60 fps while hovering/zooming a 12k-tile map; no layout work on every frame |
 | Memory | < 400 MB for a 1M-entry tree including UI payloads |
 | Idle CPU | 0% when no scan is running (event-driven UI, polling only while scanning) |
@@ -379,10 +380,12 @@ UI select ids → confirm dialog → invoke delete_items
 
 ## 9. Future roadmap
 
+- **Cleanup tab** (temp/shader caches, old installers, stale dev caches) with risk levels.
+- **Apps tab** backed by the Windows uninstall registry, matched to scanned folders.
+- Allocated size (`GetCompressedFileSizeW`), hard-link dedup and cloud placeholders.
+- Protected-path list, dry-run and an actions log (still Recycle-Bin-only by default).
 - MFT/USN fast scan mode (admin) for near-instant NTFS enumeration.
 - Duplicate finder (size + partial hash + full hash).
-- Cleanup recommendations (temp, caches, old installers) with allow-list rules.
-- App uninstall inventory (registry) and per-app footprint.
 - File previews for video/PDF and shell icon extraction.
 - Scheduled scans with history and growth deltas.
 - Multi-drive comparison and "move to another drive" suggestions.

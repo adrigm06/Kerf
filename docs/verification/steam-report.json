@@ -100,7 +100,7 @@
       "files": 208,
       "id": 21,
       "kind": "steam",
-      "name": "REPO",
+      "name": "R.E.P.O.",
       "path": "E:\\SteamLibrary\\steamapps\\common\\REPO",
       "size": 1713476605
     },
@@ -163,7 +163,7 @@
       "files": 1851,
       "id": 12,
       "kind": "steam",
-      "name": "Half-Life 2",
+      "name": "Half-Life 2: Episode Two",
       "path": "E:\\SteamLibrary\\steamapps\\common\\Half-Life 2",
       "size": 12481941057
     },
@@ -172,7 +172,7 @@
       "files": 220,
       "id": 13,
       "kind": "steam",
-      "name": "Helldivers 2",
+      "name": "HELLDIVERS™ 2",
       "path": "E:\\SteamLibrary\\steamapps\\common\\Helldivers 2",
       "size": 24509759430
     },
@@ -181,7 +181,7 @@
       "files": 28,
       "id": 19,
       "kind": "steam",
-      "name": "QueensDomain",
+      "name": "Queen's Domain",
       "path": "E:\\SteamLibrary\\steamapps\\common\\QueensDomain",
       "size": 2223258295
     },
@@ -199,7 +199,7 @@
       "files": 16517,
       "id": 9,
       "kind": "steam",
-      "name": "ForzaHorizon6",
+      "name": "Forza Horizon 6",
       "path": "E:\\SteamLibrary\\steamapps\\common\\ForzaHorizon6",
       "size": 170549508575
     },
@@ -208,7 +208,7 @@
       "files": 46,
       "id": 14,
       "kind": "steam",
-      "name": "hotline_miami",
+      "name": "Hotline Miami",
       "path": "E:\\SteamLibrary\\steamapps\\common\\hotline_miami",
       "size": 565298931
     },
@@ -226,7 +226,7 @@
       "files": 1933,
       "id": 28,
       "kind": "steam",
-      "name": "The Witcher 3",
+      "name": "The Witcher 3: Wild Hunt — Remastered",
       "path": "E:\\SteamLibrary\\steamapps\\common\\The Witcher 3",
       "size": 69795378546
     },
@@ -235,7 +235,7 @@
       "files": 47820,
       "id": 18,
       "kind": "steam",
-      "name": "ProjectZomboid",
+      "name": "Project Zomboid",
       "path": "E:\\SteamLibrary\\steamapps\\common\\ProjectZomboid",
       "size": 10236757545
     },
@@ -262,7 +262,7 @@
       "files": 5,
       "id": 17,
       "kind": "steam",
-      "name": "Project P.I.T.T",
+      "name": "Project P.I.T.T.",
       "path": "E:\\SteamLibrary\\steamapps\\common\\Project P.I.T.T",
       "size": 302793961
     },
@@ -280,7 +280,7 @@
       "files": 5151,
       "id": 31,
       "kind": "steam",
-      "name": "wallpaper_engine",
+      "name": "Wallpaper Engine",
       "path": "E:\\SteamLibrary\\steamapps\\common\\wallpaper_engine",
       "size": 1276061485
     },
@@ -316,7 +316,7 @@
       "files": 659,
       "id": 29,
       "kind": "steam",
-      "name": "Total War WARHAMMER III",
+      "name": "Total War: WARHAMMER III",
       "path": "E:\\SteamLibrary\\steamapps\\common\\Total War WARHAMMER III",
       "size": 99456459449
     },
@@ -325,7 +325,7 @@
       "files": 2935,
       "id": 26,
       "kind": "steam",
-      "name": "The Binding of Isaac Rebirth",
+      "name": "The Binding of Isaac: Rebirth",
       "path": "E:\\SteamLibrary\\steamapps\\common\\The Binding of Isaac Rebirth",
       "size": 1735133231
     }
@@ -379,12 +379,12 @@
   ],
   "summary": {
     "dirs": 7364,
-    "elapsedMs": 1141,
+    "elapsedMs": 273,
     "errors": 0,
     "files": 110052,
     "root": "E:\\SteamLibrary\\steamapps\\common",
     "rootName": "common",
-    "scannedAt": 1796041666689,
+    "scannedAt": 1796055850715,
     "skipped": 27,
     "totalBytes": 675437866802
   }

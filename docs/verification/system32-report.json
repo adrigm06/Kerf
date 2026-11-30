@@ -71,10 +71,10 @@
       "label": "AI Models"
     },
     {
-      "bytes": 8781083857,
+      "bytes": 8781188821,
       "category": "system",
       "color": "#64748B",
-      "files": 19336,
+      "files": 19338,
       "label": "System"
     },
     {
@@ -89,7 +89,7 @@
   "largest": [
     {
       "category": "system",
-      "id": 8112,
+      "id": 8113,
       "kind": "file",
       "modified": 1794431677891,
       "name": "msedge.dll",
@@ -107,7 +107,7 @@
     },
     {
       "category": "system",
-      "id": 18030,
+      "id": 18033,
       "kind": "file",
       "modified": 1787041950000,
       "name": "nvdxdlkernels.dll",
@@ -116,7 +116,7 @@
     },
     {
       "category": "system",
-      "id": 15100,
+      "id": 15102,
       "kind": "file",
       "modified": 1764690947000,
       "name": "libnvdxdlkernels.so",
@@ -125,7 +125,7 @@
     },
     {
       "category": "system",
-      "id": 17968,
+      "id": 17971,
       "kind": "file",
       "modified": 1787039632000,
       "name": "libnvdxdlkernels.so",
@@ -134,14 +134,14 @@
     }
   ],
   "summary": {
-    "dirs": 1501,
-    "elapsedMs": 62,
+    "dirs": 1502,
+    "elapsedMs": 70,
     "errors": 19,
-    "files": 19339,
+    "files": 19341,
     "root": "C:\\Windows\\System32",
     "rootName": "System32",
-    "scannedAt": 1796041665417,
+    "scannedAt": 1796055720025,
     "skipped": 0,
-    "totalBytes": 8781426983
+    "totalBytes": 8781531947
   }
 }

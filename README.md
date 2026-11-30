@@ -23,9 +23,15 @@ telemetry, no background service.
 - **Largest files** — searchable, filterable, sortable; reveal in Explorer or open.
 - **Multi-select cleanup** — checkbox/Ctrl selection, live freed-space total, Recycle Bin
   deletion with per-item results and root protection.
-- **Fast and quiet** — parallel scanner, below-normal priority workers, cancellable,
-  no idle CPU, compact IPC payloads and a 12k-tile cap.
-- **Local only** — settings in `%APPDATA%\DiskManager`, no network calls.
+- **Fast and quiet** — `FindFirstFileExW` enumeration (no metadata syscall per file),
+  parallel workers at below-normal priority, cancellable, no idle CPU, compact IPC
+  payloads and a 12k-tile cap.
+- **Instant reopen** — every scan is saved as a compressed snapshot; the last snapshot is
+  restored on startup without touching the disk.
+- **Real Steam names** — `appmanifest_*.acf` supplies names like `R.E.P.O.` or
+  `HELLDIVERS™ 2` instead of folder names.
+- **Local only** — settings in `%APPDATA%\DiskManager`, snapshots in
+  `%LOCALAPPDATA%\DiskManager`, no network calls.
 
 ## Screenshots
 
@@ -41,16 +47,21 @@ The same UI running against the real Rust backend (release build, disposable fix
 shown in [docs/VERIFICATION.md](docs/VERIFICATION.md#7-screenshots). Screenshots live in
 `docs/screenshots/`.
 
+A real 110k-file Steam library restored from a 1.98 MB snapshot (no rescan):
+[snapshot-overview.png](docs/screenshots/snapshot-overview.png).
+
 ## Verified
 
-- **30** core tests and **8** backend tests pass (`cargo test --workspace`).
+- **39** core tests and **8** backend tests pass (`cargo test --workspace`).
 - The release executable was driven end-to-end through WebView2 DevTools: UI scan, custom
   group add/remove, two-file multi-select (8 MB to free), delete confirmation, Recycle Bin
   move, file count 6 → 4. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
-- Real scans: 19,339 files / 8.8 GB in 175 ms (System32, warm cache); 110,052 files /
-  675 GB in 6.9 s with 27 Steam games detected; a real 16.2 GB projects folder collapsed
-  into 3 project tiles.
-- Release size: **5.32 MB** (plus the system WebView2 runtime).
+- Real scans: 19,341 files / 8.78 GB in **70 ms** (System32, warm cache); 110,052 files /
+  675 GB in **273 ms** with 27 Steam games detected; a real 20 GB projects folder
+  collapsed into 4 project tiles.
+- A 110k-file / 675 GB tree is a **1.98 MB** snapshot and restores on startup without a
+  rescan (`docs/screenshots/snapshot-overview.png`).
+- Release size: **5.9 MB** (plus the system WebView2 runtime).
 - `cargo fmt --check` and `cargo clippy --workspace --all-targets` are clean.
 
 ## Requirements
@@ -75,8 +86,9 @@ or:
 ```
 
 The executable is written to `target\release\disk-manager.exe` and copied to
-`release\DiskManager.exe` (portable, ~5.3 MB). It needs the WebView2 runtime, which is
-preinstalled on current Windows 10/11.
+`release\DiskManager.exe` (portable, ~5.9 MB). If an older instance is running and the
+file is locked, the build writes `release\DiskManager-new.exe` instead. It needs the
+WebView2 runtime, which is preinstalled on current Windows 10/11.
 
 ### Development
 
@@ -136,6 +148,7 @@ cargo run -p disk-cli -- scan "F:\Projects" --threads 8 --gentle
 
 - [docs/PLAN.md](docs/PLAN.md) — product and phased development plan.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — modules, data model, algorithms, safety.
+- [docs/COMPARISON.md](docs/COMPARISON.md) — DiskMap vs DiskManager and adopted ideas.
 - [docs/GROUPING.md](docs/GROUPING.md) — every smart-group rule and how to add one.
 - [docs/API.md](docs/API.md) — UI ⇄ backend contract.
 - [docs/VERIFICATION.md](docs/VERIFICATION.md) — commands, test output and screenshots.
@@ -153,10 +166,11 @@ scripts/              build and smoke test
 
 ## Known limitations
 
-- Logical file sizes (not allocated/compressed size).
+- Logical file sizes (not allocated/compressed size); allocated size is on the roadmap.
 - Reparse points are skipped rather than followed.
 - Recycle Bin availability depends on the volume (network shares may reject it).
 - Very large scans (multi-million entries) use proportional RAM.
+- Snapshots are per-root and are not pruned automatically.
 - The portable executable is unsigned; Windows SmartScreen may show a warning on first run.
 - No permanent-delete mode by design.
 

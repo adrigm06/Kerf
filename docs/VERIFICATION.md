@@ -23,8 +23,8 @@ RAM   32 GB
 npm run build
 ```
 
-Result: `tsc --noEmit` clean, Vite built 33 modules. Bundle: 141.72 kB JS (40.91 kB
-gzip), 67.39 kB CSS (12.77 kB gzip), local Inter fonts. Raw output:
+Result: `tsc --noEmit` clean, Vite built 33 modules. Bundle: 141.95 kB JS (40.95 kB
+gzip), 67.52 kB CSS (12.78 kB gzip), local Inter fonts. Raw output:
 [verification/frontend-build.txt](verification/frontend-build.txt)
 
 ### Release executable
@@ -33,8 +33,10 @@ gzip), 67.39 kB CSS (12.77 kB gzip), local Inter fonts. Raw output:
 npx tauri build --no-bundle
 ```
 
-Result: `target\release\disk-manager.exe`, **5.32 MB**, built from the final source.
-Raw output: [verification/release-build.txt](verification/release-build.txt)
+Result: `target\release\disk-manager.exe`, **5.9 MB**, built from the final source.
+The documented build script (which runs the same `npx tauri build --no-bundle` plus the
+frontend build and copy step) is recorded in
+[verification/build-script.txt](verification/build-script.txt).
 
 The documented build script was also run end-to-end:
 
@@ -42,8 +44,8 @@ The documented build script was also run end-to-end:
 .\scripts\build.ps1 -SkipInstall
 ```
 
-It produced `release\DiskManager.exe` (5.32 MB) and printed `Done`. Raw:
-[verification/build-script.txt](verification/build-script.txt)
+It produced `release\DiskManager.exe` (5.9 MB) or `release\DiskManager-new.exe` when the
+previous executable is running. Raw: [verification/build-script.txt](verification/build-script.txt)
 
 A portable copy is in `release\DiskManager.exe` (requires the WebView2 runtime, which is
 preinstalled on current Windows 10/11).
@@ -56,10 +58,11 @@ preinstalled on current Windows 10/11).
 cargo test -p disk-core
 ```
 
-**30 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
-reconstruction, deletion/root protection, Steam detection, custom groups, nested group
-collapsing, project markers, empty-group cleanup, squarified treemap containment/area/
-overlap/determinism/tile cap/group collapsing, formatting and SVG escaping.
+**39 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
+reconstruction, deletion/root protection, Steam detection and ACF display names, custom
+groups, nested group collapsing, project markers, empty-group cleanup, squarified treemap
+containment/area/overlap/determinism/tile cap/group collapsing, VDF parsing, snapshot
+roundtrip/path stability, Win32 enumeration and formatting/SVG escaping.
 
 Raw: [verification/core-tests.txt](verification/core-tests.txt)
 
@@ -117,13 +120,13 @@ target\release\disk-cli.exe scan C:\Windows\System32 --threads 6 --json --top 5
 
 | Metric | Value |
 | --- | --- |
-| Files | 19,339 |
+| Files | 19,341 |
 | Folders | 1,501 |
-| Bytes | 8,781,426,983 (8.18 GiB) |
-| Elapsed | 175 ms |
+| Bytes | 8,781,531,947 (8.18 GiB) |
+| Elapsed | **70 ms** |
 | Errors | 19 (access denied, counted and skipped) |
 | Skipped | 0 |
-| Throughput | ~110k files/s (warm cache) |
+| Throughput | ~276k files/s (warm cache) |
 
 Raw: [verification/system32-report.json](verification/system32-report.json)
 
@@ -138,16 +141,17 @@ target\release\disk-cli.exe scan E:\SteamLibrary\steamapps\common --threads 6 --
 | Files | 110,052 |
 | Folders | 7,364 |
 | Bytes | 675,437,866,802 (629.05 GiB) |
-| Elapsed | 6,907 ms |
+| Elapsed | **273 ms** |
 | Errors | 0 |
 | Skipped | 27 (reparse points) |
-| Smart groups | 27 Steam games |
-| Throughput | ~16k files/s |
+| Smart groups | 27 Steam games with manifest names |
+| Throughput | ~403k files/s (warm cache) |
 
 Detected `ELDEN RING` (66.4 GiB), `ForzaHorizon6` (158.8 GiB),
 `Total War WARHAMMER III` (92.6 GiB), `The Witcher 3` (65.0 GiB), `DayZ` (31.0 GiB),
-`Satisfactory` (28.4 GiB), `Helldivers 2` (22.8 GiB), `Ghost Recon Breakpoint` (66.3 GiB),
-`ProjectZomboid` (9.5 GiB, 47,820 files) and 18 more.
+`Satisfactory` (28.4 GiB), `HELLDIVERS™ 2` (22.8 GiB), `Ghost Recon Breakpoint` (66.3 GiB),
+`ProjectZomboid` (9.5 GiB, 47,820 files) and 18 more. Steam ACF parsing also produced
+`R.E.P.O.` and `Half-Life 2: Episode Two`.
 
 Raw: [verification/steam-report.json](verification/steam-report.json)
 
@@ -159,16 +163,17 @@ target\release\disk-cli.exe scan F:\AAAProgramacion\TESTS --threads 6 --json --t
 
 | Metric | Value |
 | --- | --- |
-| Files | 25,200 |
-| Folders | 4,588 |
-| Bytes | 6,252,547,679 (5.82 GiB) |
-| Elapsed | 150 ms |
-| Smart groups | 3 projects |
+| Files | 51,754 |
+| Folders | 7,583 |
+| Bytes | 20,054,340,241 (18.68 GiB) |
+| Elapsed | 261 ms |
+| Smart groups | 4 projects |
 
 ```
-project  DiskManager  3060.1 MB  8332 files
-project  rubiusCodes  1838.5 MB 11398 files
-project  DiskMap       965.9 MB  3141 files
+project  DiskManager    11781589136  19319 files
+project  DiskMap         4752467704  13044 files
+project  rubiusCodes     1927762751  11398 files
+project  DiskManager-ai  1489262344   5664 files
 ```
 
 Raw: [verification/projects-report.json](verification/projects-report.json)
@@ -176,9 +181,30 @@ Raw: [verification/projects-report.json](verification/projects-report.json)
 ### 5.4 Treemap + grouping visual proof
 
 The CLI exported `projects-map.svg` with grouping enabled; headless Edge rendered it to
-`projects-map.png`. The three project groups appear as single labeled tiles.
+`projects-map.png`. The four project groups appear as single labeled tiles.
 
 ![Treemap with project groups](verification/projects-map.png)
+
+### 5.5 Snapshot persistence
+
+```powershell
+target\release\disk-cli.exe scan E:\SteamLibrary\steamapps\common --threads 6 --snapshot
+```
+
+The 110,052-file / 675 GB tree produced a **1.98 MB** snapshot
+(`%LOCALAPPDATA%\DiskManager\snapshots\...bin`). The app was then launched with
+`lastRoot` pointing at the library; the first `get_overview` call restored the snapshot and
+returned:
+
+```
+{"running":false,"done":true,"cancelled":false,"error":null,
+ "root":"E:\\SteamLibrary\\steamapps\\common","files":110052,"dirs":7364,
+ "bytes":675437866802,"errors":0,"currentPath":"","elapsedMs":273}
+```
+
+No scan was performed. The restored overview is:
+
+![Restored snapshot](screenshots/snapshot-overview.png)
 
 ## 6. Release end-to-end test (real app)
 
@@ -253,8 +279,9 @@ real development projects and rendered each as one element:
 | --- | --- |
 | ![Projects](screenshots/real-projects/folders.png) | ![Project map](screenshots/real-projects/map.png) |
 
-`DiskManager` 9.9 GB / 14,915 files, `DiskMap` 4.2 GB / 11,310 files, `rubiusCodes`
-1.9 GB / 11,398 files. The map collapses each project into a single labeled tile.
+`DiskManager` 11.8 GB / 19,319 files, `DiskMap` 4.75 GB / 13,044 files,
+`rubiusCodes` 1.93 GB / 11,398 files, `DiskManager-ai` 1.49 GB / 5,664 files. The map
+collapses each project into a single labeled tile.
 
 ## 8. Safety checks
 
@@ -273,13 +300,14 @@ real development projects and rendered each as one element:
   spinning disk is slower; worker count and gentle mode are configurable.
 - Treemap payloads are capped at 12,000 tiles / 6 px² minimum area; the UI never receives
   the full tree.
-- The release executable is 5.32 MB plus the system WebView2 runtime.
+- The release executable is **5.9 MB** plus the system WebView2 runtime.
 - Idle CPU is zero: the UI only polls during a scan.
 
 ## 10. Known limitations
 
-- Logical sizes, not allocated/compressed sizes.
+- Logical sizes, not allocated/compressed sizes (allocated size is on the roadmap).
 - Reparse points/junctions are skipped rather than followed.
+- Snapshots are per-root and not pruned automatically.
 - Recycle Bin availability depends on the volume; network shares may reject it.
 - The image preview is stylized artwork, not a decoded thumbnail of the real file.
 - The installer/bundle is not built; the deliverable is a portable executable.

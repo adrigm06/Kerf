@@ -34,6 +34,11 @@ C:\Program Files (x86)\GOG Galaxy\Games\Disco Elysium  → GOG
 C:\XboxGames\Forza Horizon 5                           → Xbox
 ```
 
+For Steam, DiskManager also reads `steamapps\appmanifest_*.acf` and uses the manifest's
+`name` when it matches the folder's `installdir`. That is why the UI shows
+`R.E.P.O.`, `Half-Life 2: Episode Two` or `HELLDIVERS™ 2` instead of the raw folder
+names. Missing or malformed manifests fall back to the folder name.
+
 Files inside a game are categorized **Games** (orange) regardless of extension, so the
 game reads as one block on the map and in the category strip.
 

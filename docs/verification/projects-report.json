@@ -1,10 +1,10 @@
 {
   "categories": [
     {
-      "bytes": 10967273,
+      "bytes": 10978136,
       "category": "video",
       "color": "#D96BF0",
-      "files": 10,
+      "files": 13,
       "label": "Video"
     },
     {
@@ -15,17 +15,17 @@
       "label": "Audio"
     },
     {
-      "bytes": 1271243,
+      "bytes": 10394956,
       "category": "images",
       "color": "#F2607A",
-      "files": 39,
+      "files": 93,
       "label": "Images"
     },
     {
-      "bytes": 8856197,
+      "bytes": 10062148,
       "category": "documents",
       "color": "#F2C94C",
-      "files": 722,
+      "files": 789,
       "label": "Documents"
     },
     {
@@ -36,17 +36,17 @@
       "label": "Archives"
     },
     {
-      "bytes": 4652623540,
+      "bytes": 18379880982,
       "category": "development",
       "color": "#4ADE80",
-      "files": 17019,
+      "files": 43266,
       "label": "Development"
     },
     {
-      "bytes": 47411952,
+      "bytes": 91702512,
       "category": "applications",
       "color": "#2DD4BF",
-      "files": 17,
+      "files": 23,
       "label": "Applications"
     },
     {
@@ -78,46 +78,73 @@
       "label": "System"
     },
     {
-      "bytes": 73904773,
+      "bytes": 74357565,
       "category": "other",
       "color": "#6B7280",
-      "files": 820,
+      "files": 851,
       "label": "Other"
     }
   ],
   "groups": [
     {
       "category": "development",
-      "files": 3149,
-      "id": 3,
+      "files": 13044,
+      "id": 4,
       "kind": "project",
       "name": "DiskMap",
       "path": "F:\\AAAProgramacion\\TESTS\\DiskMap",
-      "size": 985231245
+      "size": 4752467704
     },
     {
       "category": "development",
-      "files": 8470,
+      "files": 19319,
       "id": 2,
       "kind": "project",
       "name": "DiskManager",
       "path": "F:\\AAAProgramacion\\TESTS\\DiskManager",
-      "size": 3255746618
+      "size": 11781589136
     },
     {
       "category": "development",
       "files": 11398,
-      "id": 9,
+      "id": 10,
       "kind": "project",
       "name": "rubiusCodes",
       "path": "F:\\AAAProgramacion\\TESTS\\rubiusCodes",
       "size": 1927762751
+    },
+    {
+      "category": "development",
+      "files": 5664,
+      "id": 3,
+      "kind": "project",
+      "name": "DiskManager-ai",
+      "path": "F:\\AAAProgramacion\\TESTS\\DiskManager-ai",
+      "size": 1489262344
     }
   ],
   "largest": [
     {
+      "category": "development",
+      "id": 3655,
+      "kind": "file",
+      "modified": 1796055308106,
+      "name": "disk_manager_lib.lib",
+      "path": "F:\\AAAProgramacion\\TESTS\\DiskManager\\target\\debug\\deps\\disk_manager_lib.lib",
+      "size": 749293924
+    },
+    {
+      "category": "development",
+      "id": 814,
+      "kind": "file",
+      "modified": 1796043295723,
+      "name": "disk_manager_lib.lib",
+      "path": "F:\\AAAProgramacion\\TESTS\\DiskManager\\target\\debug\\disk_manager_lib.lib",
+      "size": 740485044
+    },
+    {
       "category": "appdata",
-      "id": 12065,
+      "id": 28058,
       "kind": "file",
       "modified": 1795017714640,
       "name": "chrome.dll",
@@ -125,51 +152,33 @@
       "size": 317817856
     },
     {
-      "category": "appdata",
-      "id": 12094,
+      "category": "development",
+      "id": 819,
       "kind": "file",
-      "modified": 1795017725258,
-      "name": "chrome-headless-shell.exe",
-      "path": "F:\\AAAProgramacion\\TESTS\\rubiusCodes\\.cache\\playwright\\chromium_headless_shell-1255\\chrome-headless-shell-win64\\chrome-headless-shell.exe",
-      "size": 226079232
+      "modified": 1796043297803,
+      "name": "libdisk_manager_lib.rlib",
+      "path": "F:\\AAAProgramacion\\TESTS\\DiskManager\\target\\debug\\libdisk_manager_lib.rlib",
+      "size": 294793162
     },
     {
       "category": "development",
-      "id": 3610,
+      "id": 4048,
       "kind": "file",
-      "modified": 1796041482301,
-      "name": "libwindows-130989f8d31df2c3.rlib",
-      "path": "F:\\AAAProgramacion\\TESTS\\DiskManager\\target\\debug\\deps\\libwindows-130989f8d31df2c3.rlib",
-      "size": 125598088
-    },
-    {
-      "category": "development",
-      "id": 20304,
-      "kind": "file",
-      "modified": 1795017658484,
-      "name": "node.exe",
-      "path": "F:\\AAAProgramacion\\TESTS\\rubiusCodes\\.venv\\Lib\\site-packages\\playwright\\driver\\node.exe",
-      "size": 100089160
-    },
-    {
-      "category": "appdata",
-      "id": 24022,
-      "kind": "file",
-      "modified": 1795017658484,
-      "name": "node.exe",
-      "path": "F:\\AAAProgramacion\\TESTS\\rubiusCodes\\.cache\\uv\\archive-v0\\ibKumAY_zTCkKgud\\playwright\\driver\\node.exe",
-      "size": 100089160
+      "modified": 1796055311391,
+      "name": "libdisk_manager_lib.rlib",
+      "path": "F:\\AAAProgramacion\\TESTS\\DiskManager\\target\\debug\\deps\\libdisk_manager_lib.rlib",
+      "size": 294748032
     }
   ],
   "summary": {
-    "dirs": 4591,
-    "elapsedMs": 1132,
+    "dirs": 7583,
+    "elapsedMs": 261,
     "errors": 0,
-    "files": 25346,
+    "files": 51754,
     "root": "F:\\AAAProgramacion\\TESTS",
     "rootName": "TESTS",
-    "scannedAt": 1796041668419,
+    "scannedAt": 1796055724987,
     "skipped": 0,
-    "totalBytes": 6271998920
+    "totalBytes": 20054340241
   }
 }

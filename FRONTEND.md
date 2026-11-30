@@ -38,7 +38,8 @@ demo snapshot. The status overlay polls at 250 ms, as the real integration will.
 ## What works
 
 - Overview hero, disk usage card, proportional category strip, legend filtering, largest-file
-  rows, hover row actions, selection details/preview panel, smart-group preview.
+  rows, hover row actions, selection details/preview panel, smart-group preview, and a
+  **Choose folder** action beside **Scan again**.
 - Global selection bar with live item count and freed bytes. Folder selections cover their
   descendants; the scan root is protected.
 - Files: debounced search (250 ms), category filter, sort by size/name/modified, Ctrl/Cmd and
@@ -81,6 +82,8 @@ group add/remove, selection, Recycle Bin deletion). See `docs/VERIFICATION.md` a
 `docs/verification/e2e-release.txt`.
 
 - `get_treemap` initial focus `0` is correct: the Rust scan root is always node `0`.
+- The backend auto-saves a bincode+zstd snapshot after every scan and restores it on
+  startup; the UI needs no extra command.
 - `reveal_item` / `open_item` are implemented in Rust with Explorer; demo mode shows a
   "Demo mode" toast.
 - Native image previews via `convertFileSrc` are scaffolded (`assetUrl`) but the UI uses
@@ -102,8 +105,8 @@ group add/remove, selection, Recycle Bin deletion). See `docs/VERIFICATION.md` a
   `demo-files.png`, `demo-folders.png`, `demo-map.png`, `demo-settings.png`) at a
   1440×900 CSS viewport, plus real release-app captures (`welcome.png`, `overview.png`,
   `files-selection.png`, `delete-confirm.png`, `after-delete.png`, `folders.png`,
-  `map.png`, `settings.png`). Chrome/WebView2 reported a 1.33× device pixel ratio, so the
-  PNG pixel dimensions are larger; the CSS layout is 1440×900.
+  `map.png`, `settings.png`, `snapshot-overview.png`). Chrome/WebView2 reported a 1.33×
+  device pixel ratio, so the PNG pixel dimensions are larger; the CSS layout is 1440×900.
 
 ## Component / file map
 
@@ -170,7 +173,7 @@ Verified with Node 24 / npm 11:
 vite v6.4.6 building for production...
 ✓ 33 modules transformed.
 dist/index.html                    0.95 kB │ gzip:  0.48 kB
-dist/assets/index-*.css           67.39 kB │ gzip: 12.77 kB
-dist/assets/index-*.js           141.72 kB │ gzip: 40.91 kB
-✓ built in 464ms
+dist/assets/index-*.css           67.52 kB │ gzip: 12.78 kB
+dist/assets/index-*.js           141.95 kB │ gzip: 40.95 kB
+✓ built in 472ms
 ```

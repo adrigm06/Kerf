@@ -1,40 +1,49 @@
    Compiling disk-core v0.1.0 (F:\AAAProgramacion\TESTS\DiskManager\crates\disk-core)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.56s
-     Running unittests src\lib.rs (target\debug\deps\disk_core-57738a0a887607e6.exe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.25s
+     Running unittests src\lib.rs (target\debug\deps\disk_core-ef1489994aef77c9.exe)
 
-running 30 tests
+running 39 tests
 test category::tests::ai_models_win_over_appdata ... ok
-test category::tests::dotfiles_are_not_extensions ... ok
 test category::tests::development_keeps_media ... ok
+test category::tests::system_context_wins ... ok
+test category::tests::library_paths_are_detected ... ok
+test category::tests::dotfiles_are_not_extensions ... ok
+test format::tests::formats_relative_time ... ok
 test category::tests::extensions_are_case_insensitive ... ok
+test export::tests::svg_is_well_formed_enough ... ok
 test category::tests::games_context_wins ... ok
 test format::tests::formats_counts ... ok
 test format::tests::formats_bytes ... ok
-test format::tests::formats_relative_time ... ok
 test groups::tests::custom_group_is_created ... ok
-test category::tests::system_context_wins ... ok
-test export::tests::svg_is_well_formed_enough ... ok
-test category::tests::library_paths_are_detected ... ok
 test groups::tests::nested_groups_are_collapsed ... ok
 test model::tests::aggregates_sizes_and_counts ... ok
 test model::tests::category_totals_cover_all_files ... ok
+test groups::tests::detects_steam_game_and_colors_subtree ... ok
 test model::tests::path_prefix_is_separator_aware ... ok
+test groups::tests::empty_group_disappears_after_deletion ... ok
 test model::tests::reconstructs_paths ... ok
 test model::tests::removal_updates_ancestors ... ok
-test groups::tests::detects_steam_game_and_colors_subtree ... ok
 test model::tests::root_is_protected ... ok
 test scan::tests::progress_snapshot_is_consistent ... ok
-test groups::tests::empty_group_disappears_after_deletion ... ok
 test scan::tests::thread_resolution_is_bounded ... ok
-test treemap::tests::layout_is_deterministic_and_bounded ... ok
-test treemap::tests::squarify_covers_area_without_overlap ... ok
-test treemap::tests::tile_cap_is_respected ... ok
+test scan_win::tests::converts_windows_epoch ... ok
+test scan_win::tests::long_paths_are_prefixed ... ok
+test snapshot::tests::snapshot_paths_are_stable_and_sanitized ... ok
 test groups::tests::detects_project_from_markers ... ok
-test treemap::tests::group_roots_collapse_when_enabled ... ok
+test treemap::tests::squarify_covers_area_without_overlap ... ok
+test treemap::tests::layout_is_deterministic_and_bounded ... ok
+test vdf::tests::handles_escaped_quotes ... ok
+test treemap::tests::tile_cap_is_respected ... ok
+test vdf::tests::rejects_malformed_documents ... ok
+test vdf::tests::parses_app_manifest ... ok
+test scan_win::tests::lists_real_entries_without_metadata_calls ... ok
 test scan::tests::rejects_files_as_roots ... ok
+test treemap::tests::group_roots_collapse_when_enabled ... ok
 test scan::tests::scans_and_aggregates ... ok
+test snapshot::tests::roundtrip_keeps_the_tree ... ok
+test groups::tests::steam_manifest_supplies_the_display_name ... ok
 
-test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
    Doc-tests disk_core
 

@@ -19,9 +19,12 @@
 ┌───────────────┴─────────────────────────────────────────────────────┐
 │ crates/disk-core                                                    │
 │  scan.rs       parallel BFS scanner, progress, cancellation          │
+│  scan_win.rs   FindFirstFileExW fast directory enumeration          │
 │  model.rs      arena, aggregation, paths, removal                    │
 │  category.rs   extension + path-context classifier                   │
 │  groups.rs     game libraries, project markers, custom groups        │
+│  vdf.rs        Steam library/appmanifest parser                      │
+│  snapshot.rs   bincode + zstd snapshot persistence                   │
 │  treemap.rs    squarified recursive layout                           │
 │  export.rs     self-contained SVG                                    │
 │  format.rs     bytes / counts / durations / dates                    │
@@ -88,10 +91,15 @@ For every live node:
    `THREAD_PRIORITY_BELOW_NORMAL` on Windows.
 3. BFS levels. For each level, scan directories in parallel; each worker returns a
    `DirScan { id, context, entries }`. No shared mutable tree during I/O.
-4. The coordinator appends files/dirs, updates progress atomics, queues subdirectories.
-5. Skip reparse points (`FILE_ATTRIBUTE_REPARSE_POINT`), count them in `skipped`.
-6. Count unreadable directories/files in `errors` and continue.
-7. After the frontier is empty: aggregate, recompute directory categories, sort children,
+4. On Windows, `scan_win::list_directory` enumerates with `FindFirstFileExW`
+   (`FIND_FIRST_EX_LARGE_FETCH`, `FindExInfoBasic`) and reads name, attributes, size and
+   mtime from the find data. There is no `metadata()` syscall per file. Non-Windows uses
+   the `read_dir` fallback.
+5. The coordinator appends files/dirs, updates progress atomics, queues subdirectories.
+6. Skip reparse points (`FILE_ATTRIBUTE_REPARSE_POINT`), count them in `skipped`; cloud
+   placeholders (`OFFLINE`/`RECALL_ON_DATA_ACCESS`) count as 0 local bytes.
+7. Count unreadable directories/files in `errors` and continue.
+8. After the frontier is empty: aggregate, recompute directory categories, sort children,
    build the top-1000 file cache.
 
 Progress is lock-free except for the current path (`Mutex<String>`, `try_lock` so a busy
@@ -100,6 +108,9 @@ UI never stalls the scanner). Cancellation is an `AtomicBool` checked per level 
 
 Gentle mode adds a 1 ms sleep every 128 scanned directories and keeps below-normal
 priority. It is intended for spinning disks or when the user is working.
+
+Measured on the development machine (warm cache): 19,339 files / 8.8 GB in 70 ms
+(System32) and 110,052 files / 675 GB in 273 ms (Steam library).
 
 ### Complexity
 
@@ -136,6 +147,8 @@ when custom groups change.
 
 - **Libraries**: a directory is a game if its parent path ends with a known library
   suffix (`\steamapps\common`, `\Epic Games`, `\GOG Games`, …) and it is at least 100 MB.
+- **Steam**: direct children of `steamapps\common`; `appmanifest_*.acf` files supply the
+  real display name (`R.E.P.O.`, `HELLDIVERS™ 2`, …), falling back to the folder name.
 - **Projects**: a directory ≥ 200 MB with recognizable markers (`.git`, Cargo + target,
   package.json + node_modules, Unity/Unreal layouts, Gradle/Maven/Python).
 - **Custom**: exact, case-insensitive path match, highest priority.
@@ -166,7 +179,21 @@ overlap, tile cap and group collapsing.
 Rust computes geometry; the canvas only paints. The UI requests a new layout only when
 focus, canvas size or grouping changes.
 
-## 7. Tauri state and commands
+## 7. Snapshots
+
+A completed scan is serialized with bincode, compressed with zstd and written atomically to
+`%LOCALAPPDATA%\DiskManager\snapshots\<root>-<hash>.bin`. Deletions and custom-group changes
+refresh the snapshot; a failed write invalidates the old file.
+
+On startup, the first read command (`get_overview`, `get_groups`, …) checks whether the
+tree is empty and, if `lastRoot` has a snapshot, restores it before answering. The welcome
+screen is skipped and the last scan is available immediately. A 110k-file / 675 GB tree is
+a 1.98 MB snapshot and restores in well under a second.
+
+The Overview disk card includes **Choose folder** next to **Scan again**, so a restored
+snapshot does not trap the user on the previous root.
+
+## 8. Tauri state and commands
 
 ```rust
 Inner {
@@ -204,7 +231,7 @@ Inner {
 
 `threads: 0` means auto (half the logical CPUs). Settings are sanitized on load/save.
 
-## 8. Frontend
+## 9. Frontend
 
 - Vanilla TypeScript + Vite, no framework runtime.
 - `api.ts` is the only module that talks to Tauri. When `window.__TAURI_INTERNALS__` is
@@ -214,7 +241,7 @@ Inner {
 - Treemap payloads are cached until focus/size/grouping changes; hover is pure local hit
   testing, no IPC per frame.
 
-## 9. Security and safety
+## 10. Security and safety
 
 - No network calls, telemetry, elevation or background services.
 - Deletions go to the Recycle Bin only.
@@ -224,21 +251,24 @@ Inner {
 - Reparse points are never followed, preventing scans from escaping the selected root.
 - Asset protocol is enabled for local image previews; no remote origins.
 
-## 10. Performance budget
+## 11. Performance budget
 
 | Operation | Budget | Notes |
 | --- | --- | --- |
-| Scan 1M files | < 90 s SSD | 6 workers, below-normal priority; measured 16k files/s on a 110k-file game library |
+| Scan 1M files | < 30 s SSD | 6 workers, below-normal priority; measured 110k files / 675 GB in 273 ms warm cache |
 | Overview payload | < 5 ms | one pass over category stats + cached top files |
 | Treemap layout | < 30 ms | 12k tiles, recursive squarify |
 | Map paint | 16 ms | canvas, no DOM per tile |
 | Search 1M names | < 200 ms | Rust substring scan, debounced in UI |
 | Idle CPU | 0% | no polling when not scanning |
 
-## 11. Known limitations
+## 12. Known limitations
 
-- Logical sizes, not allocated/compressed sizes.
+- Logical sizes, not allocated/compressed sizes (allocated size is on the roadmap).
 - Reparse points are skipped (no double counting, but junction targets are not scanned).
+- Snapshots are per-root and never pruned automatically; they live in `%LOCALAPPDATA%`.
+- Long paths are used for enumeration but Explorer/Recycle Bin operations still depend on
+  Windows path support.
 - Paths longer than the Windows long-path limit may fail unless enabled system-wide.
 - Recycle Bin availability depends on the volume; network/removable volumes may reject it.
 - The tree is held in memory; multi-million-entry scans use more RAM.
