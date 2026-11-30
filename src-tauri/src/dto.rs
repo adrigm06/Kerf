@@ -40,6 +40,7 @@ pub struct ScanSummary {
     pub errors: u64,
     pub elapsed_ms: u64,
     pub scanned_at: String,
+    pub measure: String,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -188,6 +189,7 @@ pub fn summary(tree: &Tree) -> ScanSummary {
         errors: tree.errors,
         elapsed_ms: tree.elapsed_ms,
         scanned_at: dt.to_rfc3339_opts(chrono::SecondsFormat::Secs, true),
+        measure: tree.measure.as_str().to_string(),
     }
 }
 

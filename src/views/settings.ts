@@ -8,7 +8,10 @@ function autoThreads(): number {
   return Math.max(1, Math.floor(cores / 2));
 }
 
-function switchMarkup(setting: keyof Pick<Settings, 'gentle' | 'grouping'>, label: string): string {
+function switchMarkup(
+  setting: keyof Pick<Settings, 'gentle' | 'grouping' | 'dedupeHardlinks'>,
+  label: string,
+): string {
   const on = Boolean(state.settings[setting]);
   return `<button type="button" class="switch${on ? ' is-on' : ''}" role="switch" aria-checked="${on}" aria-label="${escapeHtml(label)}" data-action="toggle-setting" data-setting="${setting}"><span class="switch-knob"></span></button>`;
 }
@@ -73,6 +76,7 @@ export function renderSettings(): string {
   const cfg = state.settings;
   const auto = cfg.threads === 0;
   const threads = cfg.threads === 0 ? autoThreads() : cfg.threads;
+  const allocated = cfg.measure === 'allocated';
 
   return `<section class="view view-settings" aria-label="Settings">
     <div class="settings-wrap">
@@ -128,6 +132,22 @@ export function renderSettings(): string {
                 <div class="setting-desc">Show detected games and projects as a single tile when the map opens.</div>
               </div>
               ${switchMarkup('grouping', 'Collapse groups by default')}
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <div class="setting-title">Size on disk (allocated)</div>
+                <div class="setting-desc">Cluster-rounded and compressed sizes instead of logical file lengths. Applies to the next scan.</div>
+              </div>
+              <button type="button" class="switch${allocated ? ' is-on' : ''}" role="switch" aria-checked="${allocated}" aria-label="Measure size on disk" data-action="toggle-measure"><span class="switch-knob"></span></button>
+            </div>
+
+            <div class="setting-row">
+              <div class="setting-copy">
+                <div class="setting-title">Deduplicate hard links</div>
+                <div class="setting-desc">Count a file with several hard links once. Applies to the next scan.</div>
+              </div>
+              ${switchMarkup('dedupeHardlinks', 'Deduplicate hard links')}
             </div>
           </section>
 

@@ -10,7 +10,7 @@ use disk_core::category::Category;
 use disk_core::export;
 use disk_core::format;
 use disk_core::groups::GroupOptions;
-use disk_core::model::{NodeId, Tree};
+use disk_core::model::{NodeId, SizeMeasure, Tree};
 use disk_core::rules::Rules;
 use disk_core::scan::{scan, ScanOptions, ScanProgress};
 use disk_core::treemap::TreemapOptions;
@@ -43,6 +43,12 @@ struct ScanArgs {
     /// Lower thread priority and throttle lightly.
     #[arg(long)]
     gentle: bool,
+    /// Measure allocated bytes (cluster-rounded/compressed) instead of logical bytes.
+    #[arg(long)]
+    allocated: bool,
+    /// Do not deduplicate hard-linked files.
+    #[arg(long)]
+    no_dedupe: bool,
     /// Print a machine-readable JSON report.
     #[arg(long)]
     json: bool,
@@ -100,6 +106,13 @@ fn scan_command(args: ScanArgs) -> Result<()> {
         threads: args.threads.unwrap_or(0),
         gentle: args.gentle,
         rules: compiled.clone(),
+        measure: if args.allocated {
+            SizeMeasure::Allocated
+        } else {
+            SizeMeasure::Logical
+        },
+        dedupe_hardlinks: !args.no_dedupe,
+        compressed_threshold: 1024 * 1024,
     };
     let progress = Arc::new(ScanProgress::new());
     let progress_worker = Arc::clone(&progress);
@@ -180,6 +193,7 @@ fn print_human(tree: &Tree, top: usize) {
         format::count(tree.total_files()),
         format::count(tree.total_dirs())
     );
+    println!("  mode      {}", tree.measure.label());
     println!(
         "  time      {} · {} errors · {} skipped",
         format::duration_ms(tree.elapsed_ms),
@@ -252,6 +266,7 @@ fn print_json(tree: &Tree, top: usize) -> Result<()> {
             "skipped": tree.skipped,
             "elapsedMs": tree.elapsed_ms,
             "scannedAt": format::unix_ms(tree.scanned_at),
+            "measure": tree.measure.as_str(),
         },
         "categories": stats.iter().map(|s| json!({
             "category": s.category,

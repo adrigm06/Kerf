@@ -178,6 +178,7 @@ export function renderOverview(overview: Overview): string {
           <span>${formatCount(summary.files)} ${summary.files === 1 ? 'file' : 'files'}</span>
           <span class="meta-sep" aria-hidden="true">·</span>
           <span>${formatBytes(summary.totalBytes)}</span>
+          ${summary.measure === 'allocated' ? '<span class="measure-badge">on disk</span>' : ''}
           <span class="meta-sep" aria-hidden="true">·</span>
           <span>scanned in ${Math.max(1, Math.round(summary.elapsedMs / 1000))}s</span>
           <span class="root-chip" title="${escapeHtml(summary.root)}">${icon('hard-drive', { size: 11 })}<span>${escapeHtml(rootMount)}</span></span>

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 
 use crate::model::Tree;
 
-const SNAPSHOT_VERSION: u32 = 1;
+const SNAPSHOT_VERSION: u32 = 2;
 
 /// Root directory for snapshots.
 pub fn data_dir() -> PathBuf {

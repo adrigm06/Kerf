@@ -353,6 +353,8 @@ const DEFAULT_SETTINGS: Settings = {
   grouping: true,
   customGroups: [CUSTOM_AI_PATH],
   lastRoot: DEMO_ROOT,
+  measure: 'logical',
+  dedupeHardlinks: true,
 };
 
 const FILLER_POOLS: Record<Category, { prefixes: string[]; extensions: string[] }> = {
@@ -634,6 +636,11 @@ function loadSettings(): Settings {
         ? parsed.customGroups.filter((entry): entry is string => typeof entry === 'string')
         : fallback.customGroups,
       lastRoot: typeof parsed.lastRoot === 'string' ? parsed.lastRoot : fallback.lastRoot,
+      measure: parsed.measure === 'allocated' ? 'allocated' : fallback.measure,
+      dedupeHardlinks:
+        typeof parsed.dedupeHardlinks === 'boolean'
+          ? parsed.dedupeHardlinks
+          : fallback.dedupeHardlinks,
     };
   } catch {
     return fallback;
@@ -1059,6 +1066,7 @@ function buildOverview(ds: Dataset): Overview {
       errors: 3,
       elapsedMs: 42_000,
       scannedAt: ds.scannedAt,
+      measure: settings.measure,
     },
     categories,
     largest: leaves.slice(0, 12).map(nodeToFileItem),
@@ -1256,6 +1264,8 @@ export async function saveSettings(next: Settings): Promise<Settings> {
     grouping: Boolean(next.grouping),
     customGroups: [...new Set(next.customGroups.map((entry) => entry.trim()).filter(Boolean))],
     lastRoot: next.lastRoot,
+    measure: next.measure === 'allocated' ? 'allocated' : 'logical',
+    dedupeHardlinks: Boolean(next.dedupeHardlinks),
   };
   persistSettings();
   return { ...settings, customGroups: [...settings.customGroups] };

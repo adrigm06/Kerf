@@ -46,6 +46,8 @@ Commit: `feat(core): add user-editable TOML rules`.
 
 ## Phase 2 — Real disk usage
 
+**Status:** complete (2026-11-30)
+
 **Goal:** measure allocated bytes, deduplicate hard links and treat cloud placeholders as
 zero local bytes.
 

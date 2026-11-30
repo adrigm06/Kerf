@@ -52,6 +52,8 @@ export const state: AppState = {
     grouping: true,
     customGroups: [],
     lastRoot: null,
+    measure: 'logical',
+    dedupeHardlinks: true,
   },
   rulesInfo: null,
   files: [],

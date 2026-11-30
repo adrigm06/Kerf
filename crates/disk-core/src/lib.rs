@@ -17,6 +17,6 @@ pub mod vdf;
 
 pub use category::{Category, PathContext};
 pub use groups::{Group, GroupKind, GroupOptions};
-pub use model::{CategoryStat, Node, NodeId, NodeKind, Removal, Tree, TreeError};
+pub use model::{CategoryStat, Node, NodeId, NodeKind, Removal, SizeMeasure, Tree, TreeError};
 pub use scan::{scan, ProgressSnapshot, ScanError, ScanOptions, ScanProgress};
 pub use treemap::{layout, TileRect, TreemapLayout, TreemapOptions};

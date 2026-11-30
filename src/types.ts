@@ -61,6 +61,7 @@ export interface ScanSummary {
   errors: number;
   elapsedMs: number;
   scannedAt: string;
+  measure: 'logical' | 'allocated';
 }
 
 export interface FileItem {
@@ -168,6 +169,8 @@ export interface Settings {
   grouping: boolean;
   customGroups: string[];
   lastRoot: string | null;
+  measure: 'logical' | 'allocated';
+  dedupeHardlinks: boolean;
 }
 
 export interface RulesInfo {

@@ -103,6 +103,14 @@ For every live node:
 8. After the frontier is empty: aggregate, recompute directory categories, sort children,
    build the top-1000 file cache.
 
+### Size measurement
+
+`ScanOptions.measure` selects `Logical` (default) or `Allocated` bytes. Allocated mode
+rounds small files to the volume cluster and asks `GetCompressedFileSizeW` for files above
+1 MiB. Hard links are deduplicated through the Win32 file identity for files ≥ 8 MiB;
+cloud placeholders count as 0 local bytes. The chosen mode is stored in the tree/snapshot
+and shown in the UI. A rescan is required to switch modes.
+
 Progress is lock-free except for the current path (`Mutex<String>`, `try_lock` so a busy
 UI never stalls the scanner). Cancellation is an `AtomicBool` checked per level and every
 64 entries.

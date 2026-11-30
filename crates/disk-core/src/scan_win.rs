@@ -14,10 +14,13 @@ use std::ffi::c_void;
 use std::path::Path;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use windows_sys::Win32::Foundation::{GetLastError, INVALID_HANDLE_VALUE};
+use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, INVALID_HANDLE_VALUE};
 use windows_sys::Win32::Storage::FileSystem::{
-    FindClose, FindExInfoBasic, FindExSearchNameMatch, FindFirstFileExW, FindNextFileW,
-    FIND_FIRST_EX_LARGE_FETCH, WIN32_FIND_DATAW,
+    CreateFileW, FindClose, FindExInfoBasic, FindExSearchNameMatch, FindFirstFileExW,
+    FindNextFileW, GetCompressedFileSizeW, GetDiskFreeSpaceW, GetFileInformationByHandle,
+    BY_HANDLE_FILE_INFORMATION, FILE_FLAG_BACKUP_SEMANTICS, FILE_READ_ATTRIBUTES,
+    FILE_SHARE_DELETE, FILE_SHARE_READ, FILE_SHARE_WRITE, FIND_FIRST_EX_LARGE_FETCH, OPEN_EXISTING,
+    WIN32_FIND_DATAW,
 };
 
 const FILE_ATTRIBUTE_DIRECTORY: u32 = 0x10;
@@ -31,8 +34,10 @@ pub struct RawEntry {
     pub name: String,
     pub is_dir: bool,
     pub is_reparse: bool,
-    /// Local bytes. Cloud placeholders are reported as 0.
+    /// Local logical bytes. Cloud placeholders are reported as 0.
     pub size: u64,
+    /// Logical size even for cloud placeholders.
+    pub logical_size: u64,
     pub modified: Option<SystemTime>,
 }
 
@@ -91,16 +96,18 @@ pub fn list_directory(path: &Path) -> Result<Vec<RawEntry>, ListError> {
             let is_reparse = attributes & FILE_ATTRIBUTE_REPARSE_POINT != 0;
             let is_cloud =
                 attributes & (FILE_ATTRIBUTE_OFFLINE | FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS) != 0;
-            let size = if is_dir || is_cloud {
+            let logical_size = if is_dir {
                 0
             } else {
                 (u64::from(data.nFileSizeHigh) << 32) | u64::from(data.nFileSizeLow)
             };
+            let size = if is_dir || is_cloud { 0 } else { logical_size };
             entries.push(RawEntry {
                 name,
                 is_dir,
                 is_reparse,
                 size,
+                logical_size,
                 modified: filetime_to_systemtime(
                     data.ftLastWriteTime.dwHighDateTime,
                     data.ftLastWriteTime.dwLowDateTime,
@@ -130,6 +137,104 @@ fn filetime_to_systemtime(high: u32, low: u32) -> Option<SystemTime> {
     } else {
         None
     }
+}
+
+/// Cluster size of the volume containing `path` (fallback 4096).
+pub fn cluster_size(path: &Path) -> u64 {
+    let root = volume_root(path);
+    let wide = wide_path(&root);
+    let mut sectors: u32 = 0;
+    let mut bytes_per_sector: u32 = 0;
+    let mut free: u32 = 0;
+    let mut total: u32 = 0;
+    let ok = unsafe {
+        GetDiskFreeSpaceW(
+            wide.as_ptr(),
+            &mut sectors,
+            &mut bytes_per_sector,
+            &mut free,
+            &mut total,
+        )
+    };
+    if ok == 0 {
+        return 4096;
+    }
+    let cluster = u64::from(sectors) * u64::from(bytes_per_sector);
+    if cluster == 0 {
+        4096
+    } else {
+        cluster
+    }
+}
+
+/// Allocated/compressed size reported by the filesystem.
+pub fn compressed_file_size(path: &Path) -> Option<u64> {
+    let wide = wide_path(path);
+    let mut high: u32 = 0;
+    let low = unsafe { GetCompressedFileSizeW(wide.as_ptr(), &mut high) };
+    if low == u32::MAX {
+        let error = unsafe { GetLastError() };
+        if error != 0 {
+            return None;
+        }
+    }
+    Some((u64::from(high) << 32) | u64::from(low))
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct FileIdentity {
+    pub volume: u32,
+    pub index: u64,
+    pub links: u32,
+}
+
+/// Identity of a file for hard-link deduplication.
+pub fn file_identity(path: &Path) -> Option<FileIdentity> {
+    let wide = wide_path(path);
+    let handle = unsafe {
+        CreateFileW(
+            wide.as_ptr(),
+            FILE_READ_ATTRIBUTES,
+            FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
+            std::ptr::null(),
+            OPEN_EXISTING,
+            FILE_FLAG_BACKUP_SEMANTICS,
+            std::ptr::null_mut(),
+        )
+    };
+    if handle == INVALID_HANDLE_VALUE {
+        return None;
+    }
+    let mut info: BY_HANDLE_FILE_INFORMATION = unsafe { std::mem::zeroed() };
+    let ok = unsafe { GetFileInformationByHandle(handle, &mut info) };
+    unsafe {
+        let _ = CloseHandle(handle);
+    }
+    if ok == 0 {
+        return None;
+    }
+    Some(FileIdentity {
+        volume: info.dwVolumeSerialNumber,
+        index: (u64::from(info.nFileIndexHigh) << 32) | u64::from(info.nFileIndexLow),
+        links: info.nNumberOfLinks,
+    })
+}
+
+pub fn round_up(value: u64, cluster: u64) -> u64 {
+    if value == 0 || cluster == 0 {
+        return 0;
+    }
+    value.div_ceil(cluster).saturating_mul(cluster)
+}
+
+fn volume_root(path: &Path) -> std::path::PathBuf {
+    let mut components = path.components();
+    if let Some(std::path::Component::Prefix(prefix)) = components.next() {
+        let mut root = std::path::PathBuf::from(prefix.as_os_str());
+        root.push("\\");
+        return root;
+    }
+    path.to_path_buf()
 }
 
 #[cfg(test)]
@@ -162,5 +267,27 @@ mod tests {
         let wide = wide_path(&path);
         let text = String::from_utf16_lossy(&wide[..wide.len() - 1]);
         assert!(text.starts_with(r"\\?\C:\"));
+    }
+
+    #[test]
+    fn rounding_allocates_whole_clusters() {
+        assert_eq!(round_up(0, 4096), 0);
+        assert_eq!(round_up(1, 4096), 4096);
+        assert_eq!(round_up(4096, 4096), 4096);
+        assert_eq!(round_up(4097, 4096), 8192);
+    }
+
+    #[test]
+    fn cluster_size_is_plausible() {
+        let cluster = cluster_size(Path::new("C:\\"));
+        assert!((512..=2 * 1024 * 1024).contains(&cluster));
+    }
+
+    #[test]
+    fn compressed_size_matches_a_small_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("size.bin");
+        std::fs::write(&path, b"hello").unwrap();
+        assert_eq!(compressed_file_size(&path), Some(5));
     }
 }

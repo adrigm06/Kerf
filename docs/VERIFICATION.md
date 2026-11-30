@@ -58,12 +58,12 @@ preinstalled on current Windows 10/11).
 cargo test -p disk-core
 ```
 
-**47 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
+**52 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
 reconstruction, deletion/root protection, Steam detection and ACF display names, custom
-groups, user group/category rules, protected paths, nested group collapsing, project
-markers, empty-group cleanup, squarified treemap containment/area/overlap/determinism/tile
-cap/group collapsing, VDF parsing, snapshot roundtrip/path stability, Win32 enumeration and
-formatting/SVG escaping.
+groups, user category/group/protected rules, allocated cluster rounding, hard-link
+deduplication, nested group collapsing, project markers, empty-group cleanup, squarified
+treemap containment/area/overlap/determinism/tile cap/group collapsing, VDF parsing,
+snapshot roundtrip/path stability, Win32 enumeration and formatting/SVG escaping.
 
 Raw: [verification/core-tests.txt](verification/core-tests.txt)
 
@@ -206,6 +206,17 @@ returned:
 No scan was performed. The restored overview is:
 
 ![Restored snapshot](screenshots/snapshot-overview.png)
+
+### 5.6 Allocated size and hard links
+
+```powershell
+target\release\disk-cli.exe scan C:\Windows\System32 --threads 6 --allocated --json
+```
+
+Allocated mode reported **8,421,327,978 bytes in 217 ms** (logical mode: 8,781,531,947 in
+70 ms) and the report carries `"measure":"allocated"`. The hard-link test creates a 9 MiB
+file with a second hard link and verifies that the scan counts the bytes once. Cloud
+placeholders are counted as 0 local bytes by the Win32 layer.
 
 ## 6. Release end-to-end test (real app)
 

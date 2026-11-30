@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 
-use disk_core::{ScanProgress, Tree};
+use disk_core::{ScanProgress, SizeMeasure, Tree};
 use serde::{Deserialize, Serialize};
 
 pub struct AppState {
@@ -105,6 +105,10 @@ pub struct Settings {
     pub grouping: bool,
     pub custom_groups: Vec<String>,
     pub last_root: Option<String>,
+    /// Logical or allocated bytes for new scans.
+    pub measure: SizeMeasure,
+    /// Count hard-linked files once.
+    pub dedupe_hardlinks: bool,
 }
 
 impl Default for Settings {
@@ -115,6 +119,8 @@ impl Default for Settings {
             grouping: true,
             custom_groups: Vec::new(),
             last_root: None,
+            measure: SizeMeasure::Logical,
+            dedupe_hardlinks: true,
         }
     }
 }

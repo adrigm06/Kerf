@@ -25,6 +25,8 @@ telemetry, no background service.
 - **Largest files** — searchable, filterable, sortable; reveal in Explorer or open.
 - **Multi-select cleanup** — checkbox/Ctrl selection, live freed-space total, Recycle Bin
   deletion with per-item results and root protection.
+- **Real sizes** — logical or allocated/compressed bytes, hard-link deduplication and
+  cloud placeholders counted as zero local bytes.
 - **Fast and quiet** — `FindFirstFileExW` enumeration (no metadata syscall per file),
   parallel workers at below-normal priority, cancellable, no idle CPU, compact IPC
   payloads and a 12k-tile cap.
@@ -168,7 +170,7 @@ scripts/              build and smoke test
 
 ## Known limitations
 
-- Logical file sizes (not allocated/compressed size); allocated size is on the roadmap.
+- Logical file sizes by default; allocated/compressed sizes are a scan-time setting.
 - Reparse points are skipped rather than followed.
 - Recycle Bin availability depends on the volume (network shares may reject it).
 - Very large scans (multi-million entries) use proportional RAM.

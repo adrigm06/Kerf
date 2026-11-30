@@ -1160,12 +1160,23 @@ function handleAction(action: string, element: HTMLElement): void {
     }
     case 'toggle-setting': {
       const setting = element.dataset.setting;
-      if (setting !== 'gentle' && setting !== 'grouping') break;
+      if (setting !== 'gentle' && setting !== 'grouping' && setting !== 'dedupeHardlinks') break;
       const next = !state.settings[setting];
       state.settings[setting] = next;
       element.classList.toggle('is-on', next);
       element.setAttribute('aria-checked', String(next));
       scheduleSettingsSave(120);
+      break;
+    }
+    case 'toggle-measure': {
+      const allocated = state.settings.measure === 'allocated';
+      state.settings.measure = allocated ? 'logical' : 'allocated';
+      scheduleSettingsSave(120);
+      renderCurrentView();
+      showToast({
+        title: allocated ? 'Logical sizes' : 'Size on disk',
+        message: 'Rescan to apply the new measurement.',
+      });
       break;
     }
     case 'files-clear-search': {

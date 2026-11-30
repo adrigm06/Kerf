@@ -66,6 +66,7 @@ interface ScanSummary {
   errors: number;
   elapsedMs: number;
   scannedAt: string;      // ISO-8601
+  measure: 'logical' | 'allocated';
 }
 
 interface FileItem {
@@ -164,6 +165,8 @@ interface Settings {
   grouping: boolean;
   customGroups: string[];
   lastRoot: string | null;
+  measure: 'logical' | 'allocated';
+  dedupeHardlinks: boolean;
 }
 
 interface RulesInfo {

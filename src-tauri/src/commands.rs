@@ -227,6 +227,9 @@ pub fn start_scan(state: State<'_, AppState>, path: String) -> Result<ScanStatus
         threads: settings.threads,
         gentle: settings.gentle,
         rules: compiled.clone(),
+        measure: settings.measure,
+        dedupe_hardlinks: settings.dedupe_hardlinks,
+        compressed_threshold: 1024 * 1024,
     };
     let spawn = std::thread::Builder::new()
         .name("disk-scan".into())

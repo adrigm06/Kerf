@@ -14,6 +14,38 @@ use crate::category::{Category, ALL_CATEGORIES};
 
 pub type NodeId = u32;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum SizeMeasure {
+    #[default]
+    Logical,
+    Allocated,
+}
+
+impl SizeMeasure {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            SizeMeasure::Logical => "logical",
+            SizeMeasure::Allocated => "allocated",
+        }
+    }
+
+    pub fn label(self) -> &'static str {
+        match self {
+            SizeMeasure::Logical => "Logical size",
+            SizeMeasure::Allocated => "Size on disk",
+        }
+    }
+
+    pub fn parse(value: &str) -> Option<Self> {
+        match value.trim().to_ascii_lowercase().as_str() {
+            "logical" => Some(SizeMeasure::Logical),
+            "allocated" | "disk" | "on-disk" => Some(SizeMeasure::Allocated),
+            _ => None,
+        }
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum NodeKind {
@@ -81,6 +113,8 @@ pub struct Tree {
     pub skipped: u64,
     pub elapsed_ms: u64,
     pub scanned_at: SystemTime,
+    #[serde(default)]
+    pub measure: SizeMeasure,
     pub(crate) groups: Vec<crate::groups::Group>,
     largest: Vec<NodeId>,
 }
@@ -109,6 +143,7 @@ impl Tree {
             skipped: 0,
             elapsed_ms: 0,
             scanned_at: SystemTime::now(),
+            measure: SizeMeasure::Logical,
             groups: Vec::new(),
             largest: Vec::new(),
         }
