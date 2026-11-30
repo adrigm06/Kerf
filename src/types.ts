@@ -161,7 +161,10 @@ export interface DeleteResult {
   freed: number;
   deleted: number[];
   failures: { id: number; path: string; error: string }[];
+  dryRun: boolean;
 }
+
+export type DeleteMode = 'trash' | 'permanent';
 
 export interface Settings {
   threads: number;
@@ -171,6 +174,8 @@ export interface Settings {
   lastRoot: string | null;
   measure: 'logical' | 'allocated';
   dedupeHardlinks: boolean;
+  dryRun: boolean;
+  protectedPaths: string[];
 }
 
 export interface RulesInfo {

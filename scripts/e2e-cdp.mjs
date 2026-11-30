@@ -27,6 +27,7 @@ const selectName = arg('select', null);
 const uiScan = args.includes('--ui-scan');
 const multi = args.includes('--multi');
 const expectSnapshot = args.includes('--expect-snapshot');
+const permanent = args.includes('--permanent');
 const outDir = arg('out', 'docs/screenshots');
 const doDelete = args.includes('--delete-first');
 const keepOpen = args.includes('--keep-open');
@@ -299,7 +300,21 @@ async function main() {
 
     await cdp.eval(`document.querySelector('[data-action="request-delete"]')?.click()`);
     await waitFor(cdp, `!!document.querySelector('[data-modal-confirm]')`, 'delete modal', 5000);
-    await screenshot(cdp, 'delete-confirm.png');
+    if (permanent) {
+      await cdp.eval(`document.querySelector('[data-delete-mode="permanent"]')?.click()`);
+      await waitFor(cdp, `!document.querySelector('.permanent-confirm')?.hidden`, 'permanent confirmation', 5000);
+      const ready = await cdp.eval(`(() => {
+        const input = document.querySelector('[data-delete-confirm-input]');
+        if (!input) return false;
+        input.value = 'DELETE';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        return !document.querySelector('[data-modal-confirm]')?.disabled;
+      })()`);
+      if (!ready) throw new Error('Permanent confirmation did not enable the button');
+      await screenshot(cdp, 'delete-permanent-confirm.png');
+    } else {
+      await screenshot(cdp, 'delete-confirm.png');
+    }
     await cdp.eval(`document.querySelector('[data-modal-confirm]')?.click()`);
     await waitFor(cdp, `!document.querySelector('[data-modal-confirm]')`, 'delete completion', 30000);
     await sleep(1200);

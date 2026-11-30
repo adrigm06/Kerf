@@ -24,6 +24,7 @@
 │  category.rs   extension + path-context classifier                   │
 │  rules.rs      user TOML overrides (categories/groups/protected)     │
 │  groups.rs     game libraries, project markers, custom groups        │
+│  actions.rs    protected paths, trash/permanent delete, dry-run, log │
 │  vdf.rs        Steam library/appmanifest parser                      │
 │  snapshot.rs   bincode + zstd snapshot persistence                   │
 │  treemap.rs    squarified recursive layout                           │
@@ -204,7 +205,22 @@ overlap, tile cap and group collapsing.
 Rust computes geometry; the canvas only paints. The UI requests a new layout only when
 focus, canvas size or grouping changes.
 
-## 7. Snapshots
+## 7. Actions
+
+All filesystem mutations go through `disk_core::actions`:
+
+- `ProtectedPaths` combines volume roots, system-critical names, `protected.toml` and the
+  user's protected paths. The scan root is rejected by the deletion planner; it is not
+  added as a recursive protected prefix (otherwise every child would be blocked).
+- Recycle Bin is the default. Permanent delete is opt-in, requires a typed `DELETE` in the
+  UI, and never follows reparse points.
+- Dry-run returns the bytes that would be freed without touching disk.
+- Every attempt is appended to `%LOCALAPPDATA%\DiskManager\actions.log` with timestamp,
+  mode, dry-run flag, status, bytes, path and message.
+- Permanent delete clears read-only attributes, reports the exact blocking subpath and
+  treats already-missing paths as success.
+
+## 8. Snapshots
 
 A completed scan is serialized with bincode, compressed with zstd and written atomically to
 `%LOCALAPPDATA%\DiskManager\snapshots\<root>-<hash>.bin`. Deletions and custom-group changes
@@ -218,7 +234,7 @@ a 1.98 MB snapshot and restores in well under a second.
 The Overview disk card includes **Choose folder** next to **Scan again**, so a restored
 snapshot does not trap the user on the previous root.
 
-## 8. Tauri state and commands
+## 9. Tauri state and commands
 
 ```rust
 Inner {
@@ -256,7 +272,7 @@ Inner {
 
 `threads: 0` means auto (half the logical CPUs). Settings are sanitized on load/save.
 
-## 9. Frontend
+## 10. Frontend
 
 - Vanilla TypeScript + Vite, no framework runtime.
 - `api.ts` is the only module that talks to Tauri. When `window.__TAURI_INTERNALS__` is
@@ -266,17 +282,19 @@ Inner {
 - Treemap payloads are cached until focus/size/grouping changes; hover is pure local hit
   testing, no IPC per frame.
 
-## 10. Security and safety
+## 11. Security and safety
 
 - No network calls, telemetry, elevation or background services.
-- Deletions go to the Recycle Bin only.
-- The scan root is protected in the UI and re-validated in Rust.
+- Deletions go to the Recycle Bin by default.
+- Permanent deletion requires explicit UI confirmation (`DELETE`), is blocked for
+  protected paths and the scan root, and is logged.
 - Paths are resolved from the tree, not from user input, and checked against the scan
   root before deletion.
-- Reparse points are never followed, preventing scans from escaping the selected root.
+- Reparse points are never followed, preventing scans or permanent deletes from escaping
+  the selected root.
 - Asset protocol is enabled for local image previews; no remote origins.
 
-## 11. Performance budget
+## 12. Performance budget
 
 | Operation | Budget | Notes |
 | --- | --- | --- |
@@ -287,7 +305,7 @@ Inner {
 | Search 1M names | < 200 ms | Rust substring scan, debounced in UI |
 | Idle CPU | 0% | no polling when not scanning |
 
-## 12. Known limitations
+## 13. Known limitations
 
 - Logical sizes, not allocated/compressed sizes (allocated size is on the roadmap).
 - Reparse points are skipped (no double counting, but junction targets are not scanned).

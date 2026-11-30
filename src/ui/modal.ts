@@ -1,11 +1,17 @@
 import { escapeHtml, formatBytes, plural } from '../format';
 import { icon } from '../icons';
-import type { SelectableItem } from '../types';
+import type { DeleteMode, SelectableItem } from '../types';
+
+interface ModalOptions {
+  dryRun: boolean;
+  onConfirm: (mode: DeleteMode) => Promise<void>;
+}
 
 interface ModalState {
   loading: boolean;
+  mode: DeleteMode;
   onCancel: () => void;
-  onConfirm: () => Promise<void>;
+  onConfirm: (mode: DeleteMode) => Promise<void>;
 }
 
 function setBackgroundInert(inert: boolean): void {
@@ -20,13 +26,15 @@ function setBackgroundInert(inert: boolean): void {
   else bar.setAttribute('inert', '');
 }
 
-export function openDeleteModal(items: SelectableItem[], onConfirm: () => Promise<void>): void {
+export function openDeleteModal(items: SelectableItem[], options: ModalOptions): void {
   const host = document.getElementById('modal-root');
   if (!host || items.length === 0) return;
-  const previouslyFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  const previouslyFocused =
+    document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const total = items.reduce((sum, item) => sum + item.size, 0);
   const sorted = [...items].sort((a, b) => b.size - a.size);
   const visible = sorted.slice(0, 4);
+  const dryRun = options.dryRun;
 
   host.innerHTML = `<div class="overlay modal-overlay">
     <div class="modal delete-modal" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" aria-describedby="delete-modal-desc">
@@ -34,12 +42,29 @@ export function openDeleteModal(items: SelectableItem[], onConfirm: () => Promis
         <span class="modal-icon danger">${icon('trash', { size: 18 })}</span>
         <div>
           <div class="eyebrow">Confirm cleanup</div>
-          <h2 id="delete-modal-title">Move ${items.length} ${plural(items.length, 'item')} to the Recycle Bin?</h2>
+          <h2 id="delete-modal-title">Delete ${items.length} ${plural(items.length, 'item')}?</h2>
         </div>
         <button type="button" class="icon-btn modal-close" data-modal-cancel aria-label="Close">${icon('x', { size: 14 })}</button>
       </div>
       <div class="modal-body" id="delete-modal-desc">
-        <p class="delete-summary"><strong>${formatBytes(total)}</strong> will be freed. Everything can be restored from the Recycle Bin.</p>
+        <p class="delete-summary"><strong>${formatBytes(total)}</strong> will be freed.</p>
+        <div class="delete-modes" role="radiogroup" aria-label="Deletion mode">
+          <button type="button" class="delete-mode is-active" role="radio" aria-checked="true" data-delete-mode="trash">
+            <span class="delete-mode-icon">${icon('rotate-cw', { size: 16 })}</span>
+            <span class="delete-mode-copy">
+              <strong>Recycle Bin</strong>
+              <span>Recoverable. Recommended.</span>
+            </span>
+          </button>
+          <button type="button" class="delete-mode mode-danger" role="radio" aria-checked="false" data-delete-mode="permanent">
+            <span class="delete-mode-icon">${icon('alert-triangle', { size: 16 })}</span>
+            <span class="delete-mode-copy">
+              <strong>Delete permanently</strong>
+              <span>Cannot be undone.</span>
+            </span>
+          </button>
+        </div>
+        ${dryRun ? `<div class="dry-run-banner">${icon('eye', { size: 13 })}<span>Dry run is on. No files will be touched.</span></div>` : ''}
         <ul class="delete-list">
           ${visible
             .map(
@@ -51,7 +76,11 @@ export function openDeleteModal(items: SelectableItem[], onConfirm: () => Promis
             .join('')}
           ${items.length > visible.length ? `<li class="delete-more">+ ${items.length - visible.length} more ${plural(items.length - visible.length, 'item')}</li>` : ''}
         </ul>
-        <p class="delete-note">${icon('shield-check', { size: 13 })}<span>No permanent deletion. The scan root is protected by the app.</span></p>
+        <div class="permanent-confirm" hidden>
+          <label for="delete-confirm-input">Type <strong>DELETE</strong> to confirm this cannot be undone.</label>
+          <input id="delete-confirm-input" class="delete-confirm-input" type="text" autocomplete="off" spellcheck="false" placeholder="DELETE" data-delete-confirm-input />
+        </div>
+        <p class="delete-note">${icon('shield-check', { size: 13 })}<span data-delete-note>Recoverable from the Recycle Bin. The scan root is protected.</span></p>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" data-modal-cancel>Cancel</button>
@@ -60,15 +89,75 @@ export function openDeleteModal(items: SelectableItem[], onConfirm: () => Promis
     </div>
   </div>`;
 
-  const state: ModalState = { loading: false, onCancel: () => {}, onConfirm };
+  const state: ModalState = {
+    loading: false,
+    mode: 'trash',
+    onCancel: () => {},
+    onConfirm: options.onConfirm,
+  };
   const overlay = host.querySelector<HTMLElement>('.modal-overlay');
   const modal = host.querySelector<HTMLElement>('.modal');
   const cancelButton = host.querySelector<HTMLButtonElement>('[data-modal-cancel]');
   const confirmButton = host.querySelector<HTMLButtonElement>('[data-modal-confirm]');
-  if (!overlay || !modal || !cancelButton || !confirmButton) return;
+  const title = host.querySelector<HTMLElement>('#delete-modal-title');
+  const summary = host.querySelector<HTMLElement>('.delete-summary');
+  const note = host.querySelector<HTMLElement>('[data-delete-note]');
+  const permanentBox = host.querySelector<HTMLElement>('.permanent-confirm');
+  const input = host.querySelector<HTMLInputElement>('[data-delete-confirm-input]');
+  const modeButtons = [
+    ...host.querySelectorAll<HTMLButtonElement>('[data-delete-mode]'),
+  ];
+  if (
+    !overlay ||
+    !modal ||
+    !cancelButton ||
+    !confirmButton ||
+    !title ||
+    !summary ||
+    !note ||
+    !permanentBox ||
+    !input
+  ) {
+    return;
+  }
+
+  const confirmLabel = (): string => {
+    if (dryRun) {
+      return state.mode === 'permanent' ? 'Simulate permanent delete' : 'Simulate move';
+    }
+    return state.mode === 'permanent' ? 'Delete permanently' : 'Move to Recycle Bin';
+  };
+
+  const refresh = (): void => {
+    const permanent = state.mode === 'permanent';
+    title.textContent = dryRun
+      ? `Simulate deletion of ${items.length} ${plural(items.length, 'item')}?`
+      : permanent
+        ? `Permanently delete ${items.length} ${plural(items.length, 'item')}?`
+        : `Move ${items.length} ${plural(items.length, 'item')} to the Recycle Bin?`;
+    summary.innerHTML = `<strong>${formatBytes(total)}</strong> will be freed. ${dryRun ? 'This is a dry run.' : permanent ? 'This cannot be undone.' : 'Everything can be restored from the Recycle Bin.'}`;
+    note.textContent = dryRun
+      ? 'Dry run is on: no filesystem changes will be made. The scan root is protected.'
+      : permanent
+        ? 'Permanent deletion cannot be undone. Protected paths and the scan root are blocked.'
+        : 'Recoverable from the Recycle Bin. The scan root is protected.';
+    for (const button of modeButtons) {
+      const active = button.dataset.deleteMode === state.mode;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-checked', String(active));
+    }
+    permanentBox.hidden = !permanent;
+    confirmButton.innerHTML = `${icon(permanent ? 'alert-triangle' : 'trash', { size: 14 })}<span>${confirmLabel()}</span>`;
+    confirmButton.disabled =
+      state.loading || (permanent && input.value.trim() !== 'DELETE');
+    if (permanent && !dryRun) {
+      window.setTimeout(() => input.focus(), 0);
+    }
+  };
 
   setBackgroundInert(true);
   window.setTimeout(() => cancelButton.focus(), 30);
+  refresh();
 
   const close = (): void => {
     if (state.loading) return;
@@ -81,19 +170,20 @@ export function openDeleteModal(items: SelectableItem[], onConfirm: () => Promis
 
   const confirm = async (): Promise<void> => {
     if (state.loading) return;
+    if (state.mode === 'permanent' && input.value.trim() !== 'DELETE') return;
     state.loading = true;
     confirmButton.disabled = true;
     confirmButton.classList.add('is-loading');
-    confirmButton.innerHTML = `<span class="button-spinner" aria-hidden="true"></span><span>Moving…</span>`;
+    confirmButton.innerHTML = `<span class="button-spinner" aria-hidden="true"></span><span>Working…</span>`;
     try {
-      await state.onConfirm();
+      await state.onConfirm(state.mode);
       state.loading = false;
       close();
     } catch {
       state.loading = false;
       confirmButton.disabled = false;
       confirmButton.classList.remove('is-loading');
-      confirmButton.innerHTML = `${icon('trash', { size: 14 })}<span>Move to Recycle Bin</span>`;
+      refresh();
       confirmButton.focus();
     }
   };
@@ -109,7 +199,7 @@ export function openDeleteModal(items: SelectableItem[], onConfirm: () => Promis
       ...modal.querySelectorAll<HTMLElement>(
         'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
       ),
-    ].filter((el) => el.offsetParent !== null);
+    ].filter((element) => element.offsetParent !== null);
     if (focusable.length === 0) return;
     const first = focusable[0];
     const last = focusable[focusable.length - 1];
@@ -123,6 +213,19 @@ export function openDeleteModal(items: SelectableItem[], onConfirm: () => Promis
     }
   };
 
+  for (const button of modeButtons) {
+    button.addEventListener('click', () => {
+      state.mode = button.dataset.deleteMode === 'permanent' ? 'permanent' : 'trash';
+      refresh();
+    });
+  }
+  input.addEventListener('input', refresh);
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter' && input.value.trim() === 'DELETE') {
+      event.preventDefault();
+      void confirm();
+    }
+  });
   cancelButton.addEventListener('click', close);
   host.querySelectorAll('[data-modal-cancel]').forEach((button) => {
     if (button !== cancelButton) button.addEventListener('click', close);

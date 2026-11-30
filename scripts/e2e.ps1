@@ -4,7 +4,9 @@
 #        .\scripts\e2e.ps1 -Release -SkipBuild  # reuse the current release exe
 param(
     [switch]$Release,
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [switch]$Permanent,
+    [string]$Out = "docs\screenshots"
 )
 $ErrorActionPreference = "Stop"
 $root = Resolve-Path (Join-Path $PSScriptRoot "..")
@@ -80,7 +82,7 @@ try {
     Start-Sleep -Seconds 4
 
     Write-Host "Running CDP end-to-end flow..." -ForegroundColor Yellow
-    node scripts\e2e-cdp.mjs --port $port --scan $fixture --ui-scan --delete-first --multi --select "holiday.mp4" --out docs\screenshots
+    node scripts\e2e-cdp.mjs --port $port --scan $fixture --ui-scan --delete-first --multi --select "holiday.mp4" --out $Out $(if ($Permanent) { '--permanent' })
     if ($LASTEXITCODE -ne 0) { throw "e2e script failed" }
 
     Start-Sleep -Seconds 1

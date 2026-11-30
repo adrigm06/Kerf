@@ -1966,6 +1966,124 @@ kbd {
   color: var(--text-3);
 }
 
+.delete-modes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.delete-mode {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.018);
+  color: var(--text-2);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+
+.delete-mode:hover {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+.delete-mode.is-active {
+  border-color: rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.055);
+  color: var(--text);
+}
+
+.delete-mode.mode-danger.is-active {
+  border-color: rgba(248, 113, 113, 0.4);
+  background: rgba(248, 113, 113, 0.07);
+}
+
+.delete-mode-icon {
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text-2);
+}
+
+.delete-mode.mode-danger .delete-mode-icon {
+  color: var(--danger-soft);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.delete-mode-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.delete-mode-copy strong {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.delete-mode-copy span {
+  font-size: 9.5px;
+  line-height: 1.35;
+  color: var(--text-4);
+}
+
+.dry-run-banner {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid rgba(96, 165, 250, 0.22);
+  border-radius: 8px;
+  background: rgba(96, 165, 250, 0.06);
+  color: #93c5fd;
+  font-size: 10px;
+}
+
+.permanent-confirm {
+  margin: 0 0 12px;
+  padding: 10px;
+  border: 1px solid rgba(248, 113, 113, 0.22);
+  border-radius: 9px;
+  background: rgba(248, 113, 113, 0.045);
+}
+
+.permanent-confirm label {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--danger-soft);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.delete-confirm-input {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  outline: none;
+}
+
+.delete-confirm-input:focus {
+  border-color: rgba(248, 113, 113, 0.65);
+  box-shadow: 0 0 0 2px rgba(248, 113, 113, 0.12);
+}
+
 .modal-actions {
   display: flex;
   align-items: center;

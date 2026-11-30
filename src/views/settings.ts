@@ -9,7 +9,7 @@ function autoThreads(): number {
 }
 
 function switchMarkup(
-  setting: keyof Pick<Settings, 'gentle' | 'grouping' | 'dedupeHardlinks'>,
+  setting: keyof Pick<Settings, 'gentle' | 'grouping' | 'dedupeHardlinks' | 'dryRun'>,
   label: string,
 ): string {
   const on = Boolean(state.settings[setting]);
@@ -181,12 +181,39 @@ export function renderSettings(): string {
           <section class="info-card safety-card" aria-labelledby="safety-title">
             <span class="info-card-icon">${icon('trash', { size: 18 })}</span>
             <h2 class="info-card-title" id="safety-title">Safe by default.</h2>
-            <p class="info-card-copy">Deletions are recoverable and the scan root is always protected.</p>
+            <p class="info-card-copy">Recycle Bin by default. Permanent deletion requires typing DELETE; protected paths are refused.</p>
             <ul class="safety-list">
-              <li>${icon('check', { size: 12 })}<span>Items move to the Recycle Bin, never permanent delete.</span></li>
-              <li>${icon('check', { size: 12 })}<span>The scan root can never be selected or removed.</span></li>
+              <li>${icon('check', { size: 12 })}<span>Items move to the Recycle Bin unless you explicitly choose permanent delete.</span></li>
+              <li>${icon('check', { size: 12 })}<span>The scan root and rule-protected system folders can never be removed.</span></li>
               <li>${icon('check', { size: 12 })}<span>Locked files are reported individually, not silently skipped.</span></li>
             </ul>
+
+            <div class="safety-controls">
+              <div class="safety-row">
+                <div class="safety-row-copy">
+                  <strong>Dry run</strong>
+                  <span>Simulate deletions without touching disk.</span>
+                </div>
+                ${switchMarkup('dryRun', 'Dry run')}
+              </div>
+              <div class="protected-head">
+                <span>Protected paths</span>
+                <button type="button" class="text-link" data-action="add-protected-path">${icon('plus', { size: 12 })}<span>Add folder</span></button>
+              </div>
+              ${
+                state.settings.protectedPaths.length > 0
+                  ? `<ul class="protected-list">${state.settings.protectedPaths
+                      .map(
+                        (path) => `<li>
+                          <span class="protected-path" title="${escapeHtml(path)}">${escapeHtml(path)}</span>
+                          <button type="button" class="icon-btn bordered danger" data-action="remove-protected-path" data-path="${escapeHtml(path)}" aria-label="Remove protected path ${escapeHtml(path)}">${icon('x', { size: 12 })}</button>
+                        </li>`,
+                      )
+                      .join('')}</ul>`
+                  : `<p class="protected-empty">No extra paths. The rules protect system folders by default.</p>`
+              }
+              <button type="button" class="btn btn-sm btn-secondary safety-log" data-action="open-actions-log">${icon('file', { size: 13 })}<span>Open actions log</span></button>
+            </div>
           </section>
 
           <section class="info-card about-card">

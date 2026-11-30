@@ -54,6 +54,8 @@ export const state: AppState = {
     lastRoot: null,
     measure: 'logical',
     dedupeHardlinks: true,
+    dryRun: false,
+    protectedPaths: [],
   },
   rulesInfo: null,
   files: [],

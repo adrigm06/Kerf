@@ -1,6 +1,7 @@
 import * as mock from './mock';
 import type {
   Category,
+  DeleteMode,
   DeleteResult,
   DriveInfo,
   FileItem,
@@ -64,6 +65,21 @@ export async function getRulesInfo(): Promise<RulesInfo> {
 export async function openRulesFolder(): Promise<void> {
   if (isDemoMode()) return mock.openRulesFolder();
   return invokeCommand<void>('open_rules_folder');
+}
+
+export async function addProtectedPath(path: string): Promise<Settings> {
+  if (isDemoMode()) return mock.addProtectedPath(path);
+  return invokeCommand<Settings>('add_protected_path', { path });
+}
+
+export async function removeProtectedPath(path: string): Promise<Settings> {
+  if (isDemoMode()) return mock.removeProtectedPath(path);
+  return invokeCommand<Settings>('remove_protected_path', { path });
+}
+
+export async function openActionsLog(): Promise<void> {
+  if (isDemoMode()) return mock.openActionsLog();
+  return invokeCommand<void>('open_actions_log');
 }
 
 export async function saveSettings(settings: Settings): Promise<Settings> {
@@ -140,9 +156,13 @@ export async function getTreemap(options: {
   });
 }
 
-export async function deleteItems(ids: number[]): Promise<DeleteResult> {
-  if (isDemoMode()) return mock.deleteItems(ids);
-  return invokeCommand<DeleteResult>('delete_items', { ids });
+export async function deleteItems(
+  ids: number[],
+  mode: DeleteMode = 'trash',
+  dryRun = false,
+): Promise<DeleteResult> {
+  if (isDemoMode()) return mock.deleteItems(ids, mode, dryRun);
+  return invokeCommand<DeleteResult>('delete_items', { ids, mode, dryRun });
 }
 
 export async function revealItem(id: number): Promise<void> {

@@ -109,6 +109,10 @@ pub struct Settings {
     pub measure: SizeMeasure,
     /// Count hard-linked files once.
     pub dedupe_hardlinks: bool,
+    /// Simulate deletions without touching disk.
+    pub dry_run: bool,
+    /// Additional user-protected paths.
+    pub protected_paths: Vec<String>,
 }
 
 impl Default for Settings {
@@ -121,6 +125,8 @@ impl Default for Settings {
             last_root: None,
             measure: SizeMeasure::Logical,
             dedupe_hardlinks: true,
+            dry_run: false,
+            protected_paths: Vec::new(),
         }
     }
 }
@@ -144,6 +150,17 @@ impl Settings {
                 self.last_root = None;
             }
         }
+        self.protected_paths.retain(|p| !p.trim().is_empty());
+        let mut seen = Vec::new();
+        self.protected_paths.retain(|p| {
+            let key = normalize(p);
+            if key.is_empty() || seen.contains(&key) {
+                false
+            } else {
+                seen.push(key);
+                true
+            }
+        });
     }
 }
 

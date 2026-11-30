@@ -50,9 +50,12 @@ demo snapshot. The status overlay polls at 250 ms, as the real integration will.
   tooltips, click/Ctrl-click selection, double-click zoom, breadcrumbs, up/back, group
   collapse toggle, category dimming, details rail, keyboard traversal, SVG export, hidden
   bytes footer.
-- Settings: worker slider + Auto, gentle scan, collapse-groups default, custom group list,
-  local-only privacy and safety cards, **Rules card** with path, counts, validation errors,
-  open-folder and reload actions.
+- Settings: worker slider + Auto, gentle scan, collapse-groups default, size-on-disk and
+  hard-link switches, custom group list, local-only privacy and safety cards, **Rules card**
+  with path, counts, validation errors, open-folder and reload actions, dry-run switch,
+  protected-path list and actions-log button.
+- Delete modal: Recycle Bin / permanent mode cards; permanent requires typing `DELETE`;
+  dry-run banner and simulated totals.
 - Scanning overlay, cancel, welcome drives, no-scan states, toast errors, delete confirmation
   modal, real focus handling and keyboard shortcuts (`Esc`, `F5`, `Del`, `Ctrl/Cmd+F`,
   map `Backspace`/`Alt+Up`/arrows/Enter/Space/`Ctrl+A`, `Ctrl+C`).

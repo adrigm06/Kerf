@@ -77,6 +77,8 @@ Commit: `feat(core): measure allocated size and deduplicate hard links`.
 
 ## Phase 3 — Safe actions, permanent delete, dry-run and log
 
+**Status:** complete (2026-11-30)
+
 **Goal:** make destructive actions explicit, auditable and recoverable by default.
 
 Deliverables:

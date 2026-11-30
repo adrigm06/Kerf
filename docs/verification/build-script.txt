@@ -18,10 +18,10 @@ computing gzip size...
 [2mdist/[22m[32massets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2  [39m[1m[2m 25.96 kB[22m[1m[22m
 [2mdist/[22m[32massets/inter-latin-wght-normal-Dx4kXJAl.woff2         [39m[1m[2m 48.26 kB[22m[1m[22m
 [2mdist/[22m[32massets/inter-latin-ext-wght-normal-DO1Apj_S.woff2     [39m[1m[2m 85.07 kB[22m[1m[22m
-[2mdist/[22m[35massets/index-Dq4SVBau.css                             [39m[1m[2m 67.52 kB[22m[1m[22m[2m │ gzip: 12.78 kB[22m
+[2mdist/[22m[35massets/index-Bqg3fYwx.css                             [39m[1m[2m 71.17 kB[22m[1m[22m[2m │ gzip: 13.41 kB[22m
 [2mdist/[22m[36massets/core-BUhCcD2K.js                               [39m[1m[2m  2.70 kB[22m[1m[22m[2m │ gzip:  1.11 kB[22m
-[2mdist/[22m[36massets/index-BjPAS9FD.js                              [39m[1m[2m141.95 kB[22m[1m[22m[2m │ gzip: 40.95 kB[22m
-[32m✓ built in 653ms[39m
+[2mdist/[22m[36massets/index-SwXiS0pL.js                              [39m[1m[2m152.15 kB[22m[1m[22m[2m │ gzip: 43.50 kB[22m
+[32m✓ built in 470ms[39m
 Building Tauri executable (release)...
         Info Looking up installed tauri packages to check mismatched versions...
      Running beforeBuildCommand `npm run build`
@@ -42,13 +42,12 @@ computing gzip size...
 [2mdist/[22m[32massets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2  [39m[1m[2m 25.96 kB[22m[1m[22m
 [2mdist/[22m[32massets/inter-latin-wght-normal-Dx4kXJAl.woff2         [39m[1m[2m 48.26 kB[22m[1m[22m
 [2mdist/[22m[32massets/inter-latin-ext-wght-normal-DO1Apj_S.woff2     [39m[1m[2m 85.07 kB[22m[1m[22m
-[2mdist/[22m[35massets/index-Dq4SVBau.css                             [39m[1m[2m 67.52 kB[22m[1m[22m[2m │ gzip: 12.78 kB[22m
+[2mdist/[22m[35massets/index-Bqg3fYwx.css                             [39m[1m[2m 71.17 kB[22m[1m[22m[2m │ gzip: 13.41 kB[22m
 [2mdist/[22m[36massets/core-BUhCcD2K.js                               [39m[1m[2m  2.70 kB[22m[1m[22m[2m │ gzip:  1.11 kB[22m
-[2mdist/[22m[36massets/index-BjPAS9FD.js                              [39m[1m[2m141.95 kB[22m[1m[22m[2m │ gzip: 40.95 kB[22m
-[32m✓ built in 595ms[39m
-   Compiling disk-core v0.1.0 (F:\AAAProgramacion\TESTS\DiskManager\crates\disk-core)
+[2mdist/[22m[36massets/index-SwXiS0pL.js                              [39m[1m[2m152.15 kB[22m[1m[22m[2m │ gzip: 43.50 kB[22m
+[32m✓ built in 482ms[39m
    Compiling disk-manager v0.1.0 (F:\AAAProgramacion\TESTS\DiskManager\src-tauri)
-    Finished `release` profile [optimized] target(s) in 3m 44s
+    Finished `release` profile [optimized] target(s) in 2m 10s
        Built application at: F:\AAAProgramacion\TESTS\DiskManager\target\release\disk-manager.exe
 
-Done: F:\AAAProgramacion\TESTS\DiskManager\release\DiskManager.exe (5.9 MB)
+Done: F:\AAAProgramacion\TESTS\DiskManager\release\DiskManager.exe (7.39 MB)

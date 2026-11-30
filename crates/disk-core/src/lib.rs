@@ -2,6 +2,7 @@
 //!
 //! The crate has no UI dependencies and is shared by the Tauri app and the CLI.
 
+pub mod actions;
 pub mod category;
 pub mod export;
 pub mod format;

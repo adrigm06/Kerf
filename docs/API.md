@@ -157,6 +157,7 @@ interface DeleteResult {
   freed: number;
   deleted: number[];
   failures: { id: number; path: string; error: string }[];
+  dryRun: boolean;
 }
 
 interface Settings {
@@ -167,6 +168,8 @@ interface Settings {
   lastRoot: string | null;
   measure: 'logical' | 'allocated';
   dedupeHardlinks: boolean;
+  dryRun: boolean;
+  protectedPaths: string[];
 }
 
 interface RulesInfo {
@@ -187,6 +190,9 @@ interface RulesInfo {
 | `get_settings` | — | `Settings` |
 | `get_rules_info` | — | `RulesInfo` |
 | `open_rules_folder` | — | `void` |
+| `add_protected_path` | `{ path }` | `Settings` |
+| `remove_protected_path` | `{ path }` | `Settings` |
+| `open_actions_log` | — | `void` |
 | `save_settings` | `{ settings }` | `Settings` |
 | `pick_folder` | — | `string \| null` |
 | `start_scan` | `{ path }` | `ScanStatus` |
@@ -197,7 +203,7 @@ interface RulesInfo {
 | `get_groups` | `{ kind? }` | `GroupItem[]` |
 | `get_node` | `{ id }` | `NodeInfo \| null` |
 | `get_treemap` | `{ focus, width, height, grouping }` | `TreemapResult \| null` |
-| `delete_items` | `{ ids }` | `DeleteResult` |
+| `delete_items` | `{ ids, mode?, dryRun? }` | `DeleteResult` |
 | `reveal_item` | `{ id }` | `void` |
 | `open_item` | `{ id }` | `void` |
 | `add_custom_group` | `{ path }` | `GroupItem[]` |

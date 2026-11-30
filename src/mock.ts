@@ -8,6 +8,7 @@ import {
 } from './format';
 import type {
   Category,
+  DeleteMode,
   DeleteResult,
   DriveInfo,
   FileItem,
@@ -355,6 +356,8 @@ const DEFAULT_SETTINGS: Settings = {
   lastRoot: DEMO_ROOT,
   measure: 'logical',
   dedupeHardlinks: true,
+  dryRun: false,
+  protectedPaths: [],
 };
 
 const FILLER_POOLS: Record<Category, { prefixes: string[]; extensions: string[] }> = {
@@ -641,6 +644,10 @@ function loadSettings(): Settings {
         typeof parsed.dedupeHardlinks === 'boolean'
           ? parsed.dedupeHardlinks
           : fallback.dedupeHardlinks,
+      dryRun: typeof parsed.dryRun === 'boolean' ? parsed.dryRun : fallback.dryRun,
+      protectedPaths: Array.isArray(parsed.protectedPaths)
+        ? parsed.protectedPaths.filter((entry): entry is string => typeof entry === 'string')
+        : fallback.protectedPaths,
     };
   } catch {
     return fallback;
@@ -1257,6 +1264,33 @@ export async function openRulesFolder(): Promise<void> {
   // Demo mode: there is no filesystem to open.
 }
 
+export async function addProtectedPath(path: string): Promise<Settings> {
+  const normalized = path.trim();
+  if (
+    normalized &&
+    !settings.protectedPaths.some((entry) => entry.toLowerCase() === normalized.toLowerCase())
+  ) {
+    settings = { ...settings, protectedPaths: [...settings.protectedPaths, normalized] };
+    persistSettings();
+  }
+  return { ...settings, customGroups: [...settings.customGroups], protectedPaths: [...settings.protectedPaths] };
+}
+
+export async function removeProtectedPath(path: string): Promise<Settings> {
+  settings = {
+    ...settings,
+    protectedPaths: settings.protectedPaths.filter(
+      (entry) => entry.toLowerCase() !== path.toLowerCase(),
+    ),
+  };
+  persistSettings();
+  return { ...settings, customGroups: [...settings.customGroups], protectedPaths: [...settings.protectedPaths] };
+}
+
+export async function openActionsLog(): Promise<void> {
+  // Demo mode: no actions log file.
+}
+
 export async function saveSettings(next: Settings): Promise<Settings> {
   settings = {
     threads: Math.max(0, Math.min(32, Math.round(next.threads))),
@@ -1266,6 +1300,8 @@ export async function saveSettings(next: Settings): Promise<Settings> {
     lastRoot: next.lastRoot,
     measure: next.measure === 'allocated' ? 'allocated' : 'logical',
     dedupeHardlinks: Boolean(next.dedupeHardlinks),
+    dryRun: Boolean(next.dryRun),
+    protectedPaths: [...new Set(next.protectedPaths.map((entry) => entry.trim()).filter(Boolean))],
   };
   persistSettings();
   return { ...settings, customGroups: [...settings.customGroups] };
@@ -1497,7 +1533,11 @@ export async function getTreemap(options: {
   };
 }
 
-export async function deleteItems(ids: number[]): Promise<DeleteResult> {
+export async function deleteItems(
+  ids: number[],
+  _mode: DeleteMode = 'trash',
+  dryRun = false,
+): Promise<DeleteResult> {
   const ds = ensureDataset();
   const failures: DeleteResult['failures'] = [];
   const requested = [...new Set(ids)]
@@ -1520,6 +1560,10 @@ export async function deleteItems(ids: number[]): Promise<DeleteResult> {
 
   let freed = 0;
   const deleted: number[] = [];
+  if (dryRun) {
+    for (const root of roots) freed += root.size;
+    return { freed, deleted, failures, dryRun: true };
+  }
   for (const root of roots) {
     const size = root.size;
     const leafTotal = leafCount(ds, root.id);
@@ -1550,7 +1594,7 @@ export async function deleteItems(ids: number[]): Promise<DeleteResult> {
     }
   }
 
-  return { freed, deleted, failures };
+  return { freed, deleted, failures, dryRun: false };
 }
 
 export async function revealItem(_id: number): Promise<void> {

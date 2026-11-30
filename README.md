@@ -24,7 +24,8 @@ telemetry, no background service.
   cleanup, editable in `%APPDATA%\DiskManager\rules`.
 - **Largest files** — searchable, filterable, sortable; reveal in Explorer or open.
 - **Multi-select cleanup** — checkbox/Ctrl selection, live freed-space total, Recycle Bin
-  deletion with per-item results and root protection.
+  by default, and opt-in permanent deletion with a typed `DELETE` confirmation.
+- **Safe actions** — protected paths, dry-run mode and an append-only actions log.
 - **Real sizes** — logical or allocated/compressed bytes, hard-link deduplication and
   cloud placeholders counted as zero local bytes.
 - **Fast and quiet** — `FindFirstFileExW` enumeration (no metadata syscall per file),
@@ -142,10 +143,14 @@ cargo run -p disk-cli -- scan "F:\Projects" --threads 8 --gentle
 
 ## Safety
 
-- Deletions go to the **Recycle Bin**; Disk Manager does not permanently delete files.
-- The scan root can never be selected or deleted.
+- Deletions default to the **Recycle Bin** and can be restored.
+- **Permanent delete** is opt-in, requires typing `DELETE`, and is blocked for protected
+  paths and the scan root.
+- **Dry run** simulates a batch without touching disk; every attempt is appended to
+  `%LOCALAPPDATA%\DiskManager\actions.log`.
 - Overlapping selections are deduplicated; a folder covers its descendants.
-- Paths are resolved from the scanned tree and re-checked against the root in Rust.
+- Paths are resolved from the scanned tree and re-checked against the root and protection
+  rules in Rust.
 - Reparse points/junctions are skipped, so a scan cannot escape the selected folder.
 
 ## Architecture
@@ -176,7 +181,7 @@ scripts/              build and smoke test
 - Very large scans (multi-million entries) use proportional RAM.
 - Snapshots are per-root and are not pruned automatically.
 - The portable executable is unsigned; Windows SmartScreen may show a warning on first run.
-- No permanent-delete mode by design.
+- Permanent delete is irreversible; use the dry-run switch to preview a batch first.
 
 ## License
 

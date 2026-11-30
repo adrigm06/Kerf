@@ -52,7 +52,7 @@ Recycle Bin).
 | Frontend | Vanilla TypeScript + Vite + Canvas | No framework runtime, full control of the treemap canvas, tiny bundle |
 | Scan engine | Custom parallel BFS over directories (Rayon) | Control over thread priority, cancellation, progress and memory |
 | Persistence | JSON in `%APPDATA%\DiskManager\settings.json` | Transparent, portable, easy to debug |
-| Deletion | Windows **Recycle Bin** only (`trash` crate) | Recoverable by default; no permanent delete in v1 |
+| Deletion | **Recycle Bin default** + opt-in permanent delete (`trash` + safe action layer) | Recoverable by default; permanent requires a typed confirmation |
 | Treemap | Squarified layout computed in Rust | Deterministic, testable, keeps the million-node tree out of JS |
 | Icons | Custom vector category glyphs | No icon-font dependency; consistent with the color system |
 
@@ -121,7 +121,8 @@ personal tool.
 - Group metadata: name, kind, path, size, file count, dominant category.
 
 ### FR-6 Deletion & safety
-- Selected items are moved to the Recycle Bin, never permanently deleted.
+- Selected items are moved to the Recycle Bin by default; permanent deletion is opt-in
+  and requires typing `DELETE` in the confirmation dialog.
 - Confirmation dialog lists the items (or a summary), total bytes and item count.
 - Never allow the scan root itself to be deleted.
 - Deduplicate overlapping selections (a folder covers its descendants).
@@ -150,7 +151,7 @@ personal tool.
 | Idle CPU | 0% when no scan is running (event-driven UI, polling only while scanning) |
 | Startup | < 1.5 s to interactive window |
 | Binary | < 15 MB (excluding WebView2) |
-| Safety | No permanent deletion; root protected; explicit confirmation |
+| Safety | Recycle Bin default; permanent delete requires typed confirmation; protected paths; root protected |
 | Accessibility | Keyboard reachable actions, visible focus, sufficient contrast |
 | Privacy | 100% local; no network calls, no telemetry |
 
@@ -372,7 +373,7 @@ UI select ids → confirm dialog → invoke delete_items
 | Huge trees / memory | UI stalls | Arena + u32 ids, compact DTOs, tile cap, Rust-side search |
 | Slow HDD random I/O | Long scans | BFS per level, configurable threads, cancellation, progress |
 | WebView2 missing | App won't start | Document requirement; Tauri installer can bootstrap it in future |
-| Accidental deletion | Data loss | Recycle Bin only, confirm dialog, root protection, no permanent delete |
+| Accidental deletion | Data loss | Recycle Bin default, typed `DELETE` for permanent, protected paths, dry-run, actions log, root protection |
 | Path case/Unicode | Wrong grouping/deletion | Windows case-insensitive comparisons, canonical paths, OsString where needed |
 | Antivirus interference | Slow/failed scan | No elevated privileges, standard APIs, retry-free error reporting |
 

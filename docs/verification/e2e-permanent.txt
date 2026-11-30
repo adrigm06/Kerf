@@ -1,0 +1,24 @@
+Building frontend...
+Launching app (remote debugging :9333)...
+Running CDP end-to-end flow...
+[e2e] target http://tauri.localhost/
+[e2e] Tauri runtime detected
+[e2e] screenshot docs\screenshots\permanent\welcome.png
+[e2e] starting scan through the UI
+[e2e] custom group added true 2
+[e2e] custom group removed true 1
+[e2e] screenshot docs\screenshots\permanent\overview.png
+[e2e] screenshot docs\screenshots\permanent\files.png
+[e2e] selected {"id":"3","label":"Select holiday.mp4"}
+[e2e] selected second {"id":"1","label":"Select bundle.zip"}
+[e2e] screenshot docs\screenshots\permanent\files-selection.png
+[e2e] selection bar "2 items selected\n-\n8 MB to free\nClear\nMove to Recycle Bin"
+[e2e] screenshot docs\screenshots\permanent\delete-permanent-confirm.png
+[e2e] screenshot docs\screenshots\permanent\after-delete.png
+[e2e] delete flow completed
+[e2e] screenshot docs\screenshots\permanent\folders.png
+[e2e] screenshot docs\screenshots\permanent\map.png
+[e2e] screenshot docs\screenshots\permanent\settings.png
+[e2e] done
+Files before=6 after=4 (two moved to Recycle Bin)
+PASS

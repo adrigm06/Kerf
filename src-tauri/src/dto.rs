@@ -176,6 +176,7 @@ pub struct DeleteResult {
     pub freed: u64,
     pub deleted: Vec<NodeId>,
     pub failures: Vec<DeleteFailure>,
+    pub dry_run: bool,
 }
 
 pub fn summary(tree: &Tree) -> ScanSummary {

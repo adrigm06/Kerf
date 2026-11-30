@@ -21,7 +21,6 @@ disk-core = { path = "../crates/disk-core" }
 rfd = "0.16"
 sysinfo = { version = "0.33", default-features = false, features = ["disk"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
-trash = "5.4"
 
 [dev-dependencies]
 tempfile = "3"

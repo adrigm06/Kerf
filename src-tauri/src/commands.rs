@@ -2,6 +2,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Arc;
 
+use disk_core::actions::{self, ActionOptions, DeleteMode, DeleteTarget, ProtectedPaths};
 use disk_core::export;
 use disk_core::groups::GroupOptions;
 use disk_core::model::{path_is_under, NodeId};
@@ -103,6 +104,57 @@ pub fn open_rules_folder() -> Result<(), String> {
     let load = Rules::load();
     std::fs::create_dir_all(&load.dir).map_err(|e| e.to_string())?;
     explorer(&[load.dir.to_string_lossy().into_owned()])
+}
+
+#[tauri::command]
+pub fn add_protected_path(state: State<'_, AppState>, path: String) -> Result<Settings, String> {
+    let path = path.trim().trim_matches('"').to_string();
+    if path.is_empty() || !Path::new(&path).is_absolute() {
+        return Err("Choose an absolute folder path".to_string());
+    }
+    let inner = state.inner.clone();
+    let mut settings = inner.settings.lock().map_err(|e| e.to_string())?.clone();
+    if !settings
+        .protected_paths
+        .iter()
+        .any(|entry| crate::state::normalize(entry) == crate::state::normalize(&path))
+    {
+        settings.protected_paths.push(path);
+    }
+    settings.sanitize();
+    *inner.settings.lock().map_err(|e| e.to_string())? = settings.clone();
+    inner.save_settings()?;
+    Ok(settings)
+}
+
+#[tauri::command]
+pub fn remove_protected_path(state: State<'_, AppState>, path: String) -> Result<Settings, String> {
+    let key = crate::state::normalize(&path);
+    let inner = state.inner.clone();
+    let mut settings = inner.settings.lock().map_err(|e| e.to_string())?.clone();
+    settings
+        .protected_paths
+        .retain(|entry| crate::state::normalize(entry) != key);
+    *inner.settings.lock().map_err(|e| e.to_string())? = settings.clone();
+    inner.save_settings()?;
+    Ok(settings)
+}
+
+#[tauri::command]
+pub fn open_actions_log() -> Result<(), String> {
+    let path = actions::actions_log_path();
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    if !path.exists() {
+        std::fs::write(&path, b"").map_err(|e| e.to_string())?;
+    }
+    let mut command = Command::new("notepad.exe");
+    command.arg(&path);
+    command
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("Could not open the actions log: {e}"))
 }
 
 #[tauri::command]
@@ -565,25 +617,47 @@ pub async fn get_treemap(
 pub async fn delete_items(
     state: State<'_, AppState>,
     ids: Vec<NodeId>,
+    mode: Option<String>,
+    dry_run: Option<bool>,
 ) -> Result<DeleteResult, String> {
     let inner = state.inner.clone();
-    tauri::async_runtime::spawn_blocking(move || delete_inner(&inner, ids))
+    tauri::async_runtime::spawn_blocking(move || delete_inner(&inner, ids, mode, dry_run))
         .await
         .map_err(|e| e.to_string())?
 }
 
-fn delete_inner(inner: &Inner, ids: Vec<NodeId>) -> Result<DeleteResult, String> {
+fn delete_inner(
+    inner: &Inner,
+    ids: Vec<NodeId>,
+    mode: Option<String>,
+    dry_run: Option<bool>,
+) -> Result<DeleteResult, String> {
     if inner.has_running_scan() {
         return Err("Wait for the current scan to finish before deleting".to_string());
     }
     let _guard = inner.delete_lock.lock().map_err(|e| e.to_string())?;
     let _deleting = DeletingGuard::new(inner);
-    let mut result = DeleteResult::default();
+    let settings = inner.settings();
+    let mode = mode
+        .as_deref()
+        .and_then(DeleteMode::parse)
+        .unwrap_or(DeleteMode::Trash);
+    let dry_run = dry_run.unwrap_or(settings.dry_run);
+    let mut result = DeleteResult {
+        dry_run,
+        ..DeleteResult::default()
+    };
     if ids.is_empty() {
         return Ok(result);
     }
     if ids.len() > 10_000 {
         return Err("Too many items selected (limit: 10,000)".to_string());
+    }
+
+    let rules = Rules::load().rules;
+    let mut protected = ProtectedPaths::new(&rules.protected.protected);
+    for path in &settings.protected_paths {
+        protected.protect(Path::new(path));
     }
 
     let (selected, failures) = {
@@ -593,19 +667,47 @@ fn delete_inner(inner: &Inner, ids: Vec<NodeId>) -> Result<DeleteResult, String>
     };
     result.failures.extend(failures);
 
-    let mut successes: Vec<NodeId> = Vec::new();
-    for (id, path) in selected {
-        match trash::delete(&path) {
-            Ok(()) => successes.push(id),
-            Err(err) => result.failures.push(DeleteFailure {
+    let targets: Vec<DeleteTarget> = {
+        let guard = inner.tree.read().map_err(|e| e.to_string())?;
+        let tree = guard.as_ref().ok_or("No scan loaded")?;
+        selected
+            .into_iter()
+            .map(|(id, path)| DeleteTarget {
                 id,
-                path: path.to_string_lossy().into_owned(),
-                error: err.to_string(),
-            }),
+                path,
+                bytes: tree.node(id).map(|node| node.size).unwrap_or(0),
+            })
+            .collect()
+    };
+
+    let outcomes = actions::delete_paths(
+        &targets,
+        &protected,
+        &ActionOptions {
+            mode,
+            dry_run,
+            log_path: None,
+        },
+    );
+
+    let mut successes: Vec<NodeId> = Vec::new();
+    for outcome in outcomes {
+        if outcome.ok {
+            if dry_run {
+                result.freed = result.freed.saturating_add(outcome.bytes);
+            } else {
+                successes.push(outcome.id);
+            }
+        } else {
+            result.failures.push(DeleteFailure {
+                id: outcome.id,
+                path: outcome.path.to_string_lossy().into_owned(),
+                error: outcome.message,
+            });
         }
     }
 
-    if !successes.is_empty() {
+    if !dry_run && !successes.is_empty() {
         let mut guard = inner.tree.write().map_err(|e| e.to_string())?;
         if let Some(tree) = guard.as_mut() {
             for id in successes {
@@ -925,7 +1027,20 @@ mod tests {
         let dir = tempfile::tempdir().unwrap();
         let file = dir.path().join("diskmanager-recycle-test.txt");
         std::fs::write(&file, b"temporary").unwrap();
-        trash::delete(&file).expect("move to Recycle Bin");
+        let results = actions::delete_paths(
+            &[DeleteTarget {
+                id: 1,
+                path: file.clone(),
+                bytes: 9,
+            }],
+            &ProtectedPaths::default(),
+            &ActionOptions {
+                mode: DeleteMode::Trash,
+                dry_run: false,
+                log_path: Some(dir.path().join("actions.log")),
+            },
+        );
+        assert!(results[0].ok, "{}", results[0].message);
         assert!(!file.exists(), "file should no longer be at its path");
     }
 

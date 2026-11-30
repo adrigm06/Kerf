@@ -58,8 +58,9 @@ preinstalled on current Windows 10/11).
 cargo test -p disk-core
 ```
 
-**52 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
-reconstruction, deletion/root protection, Steam detection and ACF display names, custom
+**59 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
+reconstruction, deletion/root protection, protected paths, dry-run, permanent file/dir
+delete, read-only clearing, junction safety, Steam detection and ACF display names, custom
 groups, user category/group/protected rules, allocated cluster rounding, hard-link
 deduplication, nested group collapsing, project markers, empty-group cleanup, squarified
 treemap containment/area/overlap/determinism/tile cap/group collapsing, VDF parsing,
@@ -255,6 +256,31 @@ PASS
 
 Raw: [verification/e2e-release.txt](verification/e2e-release.txt)
 
+### 6.1 Permanent delete with typed confirmation
+
+```powershell
+.\scripts\e2e.ps1 -Release -SkipBuild -Permanent -Out docs\screenshots\permanent
+```
+
+The modal switched to **Delete permanently**, typed `DELETE`, enabled the red confirm
+button and removed both files. The actions log recorded:
+
+```
+...	Permanent delete	real	ok	3145728	...\bundle.zip	Permanent delete: done
+...	Permanent delete	real	ok	5242880	...\holiday.mp4	Permanent delete: done
+```
+
+`Files before=6 after=4`. Screenshot:
+[permanent/delete-permanent-confirm.png](screenshots/permanent/delete-permanent-confirm.png).
+
+Raw: [verification/e2e-permanent.txt](verification/e2e-permanent.txt)
+
+### 6.2 Dry-run and protected paths
+
+Core tests cover dry-run (no filesystem change), protected paths (refused even in dry-run),
+read-only clearing, exact blocking subpath and junction safety. The Settings screen exposes
+the dry-run switch, the user protected-path list and an **Open actions log** action.
+
 ## 7. Screenshots
 
 ### Demo data (rich 233 GB reference scenario)
@@ -297,7 +323,10 @@ collapses each project into a single labeled tile.
 
 ## 8. Safety checks
 
-- Recycle Bin only: `trash::delete` per item; no permanent-delete code path.
+- Recycle Bin default: `trash::delete` per item; permanent delete is opt-in and requires a
+  typed `DELETE`.
+- Protected paths (rules + user list), dry-run and the actions log are enforced in the core
+  action layer.
 - Scan root protection in the UI and in `plan_deletions`.
 - Overlapping selections are deduplicated before any filesystem call.
 - Paths are resolved from the tree and checked with `path_is_under(root, path)`.
@@ -325,4 +354,4 @@ collapses each project into a single labeled tile.
 - The installer/bundle is not built; the deliverable is a portable executable.
 - The portable executable is unsigned; Windows SmartScreen may show a warning on first run.
 - Very large scans (multi-million entries) use proportional RAM.
-- No permanent-delete mode, by design.
+- Permanent delete is irreversible; use the dry-run switch to preview a batch first.

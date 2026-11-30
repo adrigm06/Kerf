@@ -612,33 +612,57 @@ function requestDeleteSelection(): void {
   if (document.querySelector('.modal-overlay') || state.scanning) return;
   const items = selection.list();
   if (items.length === 0) return;
-  openDeleteModal(items, async () => {
-    try {
-      const result = await api.deleteItems(items.map((item) => item.id));
-      selection.clear();
+  openDeleteModal(items, {
+    dryRun: state.settings.dryRun,
+    onConfirm: async (mode) => {
       try {
-        await refreshAfterMutation();
+        const result = await api.deleteItems(
+          items.map((item) => item.id),
+          mode,
+          state.settings.dryRun,
+        );
+        if (result.dryRun) {
+          showToast({
+            kind: 'info',
+            title: `Dry run: ${formatBytes(result.freed)} would be freed`,
+            message: `${items.length} ${items.length === 1 ? 'item was' : 'items were'} not touched.`,
+          });
+        } else {
+          selection.clear();
+          try {
+            await refreshAfterMutation();
+          } catch (error) {
+            showToast({
+              kind: 'error',
+              title: 'Could not refresh the view',
+              message: api.errorMessage(error),
+            });
+          }
+          if (result.deleted.length > 0) {
+            const permanent = mode === 'permanent';
+            showToast({
+              kind: 'success',
+              title: `Freed ${formatBytes(result.freed)}`,
+              message: `${result.deleted.length} ${
+                result.deleted.length === 1 ? 'item was' : 'items were'
+              } ${permanent ? 'permanently deleted' : 'moved to the Recycle Bin'}.`,
+            });
+          }
+        }
+        if (result.failures.length > 0) {
+          showToast({
+            kind: 'error',
+            title: `${result.failures.length} ${
+              result.failures.length === 1 ? 'item was' : 'items were'
+            } not removed`,
+            message: result.failures[0]?.error ?? 'The item may be locked or already gone.',
+          });
+        }
       } catch (error) {
-        showToast({ kind: 'error', title: 'Could not refresh the view', message: api.errorMessage(error) });
+        showToast({ kind: 'error', title: 'Deletion failed', message: api.errorMessage(error) });
+        throw error;
       }
-      if (result.deleted.length > 0) {
-        showToast({
-          kind: 'success',
-          title: `Freed ${formatBytes(result.freed)}`,
-          message: `${result.deleted.length} ${result.deleted.length === 1 ? 'item was' : 'items were'} moved to the Recycle Bin.`,
-        });
-      }
-      if (result.failures.length > 0) {
-        showToast({
-          kind: 'error',
-          title: `${result.failures.length} ${result.failures.length === 1 ? 'item was' : 'items were'} not removed`,
-          message: result.failures[0]?.error ?? 'The item may be locked or already gone.',
-        });
-      }
-    } catch (error) {
-      showToast({ kind: 'error', title: 'Deletion failed', message: api.errorMessage(error) });
-      throw error;
-    }
+    },
   });
 }
 
@@ -950,6 +974,48 @@ async function openRulesFolder(): Promise<void> {
   }
 }
 
+async function addProtectedPathFlow(): Promise<void> {
+  try {
+    const path = await api.pickFolder();
+    if (!path) return;
+    state.settings = await api.addProtectedPath(path);
+    renderCurrentView();
+    showToast({ title: 'Path protected', message: 'Deletions under this path are now blocked.' });
+  } catch (error) {
+    showToast({
+      kind: 'error',
+      title: 'Could not protect the folder',
+      message: api.errorMessage(error),
+    });
+  }
+}
+
+async function removeProtectedPathFlow(path: string): Promise<void> {
+  try {
+    state.settings = await api.removeProtectedPath(path);
+    renderCurrentView();
+    showToast({ title: 'Protection removed', message: middleTruncate(path, 64) });
+  } catch (error) {
+    showToast({
+      kind: 'error',
+      title: 'Could not remove the protection',
+      message: api.errorMessage(error),
+    });
+  }
+}
+
+async function openActionsLog(): Promise<void> {
+  try {
+    await api.openActionsLog();
+  } catch (error) {
+    showToast({
+      kind: 'error',
+      title: 'Could not open the actions log',
+      message: api.errorMessage(error),
+    });
+  }
+}
+
 function scanPrimary(): void {
   if (state.scanning) return;
   const path = state.overview?.summary.root ?? defaultScanPath();
@@ -1042,6 +1108,17 @@ function handleAction(action: string, element: HTMLElement): void {
       break;
     case 'reload-rules':
       void loadRulesInfo(true);
+      break;
+    case 'add-protected-path':
+      void addProtectedPathFlow();
+      break;
+    case 'remove-protected-path': {
+      const path = element.dataset.path;
+      if (path) void removeProtectedPathFlow(path);
+      break;
+    }
+    case 'open-actions-log':
+      void openActionsLog();
       break;
     case 'scan-primary':
       scanPrimary();
@@ -1160,7 +1237,14 @@ function handleAction(action: string, element: HTMLElement): void {
     }
     case 'toggle-setting': {
       const setting = element.dataset.setting;
-      if (setting !== 'gentle' && setting !== 'grouping' && setting !== 'dedupeHardlinks') break;
+      if (
+        setting !== 'gentle' &&
+        setting !== 'grouping' &&
+        setting !== 'dedupeHardlinks' &&
+        setting !== 'dryRun'
+      ) {
+        break;
+      }
       const next = !state.settings[setting];
       state.settings[setting] = next;
       element.classList.toggle('is-on', next);
