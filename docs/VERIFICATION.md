@@ -27,7 +27,7 @@ RAM   32 GB
 npm run build
 ```
 
-Result: `tsc --noEmit` clean, Vite built 43 modules. Bundle: 270.28 kB JS (77.00 kB
+Result: `tsc --noEmit` clean, Vite built 43 modules. Bundle: 270.34 kB JS (77.03 kB
 gzip), 92.46 kB CSS (16.70 kB gzip), local Inter fonts. Raw output:
 [verification/frontend-build.txt](verification/frontend-build.txt)
 
