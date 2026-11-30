@@ -63,16 +63,17 @@ A real 110k-file Steam library restored from a 1.98 MB snapshot (no rescan):
 
 ## Verified
 
-- **39** core tests and **8** backend tests pass (`cargo test --workspace`).
+- **65** core tests and **8** backend tests pass (`cargo test --workspace`).
 - The release executable was driven end-to-end through WebView2 DevTools: UI scan, custom
   group add/remove, two-file multi-select (8 MB to free), delete confirmation, Recycle Bin
-  move, file count 6 → 4. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
+  move, file count 7 → 5, plus cleanup/apps views and a live Spanish/English switch. See
+  [docs/VERIFICATION.md](docs/VERIFICATION.md).
 - Real scans: 19,341 files / 8.78 GB in **70 ms** (System32, warm cache); 110,052 files /
   675 GB in **273 ms** with 27 Steam games detected; a real 20 GB projects folder
   collapsed into 4 project tiles.
 - A 110k-file / 675 GB tree is a **1.98 MB** snapshot and restores on startup without a
   rescan (`docs/screenshots/snapshot-overview.png`).
-- Release size: **5.9 MB** (plus the system WebView2 runtime).
+- Release size: **7.46 MB** (plus the system WebView2 runtime).
 - `cargo fmt --check` and `cargo clippy --workspace --all-targets` are clean.
 
 ## Requirements

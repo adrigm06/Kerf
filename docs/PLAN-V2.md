@@ -196,6 +196,8 @@ Commit: `feat(ui): add Spanish and English localization`.
 
 ## Phase 7 — Verification & release
 
+**Status:** complete (2026-11-30)
+
 - Run `cargo fmt`, `clippy --workspace --all-targets`, `cargo test --workspace`,
   `npm run build`.
 - Run `scripts/smoke.ps1`, `scripts/e2e.ps1 -Release`, plus new E2E checks for permanent
@@ -213,7 +215,7 @@ feat(core): measure allocated size and deduplicate hard links
 feat: add protected paths, dry-run and permanent delete
 feat: add cleanup suggestions view
 feat: add installed apps view
-feat(ui): add Spanish and English localization
+feat: add Spanish and English interface
 docs: verify v2 release
 ```
 
@@ -226,7 +228,7 @@ docs: verify v2 release
 | Rules break built-in behavior | Layer overrides on top of defaults; tests for both |
 | Cleanup unsafe suggestions | Conservative rules, risk levels, no auto-select, Recycle Bin default |
 | Registry uninstall command injection | Only execute strings read from the Uninstall key after showing them; explicit confirm |
-| Localization misses strings | Typed dictionary + a grep check for hardcoded UI copy before commit |
+| Localization misses strings | English-source-key dictionary + E2E language switch + grep check for hardcoded UI copy |
 | Feature creep | One phase/commit at a time; no phase starts until the previous one is green |
 
 ## Non-goals (v2)

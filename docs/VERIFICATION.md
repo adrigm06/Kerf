@@ -23,8 +23,8 @@ RAM   32 GB
 npm run build
 ```
 
-Result: `tsc --noEmit` clean, Vite built 33 modules. Bundle: 141.95 kB JS (40.95 kB
-gzip), 67.52 kB CSS (12.78 kB gzip), local Inter fonts. Raw output:
+Result: `tsc --noEmit` clean, Vite built 38 modules. Bundle: 205.00 kB JS (58.97 kB
+gzip), 79.55 kB CSS (14.56 kB gzip), local Inter fonts. Raw output:
 [verification/frontend-build.txt](verification/frontend-build.txt)
 
 ### Release executable
@@ -33,7 +33,7 @@ gzip), 67.52 kB CSS (12.78 kB gzip), local Inter fonts. Raw output:
 npx tauri build --no-bundle
 ```
 
-Result: `target\release\disk-manager.exe`, **5.9 MB**, built from the final source.
+Result: `target\release\disk-manager.exe`, **7.46 MB**, built from the final source.
 The documented build script (which runs the same `npx tauri build --no-bundle` plus the
 frontend build and copy step) is recorded in
 [verification/build-script.txt](verification/build-script.txt).
@@ -44,7 +44,7 @@ The documented build script was also run end-to-end:
 .\scripts\build.ps1 -SkipInstall
 ```
 
-It produced `release\DiskManager.exe` (5.9 MB) or `release\DiskManager-new.exe` when the
+It produced `release\DiskManager.exe` (7.46 MB) or `release\DiskManager-new.exe` when the
 previous executable is running. Raw: [verification/build-script.txt](verification/build-script.txt)
 
 A portable copy is in `release\DiskManager.exe` (requires the WebView2 runtime, which is
@@ -254,7 +254,9 @@ Result:
 [e2e] selected second {"id":"1","label":"Select bundle.zip"}
 [e2e] selection bar "2 items selected\n-\n8 MB to free\nClear\nMove to Recycle Bin"
 [e2e] delete flow completed
-Files before=6 after=4 (two moved to Recycle Bin)
+[e2e] screenshot docs\screenshots\settings-es.png
+[e2e] screenshot docs\screenshots\delete-confirm-es.png
+Files before=7 after=5 (two moved to Recycle Bin)
 PASS
 ```
 
@@ -355,7 +357,7 @@ collapses each project into a single labeled tile.
   spinning disk is slower; worker count and gentle mode are configurable.
 - Treemap payloads are capped at 12,000 tiles / 6 px² minimum area; the UI never receives
   the full tree.
-- The release executable is **5.9 MB** plus the system WebView2 runtime.
+- The release executable is **7.46 MB** plus the system WebView2 runtime.
 - Idle CPU is zero: the UI only polls during a scan.
 
 ## 10. Known limitations

@@ -1,0 +1,8 @@
+== Disk Manager smoke test ==
+Building CLI...
+Fixture: D:\Temp\TEMP\diskmanager-smoke-582744a669b74c169f9467ec1b8ac035
+  bytes      6819840
+  files      5
+  categories 12
+  svg        2.4 KB
+PASS

@@ -84,9 +84,9 @@ instance).
 ## Current state
 
 - v1.1: fast Win32 enumeration, Steam ACF names, snapshots/auto-restore, Choose folder,
-  Recycle Bin cleanup, 39 core + 8 backend tests.
-- v2 plan: user rules, allocated size/hardlinks/cloud, protected paths/dry-run/log/permanent
-  delete, Cleanup tab, Apps tab, Spanish/English UI.
+  Recycle Bin cleanup.
+- v2 complete: user rules, allocated size/hardlinks, protected paths/dry-run/log/permanent
+  delete, Cleanup tab, Apps tab, Spanish/English UI. 65 core + 8 backend tests.
 
 ## Useful conventions
 
