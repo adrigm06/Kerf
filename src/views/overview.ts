@@ -141,9 +141,14 @@ function diskCard(overview: Overview): string {
       <span>${formatBytes(free)} free</span>
       <span class="disk-fs">NTFS</span>
     </div>
-    <button type="button" class="btn btn-secondary disk-scan" data-action="scan-again">
-      ${icon('rotate-cw', { size: 14 })}<span>Scan again</span>
-    </button>
+    <div class="disk-actions">
+      <button type="button" class="btn btn-secondary disk-scan" data-action="scan-again">
+        ${icon('rotate-cw', { size: 14 })}<span>Scan again</span>
+      </button>
+      <button type="button" class="btn btn-quiet disk-change" data-action="scan-folder">
+        ${icon('folder-open', { size: 14 })}<span>Choose folder</span>
+      </button>
+    </div>
   </div>`;
 }
 
