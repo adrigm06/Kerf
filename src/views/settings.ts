@@ -1,7 +1,7 @@
 import { escapeHtml, formatBytes } from '../format';
 import { icon } from '../icons';
 import { state } from '../state';
-import type { Settings } from '../types';
+import type { AiConfigPublic, AiModel, Settings } from '../types';
 
 function autoThreads(): number {
   const cores = typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || 8 : 8;
@@ -37,6 +37,104 @@ function customGroups(): string {
       )
       .join('')}
   </ul>`;
+}
+
+function aiModelOptions(ai: AiConfigPublic): string {
+  if (ai.models.length === 0) {
+    return `<option value="">${ai.hasKey ? 'Load models to choose one' : 'Save a key to load models'}</option>`;
+  }
+  const groups: { provider: string; label: string }[] = [
+    { provider: 'opencode', label: 'OpenCode' },
+    { provider: 'opencode-go', label: 'OpenCode Go' },
+  ];
+  const current = ai.model && ai.modelProvider ? `${ai.modelProvider}::${ai.model}` : '';
+  const options = groups
+    .map((group) => {
+      const models = ai.models.filter((model) => model.provider === group.provider);
+      if (models.length === 0) return '';
+      return `<optgroup label="${escapeHtml(group.label)}">
+        ${models
+          .map(
+            (model: AiModel) =>
+              `<option value="${escapeHtml(`${model.provider}::${model.id}`)}" ${current === `${model.provider}::${model.id}` ? 'selected' : ''}>${escapeHtml(model.name)}</option>`,
+          )
+          .join('')}
+      </optgroup>`;
+    })
+    .join('');
+  const currentMissing =
+    current && !ai.models.some((model) => `${model.provider}::${model.id}` === current)
+      ? `<option value="${escapeHtml(current)}" selected>${escapeHtml(ai.model ?? '')} (current)</option>`
+      : '';
+  return `<option value="">Select a model</option>${currentMissing}${options}`;
+}
+
+function aiCard(): string {
+  const ai: AiConfigPublic = state.ai ?? {
+    enabled: false,
+    consent: false,
+    hasKey: false,
+    keyHint: null,
+    model: null,
+    modelProvider: null,
+    redactPaths: true,
+    models: [],
+  };
+  const canEnable = ai.hasKey && ai.consent && Boolean(ai.model);
+  const busy = state.aiBusy;
+  const status = state.aiStatus ?? (ai.enabled ? 'Ready' : 'Off');
+  const keyPlaceholder = ai.hasKey ? `Key saved · ${ai.keyHint ?? '••••'}` : 'oc_sk_...';
+  return `<section class="settings-card ai-card" aria-labelledby="ai-settings-title">
+    <div class="settings-card-head">
+      <span class="settings-card-icon ai-icon">${icon('sparkles', { size: 16 })}</span>
+      <div class="settings-card-head-copy">
+        <h2 class="settings-card-title" id="ai-settings-title">AI assistant</h2>
+        <p class="settings-card-sub">Ask OpenCode what a file is and whether it is safe to remove. Optional and off by default.</p>
+      </div>
+      <button type="button" class="switch${ai.enabled ? ' is-on' : ''}" role="switch" aria-checked="${ai.enabled}" aria-label="Enable the AI assistant" data-action="toggle-ai-enabled" ${canEnable || ai.enabled ? '' : 'disabled'} title="${canEnable || ai.enabled ? 'Enable or disable the AI assistant' : 'Add a key, confirm the notice and select a model first'}"><span class="switch-knob"></span></button>
+    </div>
+
+    <div class="ai-grid">
+      <div class="ai-field">
+        <label class="setting-title" for="ai-api-key">OpenCode API key</label>
+        <div class="ai-input-row">
+          <input id="ai-api-key" class="text-input" type="password" placeholder="${escapeHtml(keyPlaceholder)}" autocomplete="off" spellcheck="false" ${busy ? 'disabled' : ''} />
+          <button type="button" class="btn btn-sm btn-secondary" data-action="ai-save-key" ${busy ? 'disabled' : ''}>Save key</button>
+          ${ai.hasKey ? `<button type="button" class="icon-btn bordered danger" data-action="ai-clear-key" aria-label="Remove the OpenCode API key" title="Remove key" ${busy ? 'disabled' : ''}>${icon('x', { size: 13 })}</button>` : ''}
+        </div>
+        <p class="setting-desc">Stored in Windows Credential Manager, never in settings.json or the page.</p>
+      </div>
+
+      <div class="ai-field">
+        <label class="setting-title" for="ai-model">Model</label>
+        <div class="ai-input-row">
+          <select id="ai-model" class="select-input" ${ai.models.length === 0 || busy ? 'disabled' : ''}>
+            ${aiModelOptions(ai)}
+          </select>
+          <button type="button" class="btn btn-sm btn-secondary" data-action="ai-refresh-models" ${!ai.hasKey || busy ? 'disabled' : ''}>${icon('rotate-cw', { size: 13 })}<span>Load models</span></button>
+        </div>
+        <p class="setting-desc">Only paid chat models are listed. Free-tier models only work inside OpenCode.</p>
+      </div>
+
+      <div class="ai-field ai-consent">
+        <label class="ai-check">
+          <input type="checkbox" id="ai-consent" ${ai.consent ? 'checked' : ''} ${busy ? 'disabled' : ''} />
+          <span>I understand that file metadata (name, path, size, category and local risk notes) is sent to OpenCode when I ask a question.</span>
+        </label>
+        <label class="ai-check">
+          <input type="checkbox" id="ai-redact" ${ai.redactPaths ? 'checked' : ''} ${busy ? 'disabled' : ''} />
+          <span>Redact my Windows user name from paths before sending them.</span>
+        </label>
+      </div>
+
+      <div class="ai-actions">
+        <button type="button" class="btn btn-sm btn-secondary" data-action="ai-test" ${!ai.hasKey || !ai.model || busy ? 'disabled' : ''}>${icon('sparkles', { size: 13 })}<span>Test connection</span></button>
+        <span class="ai-status" id="ai-status" role="status" aria-live="polite">${escapeHtml(status)}</span>
+      </div>
+    </div>
+
+    <div class="ai-privacy-note">${icon('shield-check', { size: 13 })}<span>The AI is advisory. Local safety rules can raise the risk level but never lower it, and the app still only moves items to the Recycle Bin.</span></div>
+  </section>`;
 }
 
 export function renderSettings(): string {
@@ -117,10 +215,11 @@ export function renderSettings(): string {
         <div class="settings-col">
           <section class="info-card privacy-card" aria-labelledby="privacy-title">
             <span class="info-card-icon">${icon('shield-check', { size: 18 })}</span>
-            <h2 class="info-card-title" id="privacy-title">Everything stays local.</h2>
-            <p class="info-card-copy">Disk Manager reads the filesystem directly on this machine. There is no cloud sync, no account and no telemetry.</p>
+            <h2 class="info-card-title" id="privacy-title">Local by default.</h2>
+            <p class="info-card-copy">Disk Manager reads the filesystem directly on this machine. The optional AI assistant is the only feature that can send data, and only file metadata to OpenCode when you ask.</p>
             <div class="info-rows">
-              <div class="info-row"><span>Network access</span><strong>None</strong></div>
+              <div class="info-row"><span>Network access</span><strong>Off unless AI is on</strong></div>
+              <div class="info-row"><span>AI provider</span><strong>OpenCode (optional)</strong></div>
               <div class="info-row"><span>Telemetry</span><strong>Off</strong></div>
               <div class="info-row"><span>Settings file</span><strong class="mono-small">%APPDATA%\\DiskManager</strong></div>
             </div>
@@ -140,14 +239,16 @@ export function renderSettings(): string {
           <section class="info-card about-card">
             <div class="info-card-icon">${icon('hard-drive', { size: 18 })}</div>
             <h2 class="info-card-title">Disk Manager</h2>
-            <p class="info-card-copy">v0.1.0 · local-only Windows disk explorer</p>
+            <p class="info-card-copy">v0.1.0 · local-first Windows disk explorer</p>
             <div class="info-rows">
               <div class="info-row"><span>Runtime</span><strong>${state.demo ? 'Browser demo' : 'Tauri 2'}</strong></div>
+              <div class="info-row"><span>AI</span><strong>${state.ai?.enabled ? 'Enabled' : 'Optional'}</strong></div>
               <div class="info-row"><span>Last root</span><strong class="mono-small" title="${escapeHtml(cfg.lastRoot ?? '')}">${escapeHtml(cfg.lastRoot ?? '—')}</strong></div>
             </div>
           </section>
         </div>
       </div>
+      ${aiCard()}
     </div>
   </section>`;
 }

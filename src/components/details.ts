@@ -10,6 +10,7 @@ import {
   relativeTime,
 } from '../format';
 import { icon } from '../icons';
+import { state } from '../state';
 import { selection } from '../store';
 import type { GroupItem, GroupKind, Overview, SelectableItem } from '../types';
 import { genericPreviewArt, imagePreview } from './art';
@@ -20,6 +21,40 @@ interface DetailsOptions {
   overview: Overview | null;
   groups: GroupItem[];
   variant: 'overview' | 'files';
+}
+
+function aiAskMarkup(item: SelectableItem): string {
+  const ai = state.ai;
+  const ready = Boolean(ai?.enabled && ai.hasKey && ai.model);
+  const reason = !ai
+    ? 'Loading AI settings…'
+    : !ai.enabled
+      ? 'The AI assistant is off.'
+      : !ai.hasKey
+        ? 'Add your OpenCode API key in Settings.'
+        : !ai.model
+          ? 'Select an OpenCode model in Settings.'
+          : 'Only file metadata is sent. Contents are never read.';
+  return `<div class="ai-ask">
+    <div class="ai-ask-head">
+      <span class="ai-ask-icon">${icon('sparkles', { size: 14 })}</span>
+      <span>Ask AI</span>
+      <span class="ai-ask-ready${ready ? ' is-ready' : ''}">${ready ? 'Ready' : 'Setup needed'}</span>
+    </div>
+    <p class="ai-ask-note">${escapeHtml(reason)}</p>
+    ${
+      ready
+        ? `<div class="ai-ask-actions">
+            <button type="button" class="btn btn-sm btn-secondary" data-action="ai-explain" data-id="${item.id}">${icon('info', { size: 13 })}<span>Explain</span></button>
+            <button type="button" class="btn btn-sm btn-secondary" data-action="ai-delete-advice" data-id="${item.id}">${icon('shield-check', { size: 13 })}<span>Can I delete it?</span></button>
+          </div>
+          <div class="ai-ask-form">
+            <input class="text-input" name="ai-question" type="text" placeholder="Ask about this item…" aria-label="Ask the AI about ${escapeHtml(item.name)}" />
+            <button type="button" class="btn btn-sm btn-primary" data-action="ai-custom" data-id="${item.id}">Ask</button>
+          </div>`
+        : `<button type="button" class="btn btn-sm btn-secondary full" data-action="open-settings">${icon('settings', { size: 13 })}<span>Configure AI</span></button>`
+    }
+  </div>`;
 }
 
 function selectedItemMarkup(item: SelectableItem): string {
@@ -83,6 +118,7 @@ function selectedItemMarkup(item: SelectableItem): string {
         ${icon('trash', { size: 14 })}
       </button>
     </div>
+    ${aiAskMarkup(item)}
     ${item.kind === 'dir' ? `<button type="button" class="details-map-link" data-action="open-map-node" data-id="${item.id}">${icon('map', { size: 13 })}<span>Open in map</span></button>` : ''}
   </div>`;
 }

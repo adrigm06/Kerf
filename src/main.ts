@@ -5,6 +5,7 @@ import './styles/files.css';
 import './styles/folders.css';
 import './styles/map.css';
 import './styles/settings.css';
+import './styles/ai.css';
 import './styles/states.css';
 
 import * as api from './api';
@@ -26,6 +27,9 @@ import {
   state,
 } from './state';
 import type {
+  AiConfigInput,
+  AiConfigPublic,
+  AiMode,
   Category,
   FolderFilter,
   ScanStatus,
@@ -33,6 +37,7 @@ import type {
   SortKey,
   ViewName,
 } from './types';
+import { failAiModal, openAiModal, resolveAiModal } from './ui/ai-modal';
 import { openDeleteModal } from './ui/modal';
 import { showToast } from './ui/toast';
 import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
@@ -93,7 +98,7 @@ app.innerHTML = `<div class="app-shell">
         <span class="hint-sep">·</span>
         <span><kbd>Del</kbd> delete</span>
       </div>
-      <div class="footer-version">v0.1.0 <span class="hint-sep">·</span> local only</div>
+      <div class="footer-version">v0.1.0 <span class="hint-sep">·</span> local-first</div>
     </div>
   </footer>
 </div>
@@ -529,6 +534,179 @@ function scheduleSettingsSave(delay = 220): void {
       showToast({ kind: 'error', title: 'Settings not saved', message: api.errorMessage(error) });
     }
   }, delay);
+}
+
+/* ------------------------------------------------------------------ */
+/* AI assistant                                                        */
+/* ------------------------------------------------------------------ */
+
+function aiInputFromState(overrides: Partial<AiConfigInput> = {}): AiConfigInput {
+  const ai = state.ai;
+  return {
+    enabled: ai?.enabled ?? false,
+    consent: ai?.consent ?? false,
+    model: ai?.model ?? null,
+    modelProvider: ai?.modelProvider ?? null,
+    redactPaths: ai?.redactPaths ?? true,
+    ...overrides,
+  };
+}
+
+async function saveAiSettings(
+  input: AiConfigInput,
+  options: { toast?: boolean } = {},
+): Promise<AiConfigPublic | null> {
+  state.aiBusy = true;
+  renderCurrentView();
+  try {
+    const ai = await api.saveAiConfig(input);
+    state.ai = ai;
+    state.aiStatus = ai.enabled ? 'Ready' : 'Off';
+    if (options.toast) showToast({ title: 'AI settings saved' });
+    return ai;
+  } catch (error) {
+    showToast({ kind: 'error', title: 'AI settings not saved', message: api.errorMessage(error) });
+    return null;
+  } finally {
+    state.aiBusy = false;
+    renderCurrentView();
+  }
+}
+
+async function refreshAiModels(): Promise<void> {
+  if (!state.ai?.hasKey) {
+    showToast({ kind: 'info', title: 'API key required', message: 'Save your OpenCode API key first.' });
+    return;
+  }
+  state.aiBusy = true;
+  state.aiStatus = 'Loading models…';
+  renderCurrentView();
+  try {
+    const models = await api.listAiModels();
+    if (state.ai) state.ai = { ...state.ai, models };
+    state.aiStatus = `${models.length} models loaded`;
+    showToast({ title: 'Models loaded', message: `${models.length} paid chat models available.` });
+  } catch (error) {
+    state.aiStatus = null;
+    showToast({ kind: 'error', title: 'Could not load models', message: api.errorMessage(error) });
+  } finally {
+    state.aiBusy = false;
+    renderCurrentView();
+  }
+}
+
+async function saveAiKey(): Promise<void> {
+  const input = document.getElementById('ai-api-key') as HTMLInputElement | null;
+  const key = input?.value.trim() ?? '';
+  if (!key && !state.ai?.hasKey) {
+    showToast({ kind: 'error', title: 'API key required', message: 'Paste your OpenCode API key first.' });
+    return;
+  }
+  const saved = await saveAiSettings(aiInputFromState({ apiKey: key || null }), { toast: true });
+  if (saved?.hasKey && saved.models.length === 0) {
+    await refreshAiModels();
+  }
+}
+
+async function clearAiKeyFlow(): Promise<void> {
+  state.aiBusy = true;
+  renderCurrentView();
+  try {
+    state.ai = await api.clearAiKey();
+    state.aiStatus = 'Key removed';
+    showToast({ title: 'API key removed', message: 'The AI assistant is off.' });
+  } catch (error) {
+    showToast({ kind: 'error', title: 'Could not remove the API key', message: api.errorMessage(error) });
+  } finally {
+    state.aiBusy = false;
+    renderCurrentView();
+  }
+}
+
+async function testAiConnectionFlow(): Promise<void> {
+  state.aiBusy = true;
+  state.aiStatus = 'Testing…';
+  renderCurrentView();
+  try {
+    const result = await api.testAiConnection();
+    state.aiStatus = result.ok ? `Connected · ${result.model} · ${result.latencyMs} ms` : result.message;
+    showToast({
+      kind: result.ok ? 'success' : 'error',
+      title: result.ok ? 'AI connection works' : 'AI connection failed',
+      message: result.message,
+    });
+  } catch (error) {
+    state.aiStatus = null;
+    showToast({ kind: 'error', title: 'AI connection failed', message: api.errorMessage(error) });
+  } finally {
+    state.aiBusy = false;
+    renderCurrentView();
+  }
+}
+
+async function toggleAiEnabled(): Promise<void> {
+  const next = !(state.ai?.enabled ?? false);
+  if (next && !state.ai?.consent) {
+    showToast({
+      kind: 'info',
+      title: 'Confirm the privacy notice',
+      message: 'Tick the notice in the AI card before enabling the assistant.',
+    });
+    return;
+  }
+  if (next && !state.ai?.hasKey) {
+    showToast({ kind: 'info', title: 'API key required', message: 'Save your OpenCode API key first.' });
+    return;
+  }
+  if (next && !state.ai?.model) {
+    showToast({ kind: 'info', title: 'Select a model', message: 'Load the model list and choose one first.' });
+    return;
+  }
+  await saveAiSettings(aiInputFromState({ enabled: next }));
+}
+
+async function toggleAiConsent(consent: boolean): Promise<void> {
+  await saveAiSettings(
+    aiInputFromState({ consent, enabled: consent ? (state.ai?.enabled ?? false) : false }),
+  );
+}
+
+async function handleAiModelChange(value: string): Promise<void> {
+  const separator = value.indexOf('::');
+  if (separator <= 0) return;
+  const provider = value.slice(0, separator);
+  const model = value.slice(separator + 2);
+  if (!model) return;
+  await saveAiSettings(aiInputFromState({ model, modelProvider: provider }));
+}
+
+async function askAiFlow(id: number, mode: AiMode, question?: string): Promise<void> {
+  const item = resolveSelectable(id);
+  if (!item || document.querySelector('.modal-overlay')) return;
+  const ai = state.ai;
+  if (!ai?.enabled) {
+    showToast({
+      kind: 'info',
+      title: 'AI assistant is off',
+      message: 'Enable it in Settings and add your OpenCode API key.',
+    });
+    return;
+  }
+  if (!ai.hasKey) {
+    showToast({ kind: 'info', title: 'API key required', message: 'Add your OpenCode API key in Settings.' });
+    return;
+  }
+  if (!ai.model) {
+    showToast({ kind: 'info', title: 'Select a model', message: 'Choose an OpenCode model in Settings first.' });
+    return;
+  }
+  openAiModal(item, mode);
+  try {
+    const answer = await api.askAi({ nodeId: id, question: question?.trim() || null, mode });
+    resolveAiModal(answer);
+  } catch (error) {
+    failAiModal(api.errorMessage(error));
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1121,6 +1299,35 @@ function handleAction(action: string, element: HTMLElement): void {
       scheduleSettingsSave(120);
       break;
     }
+    case 'toggle-ai-enabled':
+      void toggleAiEnabled();
+      break;
+    case 'ai-save-key':
+      void saveAiKey();
+      break;
+    case 'ai-refresh-models':
+      void refreshAiModels();
+      break;
+    case 'ai-clear-key':
+      void clearAiKeyFlow();
+      break;
+    case 'ai-test':
+      void testAiConnectionFlow();
+      break;
+    case 'ai-explain':
+      void askAiFlow(Number(element.dataset.id), 'explain');
+      break;
+    case 'ai-delete-advice':
+      void askAiFlow(Number(element.dataset.id), 'delete_advice');
+      break;
+    case 'ai-custom': {
+      const wrap = element.closest('.ai-ask');
+      const input = wrap?.querySelector<HTMLInputElement>('input[name="ai-question"]');
+      const question = input?.value.trim() ?? '';
+      if (question) void askAiFlow(Number(element.dataset.id), 'custom', question);
+      else input?.focus();
+      break;
+    }
     case 'files-clear-search': {
       state.filesQuery = '';
       const input = document.getElementById('files-search') as HTMLInputElement | null;
@@ -1178,15 +1385,25 @@ document.addEventListener('click', (event) => {
 
 document.addEventListener('change', (event) => {
   const target = event.target;
-  if (!(target instanceof HTMLSelectElement)) return;
-  if (target.id === 'files-category') {
-    state.filesCategory = target.value as Category | 'all';
-    if (filesTimer) window.clearTimeout(filesTimer);
-    void loadFiles();
-  } else if (target.id === 'files-sort') {
-    state.filesSort = target.value as SortKey;
-    sortFiles();
-    refreshFilesResults();
+  if (target instanceof HTMLSelectElement) {
+    if (target.id === 'files-category') {
+      state.filesCategory = target.value as Category | 'all';
+      if (filesTimer) window.clearTimeout(filesTimer);
+      void loadFiles();
+    } else if (target.id === 'files-sort') {
+      state.filesSort = target.value as SortKey;
+      sortFiles();
+      refreshFilesResults();
+    } else if (target.id === 'ai-model') {
+      void handleAiModelChange(target.value);
+    }
+    return;
+  }
+  if (target instanceof HTMLInputElement) {
+    if (target.id === 'ai-consent') void toggleAiConsent(target.checked);
+    else if (target.id === 'ai-redact') {
+      void saveAiSettings(aiInputFromState({ redactPaths: target.checked }));
+    }
   }
 });
 
@@ -1357,9 +1574,14 @@ async function init(): Promise<void> {
 
   try {
     if (wantsDemo && demoEnvironment) api.seedDemoData();
-    const [drives, settings] = await Promise.all([api.listDrives(), api.getSettings()]);
+    const [drives, settings, ai] = await Promise.all([
+      api.listDrives(),
+      api.getSettings(),
+      api.getAiConfig().catch(() => null),
+    ]);
     state.drives = drives;
     state.settings = settings;
+    state.ai = ai;
 
     const overview = await api.getOverview();
     state.overview = overview;
