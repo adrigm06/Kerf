@@ -1510,6 +1510,19 @@ document.addEventListener('keydown', (event) => {
     return;
   }
 
+  if (
+    event.key === 'Enter' &&
+    target instanceof HTMLInputElement &&
+    target.name === 'ai-question'
+  ) {
+    event.preventDefault();
+    target
+      .closest('.ai-ask')
+      ?.querySelector<HTMLButtonElement>('[data-action="ai-custom"]')
+      ?.click();
+    return;
+  }
+
   if (typing) return;
 
   if (event.key === 'Delete' && selection.count > 0) {
