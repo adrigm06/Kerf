@@ -184,7 +184,12 @@ function healthLabel(status: HealthStatus): string {
 function diskHealthMarkup(): string {
   const report = state.diskHealth;
   const status = healthStatusOf(report);
-  const disk = report?.disks[0];
+  const disks = report?.disks ?? [];
+  const disk = disks.length
+    ? disks.reduce((worst, current) =>
+        HEALTH_SEVERITY[current.status] > HEALTH_SEVERITY[worst.status] ? current : worst,
+      )
+    : undefined;
   const loading = state.diskHealthLoading && !state.diskHealthLoaded;
 
   if (loading) {
