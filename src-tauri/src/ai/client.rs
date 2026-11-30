@@ -366,4 +366,51 @@ mod tests {
         let message = friendly_error(401, r#"{"error":{"message":"bad key"}}"#);
         assert!(message.contains("rejected the API key"));
     }
+
+    #[test]
+    fn chat_reaches_a_local_openai_compatible_server() {
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut buffer = [0u8; 4096];
+            let read = stream.read(&mut buffer).unwrap_or(0);
+            let request = String::from_utf8_lossy(&buffer[..read]).into_owned();
+            let body = r#"{"choices":[{"message":{"content":"hello from mock"}}]}"#;
+            let response = format!(
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                body.len(),
+                body
+            );
+            stream.write_all(response.as_bytes()).unwrap();
+            request
+        });
+
+        let client = reqwest::Client::new();
+        let base_url = format!("http://127.0.0.1:{}/v1", addr.port());
+        let target = ChatTarget {
+            kind: ProviderKind::OpenAiCompatible,
+            base_url: &base_url,
+            auth: AuthKind::None,
+            key: None,
+            model: "mock-model",
+            model_plan: None,
+        };
+        let result = tauri::async_runtime::block_on(chat(
+            &client,
+            &target,
+            "ses_test",
+            vec![ChatMessage {
+                role: "user".to_string(),
+                content: "hi".to_string(),
+            }],
+            Some(8),
+        ));
+        let request = server.join().unwrap();
+        assert!(request.contains("POST /v1/chat/completions"));
+        assert_eq!(result.unwrap(), "hello from mock");
+    }
 }
