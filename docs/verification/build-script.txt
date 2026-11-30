@@ -20,8 +20,8 @@ computing gzip size...
 [2mdist/[22m[32massets/inter-latin-ext-wght-normal-DO1Apj_S.woff2     [39m[1m[2m 85.07 kB[22m[1m[22m
 [2mdist/[22m[35massets/index-LxayKg5X.css                             [39m[1m[2m 92.46 kB[22m[1m[22m[2m │ gzip: 16.70 kB[22m
 [2mdist/[22m[36massets/core-BUhCcD2K.js                               [39m[1m[2m  2.70 kB[22m[1m[22m[2m │ gzip:  1.11 kB[22m
-[2mdist/[22m[36massets/index-il59Ogeg.js                              [39m[1m[2m265.61 kB[22m[1m[22m[2m │ gzip: 75.51 kB[22m
-[32m✓ built in 697ms[39m
+[2mdist/[22m[36massets/index-B2gMky7P.js                              [39m[1m[2m270.28 kB[22m[1m[22m[2m │ gzip: 77.00 kB[22m
+[32m✓ built in 625ms[39m
 Building Tauri executable (release)...
         Info Looking up installed tauri packages to check mismatched versions...
      Running beforeBuildCommand `npm run build`
@@ -44,10 +44,11 @@ computing gzip size...
 [2mdist/[22m[32massets/inter-latin-ext-wght-normal-DO1Apj_S.woff2     [39m[1m[2m 85.07 kB[22m[1m[22m
 [2mdist/[22m[35massets/index-LxayKg5X.css                             [39m[1m[2m 92.46 kB[22m[1m[22m[2m │ gzip: 16.70 kB[22m
 [2mdist/[22m[36massets/core-BUhCcD2K.js                               [39m[1m[2m  2.70 kB[22m[1m[22m[2m │ gzip:  1.11 kB[22m
-[2mdist/[22m[36massets/index-il59Ogeg.js                              [39m[1m[2m265.61 kB[22m[1m[22m[2m │ gzip: 75.51 kB[22m
-[32m✓ built in 689ms[39m
+[2mdist/[22m[36massets/index-B2gMky7P.js                              [39m[1m[2m270.28 kB[22m[1m[22m[2m │ gzip: 77.00 kB[22m
+[32m✓ built in 653ms[39m
+   Compiling kerf-core v0.1.0 (F:\AAAProgramacion\TESTS\DiskManager\crates\kerf-core)
    Compiling kerf v0.1.0 (F:\AAAProgramacion\TESTS\DiskManager\src-tauri)
-    Finished `release` profile [optimized] target(s) in 2m 36s
+    Finished `release` profile [optimized] target(s) in 2m 54s
        Built application at: F:\AAAProgramacion\TESTS\DiskManager\target\release\kerf.exe
 
 Done: F:\AAAProgramacion\TESTS\DiskManager\release\Kerf.exe (8.94 MB)

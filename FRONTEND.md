@@ -119,7 +119,8 @@ group add/remove, selection, Recycle Bin deletion). See `docs/VERIFICATION.md` a
   `files-selection.png`, `delete-confirm.png`, `after-delete.png`, `folders.png`,
   `map.png`, `disk-health.png`, `settings.png`, `snapshot-overview.png`). Spanish captures (`es-overview.png`,
   `es-files.png`, `es-folders.png`, `es-map.png`, `es-cleanup.png`, `es-apps.png`,
-  `es-settings.png`, `delete-confirm-es.png`) document the localized UI. Chrome/WebView2
+  `disk-health-es.png`, `es-settings.png`, `delete-confirm-es.png`) document the localized
+  UI. Chrome/WebView2
   reported a 1.33× device pixel ratio, so the PNG pixel dimensions are larger; the CSS
   layout is 1440×900.
 

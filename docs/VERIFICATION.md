@@ -27,7 +27,7 @@ RAM   32 GB
 npm run build
 ```
 
-Result: `tsc --noEmit` clean, Vite built 43 modules. Bundle: 265.58 kB JS (75.49 kB
+Result: `tsc --noEmit` clean, Vite built 43 modules. Bundle: 270.28 kB JS (77.00 kB
 gzip), 92.46 kB CSS (16.70 kB gzip), local Inter fonts. Raw output:
 [verification/frontend-build.txt](verification/frontend-build.txt)
 
@@ -339,7 +339,8 @@ with a Steam game folder. These screenshots prove the backend integration, not m
 | ![Selection](screenshots/files-selection.png) | ![Delete confirmation](screenshots/delete-confirm.png) |
 | ![After delete](screenshots/after-delete.png) | ![Folders](screenshots/folders.png) |
 | ![Map](screenshots/map.png) | ![Cleanup](screenshots/cleanup.png) |
-| ![Apps](screenshots/apps.png) | ![Settings](screenshots/settings.png) |
+| ![Apps](screenshots/apps.png) | ![Disk health](screenshots/disk-health.png) |
+| ![Settings](screenshots/settings.png) | |
 
 ### Spanish UI
 
@@ -348,6 +349,7 @@ with a Steam game folder. These screenshots prove the backend integration, not m
 | ![Resumen](screenshots/es-overview.png) | ![Archivos](screenshots/es-files.png) |
 | ![Carpetas](screenshots/es-folders.png) | ![Mapa](screenshots/es-map.png) |
 | ![Limpieza](screenshots/es-cleanup.png) | ![Aplicaciones](screenshots/es-apps.png) |
+| ![Salud del disco](screenshots/disk-health-es.png) | ![Ajustes](screenshots/es-settings.png) |
 | ![Ajustes](screenshots/es-settings.png) | ![Confirmación en español](screenshots/delete-confirm-es.png) |
 
 ### Real project scan (release app)

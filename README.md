@@ -72,8 +72,8 @@ A real 110k-file Steam library restored from a 1.98 MB snapshot (no rescan):
 - **100** core tests and **38** backend tests pass (`cargo test --workspace`).
 - The release executable was driven end-to-end through WebView2 DevTools: UI scan, custom
   group add/remove, two-file multi-select (8 MB to free), delete confirmation, Recycle Bin
-  move, file count 7 → 5, plus cleanup/apps views and a live Spanish/English switch. See
-  [docs/VERIFICATION.md](docs/VERIFICATION.md).
+  move, file count 7 → 5, plus cleanup/apps views, the real disk-health card and SMART modal,
+  and a live Spanish/English switch. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
 - Real scans: 19,341 files / 8.78 GB in **70 ms** (System32, warm cache); 110,052 files /
   675 GB in **273 ms** with 27 Steam games detected; a real 20 GB projects folder
   collapsed into 4 project tiles.
