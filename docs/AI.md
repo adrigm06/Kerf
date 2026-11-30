@@ -38,8 +38,9 @@ Requests use `Authorization: Bearer <key>` and `x-opencode-session: ses_...`.
    and `GET https://opencode.ai/inference/go/v1/models` (OpenAI list shape).
 
 Models with a `type` other than `chat` are dropped (a missing `type` is treated as `chat`).
-Models whose id ends in `-free` are filtered out: free-tier chat models only work inside
-OpenCode, and other clients receive HTTP 403.
+Models whose id ends in `-free`, and zero-priced pay-as-you-go models such as Big Pickle, are
+filtered out: free-tier chat models only work inside OpenCode, and other clients receive HTTP
+403. Zero-priced Go models are kept because their cost is included in the subscription.
 
 The list is cached in `ai.json` with a `modelsFetchedAt` timestamp and returned to the UI as
 `AiConfigPublic.models`. The selected model's provider chooses the chat endpoint.
@@ -137,9 +138,9 @@ towards more caution.
 
 Answers are cached in memory for the lifetime of the process, bounded to 128 entries and
 evicted in insertion order. The key includes the prompt version, model, provider, mode,
-question, path, size, modified time and local risk level. A repeated identical request
-returns the cached answer with `cached: true`. The cache is not persisted and is cleared
-when the configuration or key changes.
+question, path, size, modified time, local risk level and the full metadata context. A
+repeated identical request returns the cached answer with `cached: true`. The cache is not
+persisted and is cleared when the configuration or key changes.
 
 ## Privacy
 
