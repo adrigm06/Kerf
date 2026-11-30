@@ -228,7 +228,7 @@ fn scan_dir(id: NodeId, path: &Path, progress: &ScanProgress, gentle: bool) -> D
 
     if gentle {
         let n = progress.dirs.load(Ordering::Relaxed);
-        if n % 128 == 0 {
+        if n.is_multiple_of(128) {
             std::thread::sleep(Duration::from_millis(1));
         }
     }
