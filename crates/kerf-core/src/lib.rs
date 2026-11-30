@@ -7,6 +7,9 @@ pub mod actions;
 pub mod apps;
 pub mod category;
 pub mod cleanup;
+pub mod disk_health;
+#[cfg(windows)]
+pub mod disk_health_win;
 pub mod export;
 pub mod format;
 pub mod groups;
