@@ -41,7 +41,7 @@ import type {
   ViewName,
 } from './types';
 import { failAiModal, openAiModal, resolveAiModal } from './ui/ai-modal';
-import { openDeleteModal } from './ui/modal';
+import { openConfirmModal, openDeleteModal } from './ui/modal';
 import { openProviderModal } from './ui/provider-modal';
 import { showToast } from './ui/toast';
 import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
@@ -848,26 +848,23 @@ function openEditProviderFlow(): void {
   });
 }
 
-async function deleteAiProviderFlow(): Promise<void> {
+function deleteAiProviderFlow(): void {
   const provider = currentAiProvider();
   const ai = state.ai;
   if (!provider || !ai || ai.providers.length <= 1) return;
-  const confirmed = window.confirm(
-    `Remove ${provider.name}? Its saved API key will be deleted.`,
-  );
-  if (!confirmed) return;
-  state.aiBusy = true;
-  renderCurrentView();
-  try {
-    state.ai = await api.deleteAiProvider(provider.id);
-    state.aiStatus = 'Provider removed';
-    showToast({ title: 'Provider removed', message: provider.name });
-  } catch (error) {
-    showToast({ kind: 'error', title: 'Could not remove the provider', message: api.errorMessage(error) });
-  } finally {
-    state.aiBusy = false;
-    renderCurrentView();
-  }
+  openConfirmModal({
+    title: `Remove ${provider.name}?`,
+    message:
+      'Its saved API key will be deleted. If it is the active provider, the assistant will switch to another one.',
+    confirmLabel: 'Remove provider',
+    danger: true,
+    onConfirm: async () => {
+      state.ai = await api.deleteAiProvider(provider.id);
+      state.aiStatus = 'Provider removed';
+      showToast({ title: 'Provider removed', message: provider.name });
+      renderCurrentView();
+    },
+  });
 }
 
 async function askAiFlow(id: number, mode: AiMode, question?: string): Promise<void> {
@@ -1524,7 +1521,7 @@ function handleAction(action: string, element: HTMLElement): void {
       openEditProviderFlow();
       break;
     case 'ai-delete-provider':
-      void deleteAiProviderFlow();
+      deleteAiProviderFlow();
       break;
     case 'ai-save-manual-model':
       void saveAiManualModel();
