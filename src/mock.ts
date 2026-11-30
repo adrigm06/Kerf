@@ -649,7 +649,7 @@ function loadSettings(): Settings {
 let settings = loadSettings();
 
 const AI_MODELS: AiModel[] = [
-  { id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash', provider: 'opencode', context: 128_000, free: true },
+  { id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash', provider: 'opencode', context: 128_000, free: false },
   { id: 'glm-5.3', name: 'GLM-5.3', provider: 'opencode', context: 200_000, free: false },
   { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', provider: 'opencode', context: 200_000, free: false },
   { id: 'kimi-k3', name: 'Kimi K3', provider: 'opencode', context: 256_000, free: false },

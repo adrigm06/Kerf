@@ -208,12 +208,13 @@ fn parse_console_models(value: &Value) -> Vec<AiModel> {
                 .get("limit")
                 .and_then(|limit| limit.get("context"))
                 .and_then(Value::as_u64);
+            let free = id.ends_with("-free") || (provider_id == "opencode" && is_zero_cost(entry));
             models.push(AiModel {
                 id: id.clone(),
                 name,
                 provider: provider_id.clone(),
                 context,
-                free: id.ends_with("-free"),
+                free,
             });
         }
     }
@@ -246,10 +247,26 @@ fn parse_inference_models(value: &Value, provider: &str) -> Vec<AiModel> {
                 name,
                 provider: provider.to_string(),
                 context,
-                free: id.ends_with("-free"),
+                free: id.ends_with("-free") || (provider == "opencode" && is_zero_cost(entry)),
             })
         })
         .collect()
+}
+
+/// Free-tier chat models are only usable inside OpenCode. Most carry a `-free`
+/// suffix, but stealth models such as Big Pickle are free without it, so the
+/// public pay-as-you-go catalog also flags zero-priced models.
+fn is_zero_cost(entry: &Value) -> bool {
+    let text = entry.get("cost").and_then(|cost| cost.get("text"));
+    let input = text
+        .and_then(|text| text.get("input"))
+        .and_then(|input| input.get("price"))
+        .and_then(Value::as_f64);
+    let output = text
+        .and_then(|text| text.get("output"))
+        .and_then(|output| output.get("price"))
+        .and_then(Value::as_f64);
+    matches!((input, output), (Some(input), Some(output)) if input == 0.0 && output == 0.0)
 }
 
 #[cfg(test)]
@@ -264,13 +281,14 @@ mod tests {
                 "id": "opencode",
                 "models": {
                     "glm-5.3": { "type": "chat", "name": "GLM 5.3", "limit": { "context": 200000 } },
+                    "big-pickle": { "type": "chat", "name": "Big Pickle", "cost": { "text": { "input": { "price": 0 }, "output": { "price": 0 } } } },
                     "text-embedding-3-small": { "type": "embedding", "name": "Embed" }
                 }
             },
             "opencode-go": {
                 "id": "opencode-go",
                 "models": {
-                    "deepseek-v4.1-flash": { "type": "chat", "name": "DeepSeek V4.1 Flash" }
+                    "deepseek-v4.1-flash": { "type": "chat", "name": "DeepSeek V4.1 Flash", "cost": { "text": { "input": { "price": 0 }, "output": { "price": 0 } } } }
                 }
             },
             "console-openai": {
@@ -279,11 +297,19 @@ mod tests {
             }
         });
         let models = parse_console_models(&value);
-        assert_eq!(models.len(), 2);
+        assert_eq!(models.len(), 3);
         assert!(models.iter().any(|model| model.provider == "opencode-go"));
         assert!(!models
             .iter()
             .any(|model| model.id == "text-embedding-3-small"));
+        assert!(models
+            .iter()
+            .find(|model| model.id == "big-pickle")
+            .is_some_and(|model| model.free));
+        assert!(models
+            .iter()
+            .find(|model| model.id == "deepseek-v4.1-flash")
+            .is_some_and(|model| !model.free));
     }
 
     #[test]
@@ -292,12 +318,17 @@ mod tests {
             "object": "list",
             "data": [
                 { "id": "glm-5.3", "type": "chat", "name": "GLM 5.3", "limit": { "context": 200000 } },
+                { "id": "big-pickle", "type": "chat", "name": "Big Pickle", "cost": { "text": { "input": { "price": 0 }, "output": { "price": 0 } } } },
                 { "id": "some-embedding", "type": "embedding", "name": "Embedding" }
             ]
         });
         let models = parse_inference_models(&value, "opencode");
-        assert_eq!(models.len(), 1);
+        assert_eq!(models.len(), 2);
         assert_eq!(models[0].id, "glm-5.3");
         assert_eq!(models[0].context, Some(200000));
+        assert!(models
+            .iter()
+            .find(|model| model.id == "big-pickle")
+            .is_some_and(|model| model.free));
     }
 }
