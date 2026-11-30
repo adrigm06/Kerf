@@ -165,6 +165,56 @@ interface Settings {
   customGroups: string[];
   lastRoot: string | null;
 }
+
+type AiVerdict = 'safe' | 'caution' | 'risky' | 'unknown';
+type AiMode = 'explain' | 'delete_advice' | 'custom';
+
+interface AiModel {
+  id: string;
+  name: string;
+  provider: string;        // 'opencode' (pay-as-you-go) | 'opencode-go'
+  context: number | null;  // token limit when reported
+  free: boolean;
+}
+
+interface AiConfigPublic {
+  enabled: boolean;
+  consent: boolean;
+  hasKey: boolean;
+  keyHint: string | null;  // masked, e.g. "oc_sk_…abcd"
+  model: string | null;
+  modelProvider: string | null;
+  redactPaths: boolean;
+  models: AiModel[];
+}
+
+interface AiConfigInput {
+  enabled: boolean;
+  consent: boolean;
+  model: string | null;
+  modelProvider: string | null;
+  redactPaths: boolean;
+  apiKey?: string | null;  // write-only; never returned
+}
+
+interface AiAnswer {
+  verdict: AiVerdict;
+  confidence: number;      // 0..1
+  purpose: string;
+  explanation: string;
+  evidence: string[];
+  suggestedAction: string;
+  model: string;
+  cached: boolean;
+  localRisk: AiVerdict;
+}
+
+interface AiTestResult {
+  ok: boolean;
+  model: string;
+  latencyMs: number;
+  message: string;
+}
 ```
 
 ## Commands
@@ -189,6 +239,12 @@ interface Settings {
 | `add_custom_group` | `{ path }` | `GroupItem[]` |
 | `remove_custom_group` | `{ path }` | `GroupItem[]` |
 | `export_svg` | `{ focus, width, height, grouping }` | `string \| null` |
+| `get_ai_config` | — | `AiConfigPublic` |
+| `save_ai_config` | `{ input: AiConfigInput }` | `AiConfigPublic` |
+| `clear_ai_key` | — | `AiConfigPublic` |
+| `list_ai_models` | — | `AiModel[]` |
+| `test_ai_connection` | — | `AiTestResult` |
+| `ask_ai` | `{ nodeId, question?, mode }` | `AiAnswer` |
 
 ## Frontend behaviour
 

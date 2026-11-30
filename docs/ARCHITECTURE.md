@@ -12,7 +12,8 @@
 ┌───────────────┴─────────────────────────────────▼───────────────────┐
 │ src-tauri (Rust, single process)                                    │
 │  commands.rs  DTO boundary, validation, Explorer/Recycle Bin        │
-│  state.rs     RwLock<Tree>, ScanJob, Settings                       │
+│  ai/          OpenCode client, key store, prompt, risk gate         │
+│  state.rs     RwLock<Tree>, ScanJob, Settings, AiState              │
 │  lib.rs       command registration                                  │
 └───────────────▲─────────────────────────────────────────────────────┘
                 │ library calls
@@ -30,7 +31,7 @@
 
 The core crate has no UI, Tauri or platform-specific UI dependency. It is exercised by
 `disk-cli` and by unit/integration tests. The Tauri layer is a thin adapter: it owns the
-tree, validates ids and paths, and exposes JSON DTOs.
+tree, validates ids and paths, exposes JSON DTOs, and contains the opt-in AI client.
 
 ## 2. Tree arena
 
@@ -175,6 +176,7 @@ Inner {
   settings: Mutex<Settings>,
   settings_path: PathBuf,
   delete_lock: Mutex<()>,
+  ai: AiState,
 }
 ```
 
@@ -187,6 +189,8 @@ Inner {
 - `delete_items` resolves and deduplicates paths, protects the scan root, moves each item
   to the Recycle Bin, then removes successful subtrees from the arena. Partial failures
   are returned per item.
+- `AiState` owns the AI configuration, key lookup, reqwest client, in-memory answer cache
+  and OpenCode session id. Answer requests are rejected while the assistant is disabled.
 
 ### Settings
 
@@ -216,15 +220,55 @@ Inner {
 
 ## 9. Security and safety
 
-- No network calls, telemetry, elevation or background services.
+- Local by default: no telemetry, elevation or background services. The app makes no
+  automatic network calls; only the optional AI features contact OpenCode, on explicit
+  user actions (load models, test the connection or ask a question).
+- The AI assistant is opt-in and off by default. Enabling it requires a saved OpenCode API
+  key, a selected model and explicit consent; it sends file metadata to OpenCode only when
+  the user asks.
+- AI requests never include file contents. Paths can be redacted, and the key is stored in
+  Windows Credential Manager, never sent to the frontend, written to `settings.json` or
+  logged.
+- AI answers are advisory. Local risk rules are authoritative: the final verdict cannot be
+  safer than the local level. The app never auto-deletes and still only moves items to the
+  Recycle Bin.
 - Deletions go to the Recycle Bin only.
 - The scan root is protected in the UI and re-validated in Rust.
 - Paths are resolved from the tree, not from user input, and checked against the scan
   root before deletion.
 - Reparse points are never followed, preventing scans from escaping the selected root.
-- Asset protocol is enabled for local image previews; no remote origins.
+- Asset protocol is enabled for local image previews; the webview loads no remote origins.
 
-## 10. Performance budget
+## 10. AI assistant
+
+Optional and off by default. With it disabled the scanning, grouping and deletion paths are
+unchanged and no automatic network calls are made. All HTTP is performed by Rust
+(`reqwest`); the webview never calls OpenCode and never receives the API key.
+
+`src-tauri/src/ai/`:
+
+| Module | Responsibility |
+| --- | --- |
+| `config.rs` | `AiConfig`, `AiConfigInput`, `AiConfigPublic` and `AiModel`; reads/writes `%APPDATA%\DiskManager\ai.json`; sanitizes providers; requires consent and a key before enabling. |
+| `key_store.rs` | Stores the OpenCode key in Windows Credential Manager through `keyring`; produces the masked `keyHint`. |
+| `client.rs` | `reqwest` chat client: pay-as-you-go and Go endpoints, bearer auth, `x-opencode-session`, non-streaming requests and actionable HTTP errors. |
+| `models.rs` | Model-list discovery (console first, inference fallback), chat/free filtering and the connection test. |
+| `context.rs` | Builds the metadata-only JSON payload and optional `C:\Users\<user>` path redaction. |
+| `prompt.rs` | Versioned system and user prompts with the strict JSON answer schema. |
+| `parse.rs` | Tolerant JSON/fenced/plain-text parsing and the local safety clamp. |
+| `cache.rs` | In-memory 128-entry answer cache keyed by prompt version, model, provider, mode, question, path, size, modified time and local risk. |
+
+`crates/disk-core/src/risk.rs` is the local risk engine: pure, deterministic for a given
+input (the recency rule reads the current clock), with no filesystem I/O. It returns `safe`,
+`caution`, `risky` or `unknown` from Windows/Program Files/AppData/Temp paths, system files,
+extensions, smart groups, recency, installers and caches. It has 24 unit tests.
+
+The final verdict is never more optimistic than the local assessment: local `risky` forces
+`risky`, and a local `unknown` item cannot receive a bare `safe` verdict. The assistant is
+advisory; it never deletes anything and cannot bypass the Recycle Bin flow. See
+[AI.md](AI.md) for setup, payload details and the answer schema.
+
+## 11. Performance budget
 
 | Operation | Budget | Notes |
 | --- | --- | --- |
@@ -235,7 +279,7 @@ Inner {
 | Search 1M names | < 200 ms | Rust substring scan, debounced in UI |
 | Idle CPU | 0% | no polling when not scanning |
 
-## 11. Known limitations
+## 12. Known limitations
 
 - Logical sizes, not allocated/compressed sizes.
 - Reparse points are skipped (no double counting, but junction targets are not scanned).
@@ -243,3 +287,6 @@ Inner {
 - Recycle Bin availability depends on the volume; network/removable volumes may reject it.
 - The tree is held in memory; multi-million-entry scans use more RAM.
 - The SVG export uses a single label line per container (no text wrapping).
+- AI answers are metadata-only guesses and can be wrong; they are advisory only.
+- The AI assistant has no streaming or history; free-tier models are unavailable outside
+  OpenCode, and usage is billed by OpenCode to the user's account.

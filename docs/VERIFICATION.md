@@ -265,7 +265,7 @@ real development projects and rendered each as one element:
 - A deletion cannot start while a scan is running; a scan cannot start while a deletion
   is in progress.
 - Reparse points are skipped by the scanner (27 skipped in the Steam library scan).
-- No network access, telemetry or elevation.
+- No network access unless the optional AI assistant is enabled; no telemetry or elevation.
 
 ## 9. Performance notes
 

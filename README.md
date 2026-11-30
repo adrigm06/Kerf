@@ -25,7 +25,10 @@ telemetry, no background service.
   deletion with per-item results and root protection.
 - **Fast and quiet** — parallel scanner, below-normal priority workers, cancellable,
   no idle CPU, compact IPC payloads and a 12k-tile cap.
-- **Local only** — settings in `%APPDATA%\DiskManager`, no network calls.
+- **Optional AI assistant** — off by default; asks OpenCode to explain an item or assess
+  whether it is safe to remove, using file metadata only.
+- **Local by default** — settings in `%APPDATA%\DiskManager`; no background network calls.
+  The optional AI assistant contacts OpenCode only on explicit actions.
 
 ## Screenshots
 
@@ -43,7 +46,7 @@ shown in [docs/VERIFICATION.md](docs/VERIFICATION.md#7-screenshots). Screenshots
 
 ## Verified
 
-- **30** core tests and **8** backend tests pass (`cargo test --workspace`).
+- **63** core tests and **27** backend tests pass (`cargo test --workspace`).
 - The release executable was driven end-to-end through WebView2 DevTools: UI scan, custom
   group add/remove, two-file multi-select (8 MB to free), delete confirmation, Recycle Bin
   move, file count 6 → 4. See [docs/VERIFICATION.md](docs/VERIFICATION.md).
@@ -57,7 +60,7 @@ shown in [docs/VERIFICATION.md](docs/VERIFICATION.md#7-screenshots). Screenshots
 
 - Windows 10/11 x64
 - WebView2 runtime (preinstalled on current Windows; the installer can bootstrap it)
-- For development: Rust 1.82+, Node.js 20+, Visual Studio Build Tools (C++)
+- For development: Rust 1.92+, Node.js 20+, Visual Studio Build Tools (C++)
 
 ## Build
 
@@ -132,11 +135,20 @@ cargo run -p disk-cli -- scan "F:\Projects" --threads 8 --gentle
 - Paths are resolved from the scanned tree and re-checked against the root in Rust.
 - Reparse points/junctions are skipped, so a scan cannot escape the selected folder.
 
+## AI assistant
+
+The optional AI assistant explains a file or folder and gives removal advice. It is off by
+default and requires an OpenCode Console API key stored in Windows Credential Manager. Only
+file metadata is sent — never file contents — and only when you ask. Local risk rules are
+authoritative: the AI can raise a risk level but never lower it, and the app still only moves
+items to the Recycle Bin. See [docs/AI.md](docs/AI.md).
+
 ## Architecture
 
 - [docs/PLAN.md](docs/PLAN.md) — product and phased development plan.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — modules, data model, algorithms, safety.
 - [docs/GROUPING.md](docs/GROUPING.md) — every smart-group rule and how to add one.
+- [docs/AI.md](docs/AI.md) — optional AI assistant: setup, privacy and safety model.
 - [docs/API.md](docs/API.md) — UI ⇄ backend contract.
 - [docs/VERIFICATION.md](docs/VERIFICATION.md) — commands, test output and screenshots.
 
@@ -145,9 +157,9 @@ cargo run -p disk-cli -- scan "F:\Projects" --threads 8 --gentle
 ```
 crates/disk-core/     scanner, arena, categories, groups, treemap, SVG
 crates/disk-cli/      headless report + SVG export
-src-tauri/            Tauri commands, state, settings, Recycle Bin
+src-tauri/            Tauri commands, state, settings, Recycle Bin, AI client
 src/                  TypeScript UI (Overview, Files, Folders, Map, Settings)
-docs/                 plan, architecture, grouping, API, verification
+docs/                 plan, architecture, grouping, AI, API, verification
 scripts/              build and smoke test
 ```
 
@@ -157,6 +169,11 @@ scripts/              build and smoke test
 - Reparse points are skipped rather than followed.
 - Recycle Bin availability depends on the volume (network shares may reject it).
 - Very large scans (multi-million entries) use proportional RAM.
+- AI answers are metadata-only guesses and can be wrong; they are advisory, not a safety
+  guarantee.
+- The AI assistant has no streaming, history or local-model support; free-tier models only
+  work inside OpenCode, and usage is billed by OpenCode to your account.
+- The Recycle Bin is finite; moving items does not guarantee immediate space reclamation.
 - The portable executable is unsigned; Windows SmartScreen may show a warning on first run.
 - No permanent-delete mode by design.
 
