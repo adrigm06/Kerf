@@ -774,7 +774,7 @@ async function refreshAiModels(providerId?: string): Promise<void> {
     return;
   }
   state.aiBusy = true;
-  state.aiStatus = 'Loading models…';
+  state.aiStatus = t('Loading models…');
   renderCurrentView();
   try {
     const models = await api.listAiModels(id);
@@ -829,7 +829,7 @@ async function clearAiKeyFlow(): Promise<void> {
   renderCurrentView();
   try {
     state.ai = await api.clearAiKey(provider.id);
-    state.aiStatus = 'Key removed';
+    state.aiStatus = t('Key removed');
     showToast({
       title: t('API key removed'),
       message: t('{provider} is no longer ready.', { provider: provider.name }),
@@ -846,7 +846,7 @@ async function testAiConnectionFlow(): Promise<void> {
   const provider = currentAiProvider();
   if (!provider) return;
   state.aiBusy = true;
-  state.aiStatus = 'Testing…';
+  state.aiStatus = t('Testing…');
   renderCurrentView();
   try {
     const result = await api.testAiConnection(provider.id);
@@ -919,7 +919,7 @@ async function selectAiProvider(providerId: string): Promise<void> {
   );
   const enabled = Boolean(ai.enabled && ready);
   await saveAiSettings(aiInputFromState({ activeProvider: providerId, enabled }));
-  if (enabled) state.aiStatus = `Ready · ${next.name}`;
+  if (enabled) state.aiStatus = t('Ready · {provider}', { provider: next.name });
 }
 
 async function handleAiModelChange(value: string): Promise<void> {

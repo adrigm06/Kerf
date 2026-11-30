@@ -1,5 +1,6 @@
 import { escapeHtml } from '../format';
 import { icon } from '../icons';
+import { t } from '../i18n';
 import type { AiAuthKind, AiProvider, AiProviderInput, AiProviderKind } from '../types';
 
 interface ProviderPreset {
@@ -157,61 +158,61 @@ export function openProviderModal(options: {
       <div class="modal-head">
         <span class="modal-icon ai-icon">${icon('sparkles', { size: 18 })}</span>
         <div class="ai-modal-heading">
-          <div class="eyebrow">${editing ? 'Edit provider' : 'Add provider'}</div>
-          <h2 id="provider-modal-title">${editing ? escapeHtml(editing.name) : 'Connect a model provider'}</h2>
+          <div class="eyebrow">${escapeHtml(t(editing ? 'Edit provider' : 'Add provider'))}</div>
+          <h2 id="provider-modal-title">${editing ? escapeHtml(editing.name) : escapeHtml(t('Connect a model provider'))}</h2>
         </div>
-        <button type="button" class="icon-btn modal-close" data-provider-cancel aria-label="Close">${icon('x', { size: 14 })}</button>
+        <button type="button" class="icon-btn modal-close" data-provider-cancel aria-label="${escapeHtml(t('Close'))}">${icon('x', { size: 14 })}</button>
       </div>
       <div class="modal-body">
         <div class="ai-form-grid">
           <label class="ai-form-field ai-form-wide">
-            <span>Preset</span>
+            <span>${escapeHtml(t('Preset'))}</span>
             <select id="provider-preset" class="select-input">
-              <option value="">${editing ? 'Keep current provider type' : 'Choose a preset…'}</option>
+              <option value="">${escapeHtml(t(editing ? 'Keep current provider type' : 'Choose a preset...'))}</option>
               ${PRESETS.map((preset) => {
                 const alreadyAdded =
                   !editing &&
                   preset.id === 'opencode' &&
                   options.existingIds?.includes('opencode');
-                return `<option value="${preset.id}" ${alreadyAdded ? 'disabled' : ''}>${escapeHtml(preset.label)}${alreadyAdded ? ' — already added, use Edit' : ''}</option>`;
+                return `<option value="${preset.id}" ${alreadyAdded ? 'disabled' : ''}>${escapeHtml(t(preset.label))}${alreadyAdded ? ` - ${escapeHtml(t('already added, use Edit'))}` : ''}</option>`;
               }).join('')}
             </select>
           </label>
           <label class="ai-form-field">
-            <span>Name</span>
-            <input id="provider-name" class="text-input" type="text" value="${escapeHtml(editing?.name ?? '')}" placeholder="My provider" />
+            <span>${escapeHtml(t('Name'))}</span>
+            <input id="provider-name" class="text-input" type="text" value="${escapeHtml(editing?.name ?? '')}" placeholder="${escapeHtml(t('My provider'))}" />
           </label>
           <label class="ai-form-field">
-            <span>Authentication</span>
+            <span>${escapeHtml(t('Authentication'))}</span>
             <select id="provider-auth" class="select-input">
-              <option value="bearer" ${editing?.auth === 'bearer' || !editing ? 'selected' : ''}>Bearer token</option>
-              <option value="api_key" ${editing?.auth === 'api_key' ? 'selected' : ''}>api-key header</option>
-              <option value="none" ${editing?.auth === 'none' ? 'selected' : ''}>No key (local)</option>
+              <option value="bearer" ${editing?.auth === 'bearer' || !editing ? 'selected' : ''}>${escapeHtml(t('Bearer token'))}</option>
+              <option value="api_key" ${editing?.auth === 'api_key' ? 'selected' : ''}>${escapeHtml(t('api-key header'))}</option>
+              <option value="none" ${editing?.auth === 'none' ? 'selected' : ''}>${escapeHtml(t('No key (local)'))}</option>
             </select>
           </label>
           <label class="ai-form-field ai-form-wide">
-            <span>Base URL</span>
+            <span>${escapeHtml(t('Base URL'))}</span>
             <input id="provider-base-url" class="text-input" type="text" value="${escapeHtml(editing?.baseUrl ?? '')}" placeholder="https://api.example.com/v1" spellcheck="false" />
           </label>
           <label class="ai-form-field ai-form-wide">
-            <span>API key ${editing?.hasKey ? '(leave blank to keep the saved key)' : '(optional for local providers)'}</span>
-            <input id="provider-key" class="text-input" type="password" autocomplete="off" spellcheck="false" placeholder="${editing?.hasKey ? `Key saved · ${escapeHtml(editing.keyHint ?? '••••')}` : 'Paste the API key'}" />
+            <span>${escapeHtml(t('API key'))} ${editing?.hasKey ? escapeHtml(t('(leave blank to keep the saved key)')) : escapeHtml(t('(optional for local providers)'))}</span>
+            <input id="provider-key" class="text-input" type="password" autocomplete="off" spellcheck="false" placeholder="${editing?.hasKey ? escapeHtml(t('Key saved · {hint}', { hint: editing.keyHint ?? '••••' })) : escapeHtml(t('Paste the API key'))}" />
           </label>
           <label class="ai-form-field ai-form-wide">
-            <span>Model (optional)</span>
-            <input id="provider-model" class="text-input" type="text" value="${escapeHtml(editing?.model ?? '')}" placeholder="e.g. gpt-4o-mini or llama3.1:8b" spellcheck="false" />
+            <span>${escapeHtml(t('Model (optional)'))}</span>
+            <input id="provider-model" class="text-input" type="text" value="${escapeHtml(editing?.model ?? '')}" placeholder="${escapeHtml(t('e.g. gpt-4o-mini or llama3.1:8b'))}" spellcheck="false" />
           </label>
           <label class="ai-check ai-form-wide">
             <input type="checkbox" id="provider-local" ${editing?.isLocal ? 'checked' : ''} />
-            <span>Local or LAN endpoint. Allows HTTP for localhost and private addresses; metadata stays on your network.</span>
+            <span>${escapeHtml(t('Local or LAN endpoint. Allows HTTP for localhost and private addresses; metadata stays on your network.'))}</span>
           </label>
         </div>
-        <p class="ai-modal-hint" id="provider-hint">${editing ? 'Update the endpoint, key or model for this provider.' : 'Pick a preset, then adjust the fields if needed.'}</p>
+        <p class="ai-modal-hint" id="provider-hint">${escapeHtml(editing ? t('Update the endpoint, key or model for this provider.') : t('Pick a preset, then adjust the fields if needed.'))}</p>
         <p class="ai-form-error" id="provider-error" hidden></p>
       </div>
       <div class="modal-actions">
-        <button type="button" class="btn btn-secondary" data-provider-cancel>Cancel</button>
-        <button type="button" class="btn btn-primary" data-provider-save>${editing ? 'Save changes' : 'Add provider'}</button>
+        <button type="button" class="btn btn-secondary" data-provider-cancel>${escapeHtml(t('Cancel'))}</button>
+        <button type="button" class="btn btn-primary" data-provider-save>${editing ? escapeHtml(t('Save changes')) : escapeHtml(t('Add provider'))}</button>
       </div>
     </div>
   </div>`;
@@ -268,7 +269,7 @@ export function openProviderModal(options: {
     baseInput.value = preset.baseUrl;
     authSelect.value = preset.auth;
     localInput.checked = preset.local;
-    hint.textContent = preset.hint;
+    hint.textContent = t(preset.hint);
     setKeyEnabled();
     setOpenCodeFields(preset.kind === 'open_code');
     clearError();
@@ -282,7 +283,7 @@ export function openProviderModal(options: {
   if (editing) {
     const current = PRESETS.find((preset) => preset.kind === editing.kind && preset.baseUrl === editing.baseUrl);
     if (current) presetSelect.value = current.id;
-    hint.textContent = current?.hint ?? 'Edit the endpoint, key or model for this provider.';
+    hint.textContent = current ? t(current.hint) : t('Edit the endpoint, key or model for this provider.');
     setOpenCodeFields(editing.kind === 'open_code');
   }
   setKeyEnabled();

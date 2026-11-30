@@ -710,6 +710,8 @@ const ES: Record<string, string> = {
   '{n} models loaded': '{n} modelos cargados',
   'Key removed': 'Clave eliminada',
   'Testing…': 'Probando…',
+  'Loading models…': 'Cargando modelos…',
+  'Ready · {provider}': 'Listo · {provider}',
   'Choose a model for {provider} in Settings.': 'Elige un modelo para {provider} en Ajustes.',
 
   /* Disk health */
@@ -789,6 +791,75 @@ const ES: Record<string, string> = {
   'Total host reads': 'Lecturas totales del host',
   'Free-fall sensor': 'Sensor de caída libre',
   'Vendor attribute': 'Atributo del fabricante',
+
+  /* AI answer modal */
+  'Safe to remove': 'Seguro de eliminar',
+  'Review before removing': 'Revisar antes de eliminar',
+  'Do not remove': 'No eliminar',
+  'Not enough context': 'Contexto insuficiente',
+  'Explain this item': 'Explicar este elemento',
+  'Can I delete this?': '¿Puedo borrar esto?',
+  'Question': 'Pregunta',
+  '{pct} confidence': '{pct} de confianza',
+  'No summary returned.': 'No se devolvió un resumen.',
+  'The model did not return an explanation.': 'El modelo no devolvió una explicación.',
+  'Evidence': 'Evidencia',
+  'Suggested action': 'Acción sugerida',
+  'Metadata only · contents not read': 'Solo metadatos · contenido no leído',
+  'Cached': 'En caché',
+  'Reading metadata and local risk signals…': 'Leyendo metadatos y señales de riesgo locales...',
+  'Only file metadata is sent. The file contents are never read.':
+    'Solo se envían metadatos. El contenido del archivo nunca se lee.',
+  'Could not get an answer': 'No se pudo obtener una respuesta',
+  'Check the API key, the selected model and your connection in Settings.':
+    'Revisa la clave API, el modelo seleccionado y la conexión en Ajustes.',
+
+  /* AI provider modal */
+  'Edit provider': 'Editar proveedor',
+  'Connect a model provider': 'Conectar un proveedor de modelos',
+  'Preset': 'Preajuste',
+  'Keep current provider type': 'Mantener el tipo actual',
+  'Choose a preset...': 'Elige un preajuste...',
+  'My provider': 'Mi proveedor',
+  'Authentication': 'Autenticación',
+  'No key (local)': 'Sin clave (local)',
+  'Base URL': 'URL base',
+  '(leave blank to keep the saved key)': '(déjalo vacío para conservar la clave)',
+  '(optional for local providers)': '(opcional para proveedores locales)',
+  'Model (optional)': 'Modelo (opcional)',
+  'e.g. gpt-4o-mini or llama3.1:8b': 'p. ej. gpt-4o-mini o llama3.1:8b',
+  'Local or LAN endpoint. Allows HTTP for localhost and private addresses; metadata stays on your network.':
+    'Endpoint local o de LAN. Permite HTTP en localhost y direcciones privadas; los metadatos se quedan en tu red.',
+  'Update the endpoint, key or model for this provider.':
+    'Actualiza el endpoint, la clave o el modelo de este proveedor.',
+  'Pick a preset, then adjust the fields if needed.':
+    'Elige un preajuste y ajusta los campos si hace falta.',
+  'Save changes': 'Guardar cambios',
+  'already added, use Edit': 'ya añadido, usa Editar',
+  'OpenCode (pay-as-you-go + Go)': 'OpenCode (pago por uso + Go)',
+  'OpenAI Codex / Responses': 'OpenAI Codex / Responses',
+  'Ollama (local)': 'Ollama (local)',
+  'LM Studio (local)': 'LM Studio (local)',
+  'Custom OpenAI-compatible': 'OpenAI-compatible personalizado',
+  'Uses the OpenCode Console API key. The model list includes both pay-as-you-go and Go models.':
+    'Usa la clave API de OpenCode Console. La lista incluye modelos de pago por uso y de Go.',
+  'Uses the OpenAI Chat Completions API with an OpenAI API key.':
+    'Usa la API Chat Completions de OpenAI con una clave API de OpenAI.',
+  'Uses the OpenAI Responses API. Requires an OpenAI API key; a ChatGPT/Codex subscription sign-in is not supported.':
+    'Usa la API Responses de OpenAI. Requiere una clave API; no se admite el inicio de sesión con suscripción ChatGPT/Codex.',
+  'One OpenRouter key gives access to many models, including Anthropic, Google and open-weight models.':
+    'Una clave de OpenRouter da acceso a muchos modelos, incluidos Anthropic, Google y modelos abiertos.',
+  'Uses the DeepSeek OpenAI-compatible API.': 'Usa la API compatible con OpenAI de DeepSeek.',
+  "Uses Groq's OpenAI-compatible endpoint for fast open-weight models.":
+    'Usa el endpoint compatible con OpenAI de Groq para modelos abiertos rápidos.',
+  "Uses Mistral's OpenAI-compatible API.": 'Usa la API compatible con OpenAI de Mistral.',
+  'Uses the xAI OpenAI-compatible API.': 'Usa la API compatible con OpenAI de xAI.',
+  'Local models. No API key and no metadata leaves this machine.':
+    'Modelos locales. Sin clave API y sin que los metadatos salgan del equipo.',
+  'Local models served by LM Studio. No API key and no metadata leaves this machine.':
+    'Modelos locales servidos por LM Studio. Sin clave API y sin que los metadatos salgan del equipo.',
+  'Any endpoint that implements GET /models and POST /chat/completions. Enter the base URL including /v1 if the provider needs it.':
+    'Cualquier endpoint que implemente GET /models y POST /chat/completions. Incluye /v1 en la URL base si el proveedor lo necesita.',
 };
 
 let language: Language = 'es';

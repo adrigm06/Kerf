@@ -1,5 +1,6 @@
 import { escapeHtml, formatBytes, formatPercent } from '../format';
 import { icon } from '../icons';
+import { t } from '../i18n';
 import type { AiAnswer, AiMode, AiVerdict, SelectableItem } from '../types';
 
 const VERDICT_LABEL: Record<AiVerdict, string> = {
@@ -37,22 +38,22 @@ function answerMarkup(answer: AiAnswer): string {
     : '';
   return `<div class="ai-answer">
     <div class="ai-verdict-row">
-      <span class="ai-verdict ai-verdict-${answer.verdict}">${icon(answer.verdict === 'risky' ? 'alert-triangle' : answer.verdict === 'safe' ? 'shield-check' : 'info', { size: 14 })}<span>${VERDICT_LABEL[answer.verdict]}</span></span>
-      <span class="ai-confidence">${formatPercent(answer.confidence, 0)} confidence</span>
+      <span class="ai-verdict ai-verdict-${answer.verdict}">${icon(answer.verdict === 'risky' ? 'alert-triangle' : answer.verdict === 'safe' ? 'shield-check' : 'info', { size: 14 })}<span>${escapeHtml(t(VERDICT_LABEL[answer.verdict]))}</span></span>
+      <span class="ai-confidence">${escapeHtml(t('{pct} confidence', { pct: formatPercent(answer.confidence, 0) }))}</span>
     </div>
     <div class="ai-confidence-track" aria-hidden="true"><span class="ai-confidence-fill ai-fill-${answer.verdict}" style="width:${confidence}%"></span></div>
-    <h3 class="ai-purpose">${escapeHtml(answer.purpose || 'No summary returned.')}</h3>
-    <p class="ai-explanation">${escapeHtml(answer.explanation || 'The model did not return an explanation.')}</p>
-    ${evidence ? `<div class="ai-evidence-block"><div class="ai-section-label">Evidence</div>${evidence}</div>` : ''}
+    <h3 class="ai-purpose">${escapeHtml(answer.purpose || t('No summary returned.'))}</h3>
+    <p class="ai-explanation">${escapeHtml(answer.explanation || t('The model did not return an explanation.'))}</p>
+    ${evidence ? `<div class="ai-evidence-block"><div class="ai-section-label">${escapeHtml(t('Evidence'))}</div>${evidence}</div>` : ''}
     ${
       answer.suggestedAction
-        ? `<div class="ai-suggestion"><span class="ai-section-label">Suggested action</span><p>${escapeHtml(answer.suggestedAction)}</p></div>`
+        ? `<div class="ai-suggestion"><span class="ai-section-label">${escapeHtml(t('Suggested action'))}</span><p>${escapeHtml(answer.suggestedAction)}</p></div>`
         : ''
     }
     <div class="ai-answer-meta">
       <span>${escapeHtml(source)}</span>
-      <span>Metadata only · contents not read</span>
-      ${answer.cached ? '<span>Cached</span>' : ''}
+      <span>${escapeHtml(t('Metadata only · contents not read'))}</span>
+      ${answer.cached ? `<span>${escapeHtml(t('Cached'))}</span>` : ''}
     </div>
   </div>`;
 }
@@ -72,21 +73,21 @@ export function openAiModal(item: SelectableItem, mode: AiMode): void {
       <div class="modal-head">
         <span class="modal-icon ai-icon">${icon('sparkles', { size: 18 })}</span>
         <div class="ai-modal-heading">
-          <div class="eyebrow">${escapeHtml(MODE_LABEL[mode])}</div>
+          <div class="eyebrow">${escapeHtml(t(MODE_LABEL[mode]))}</div>
           <h2 id="ai-modal-title">${escapeHtml(item.name)}</h2>
           <p class="ai-modal-subtitle" id="ai-modal-desc">${escapeHtml(item.path)} · ${formatBytes(item.size)}</p>
         </div>
-        <button type="button" class="icon-btn modal-close" data-ai-close aria-label="Close">${icon('x', { size: 14 })}</button>
+        <button type="button" class="icon-btn modal-close" data-ai-close aria-label="${escapeHtml(t('Close'))}">${icon('x', { size: 14 })}</button>
       </div>
       <div class="modal-body ai-modal-body" id="ai-modal-body">
         <div class="ai-modal-loading">
           <span class="button-spinner" aria-hidden="true"></span>
-          <p>Reading metadata and local risk signals…</p>
-          <span class="ai-modal-hint">Only file metadata is sent. The file contents are never read.</span>
+          <p>${escapeHtml(t('Reading metadata and local risk signals…'))}</p>
+          <span class="ai-modal-hint">${escapeHtml(t('Only file metadata is sent. The file contents are never read.'))}</span>
         </div>
       </div>
       <div class="modal-actions ai-modal-actions">
-        <button type="button" class="btn btn-secondary" data-ai-close>Close</button>
+        <button type="button" class="btn btn-secondary" data-ai-close>${escapeHtml(t('Close'))}</button>
       </div>
     </div>
   </div>`;
@@ -138,9 +139,9 @@ export function resolveAiModal(answer: AiAnswer): void {
 export function failAiModal(message: string): void {
   renderBody(`<div class="ai-modal-error">
     <span class="ai-modal-error-icon">${icon('alert-triangle', { size: 18 })}</span>
-    <h3>Could not get an answer</h3>
+    <h3>${escapeHtml(t('Could not get an answer'))}</h3>
     <p>${escapeHtml(message)}</p>
-    <p class="ai-modal-hint">Check the API key, the selected model and your connection in Settings.</p>
+    <p class="ai-modal-hint">${escapeHtml(t('Check the API key, the selected model and your connection in Settings.'))}</p>
   </div>`);
 }
 
