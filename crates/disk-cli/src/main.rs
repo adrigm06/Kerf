@@ -9,7 +9,9 @@ use clap::{Parser, Subcommand};
 use disk_core::category::Category;
 use disk_core::export;
 use disk_core::format;
+use disk_core::groups::GroupOptions;
 use disk_core::model::{NodeId, Tree};
+use disk_core::rules::Rules;
 use disk_core::scan::{scan, ScanOptions, ScanProgress};
 use disk_core::treemap::TreemapOptions;
 use serde_json::json;
@@ -56,6 +58,9 @@ struct ScanArgs {
     /// Disable smart group detection.
     #[arg(long)]
     no_group: bool,
+    /// Directory containing categories.toml, groups.toml, protected.toml and cleanup.toml.
+    #[arg(long)]
+    rules: Option<PathBuf>,
     /// SVG width in pixels.
     #[arg(long, default_value_t = 1400.0)]
     width: f32,
@@ -79,9 +84,22 @@ fn run() -> Result<()> {
 }
 
 fn scan_command(args: ScanArgs) -> Result<()> {
+    let rules_load = match &args.rules {
+        Some(dir) => Rules::load_from(dir),
+        None => Rules::load(),
+    };
+    for error in &rules_load.errors {
+        eprintln!("rules: {error}");
+    }
+    let (compiled, compile_errors) = rules_load.rules.compile();
+    for error in &compile_errors {
+        eprintln!("rules: {error}");
+    }
+    let compiled = Arc::new(compiled);
     let opts = ScanOptions {
         threads: args.threads.unwrap_or(0),
         gentle: args.gentle,
+        rules: compiled.clone(),
     };
     let progress = Arc::new(ScanProgress::new());
     let progress_worker = Arc::clone(&progress);
@@ -120,7 +138,7 @@ fn scan_command(args: ScanArgs) -> Result<()> {
         .context("scan failed")?;
     let mut tree = result;
     if !args.no_group {
-        tree.detect_groups(&[]);
+        tree.detect_groups_with_rules(&[], GroupOptions::default(), &compiled);
     }
 
     if args.snapshot {

@@ -1,0 +1,10 @@
+# Disk Manager — user grouping rules.
+# The matched directory becomes one group. Patterns use forward slashes and
+# support * and **; %ENV% is expanded. User rules are evaluated before the
+# built-in launcher/project heuristics.
+#
+# [[group]]
+# pattern = "D:/Games/MyModpack"
+# kind = "custom"
+# category = "games"
+# priority = 10

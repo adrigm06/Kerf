@@ -158,6 +158,17 @@ pub struct DeleteFailure {
     pub error: String,
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct RulesInfo {
+    pub path: String,
+    pub errors: Vec<String>,
+    pub categories: usize,
+    pub groups: usize,
+    pub protected: usize,
+    pub cleanup: usize,
+}
+
 #[derive(Debug, Clone, Serialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct DeleteResult {

@@ -39,6 +39,36 @@ function customGroups(): string {
   </ul>`;
 }
 
+function rulesCard(): string {
+  const info = state.rulesInfo;
+  const path = info?.path ?? '%APPDATA%\\DiskManager\\rules';
+  const errors = info?.errors ?? [];
+  const counts = info
+    ? `${info.categories} category rules · ${info.groups} group rules · ${info.protected} protected · ${info.cleanup} cleanup`
+    : 'Loading rules…';
+  return `<section class="settings-card" aria-labelledby="rules-title">
+    <div class="settings-card-head">
+      <span class="settings-card-icon">${icon('sliders', { size: 16 })}</span>
+      <div class="settings-card-head-copy">
+        <h2 class="settings-card-title" id="rules-title">Rules</h2>
+        <p class="settings-card-sub">Optional TOML overrides for categories, groups, protection and cleanup.</p>
+      </div>
+      <button type="button" class="btn btn-sm btn-secondary" data-action="reload-rules">${icon('rotate-cw', { size: 13 })}<span>Reload</span></button>
+    </div>
+    <div class="rules-path mono-small" title="${escapeHtml(path)}">${escapeHtml(path)}</div>
+    <div class="rules-counts">${escapeHtml(counts)}</div>
+    ${
+      errors.length > 0
+        ? `<ul class="rules-errors">${errors.map((error) => `<li>${escapeHtml(error)}</li>`).join('')}</ul>`
+        : ''
+    }
+    <div class="rules-actions">
+      <button type="button" class="btn btn-sm btn-secondary" data-action="open-rules">${icon('folder-open', { size: 13 })}<span>Open rules folder</span></button>
+      <span class="rules-note">Changes apply on the next scan.</span>
+    </div>
+  </section>`;
+}
+
 export function renderSettings(): string {
   const cfg = state.settings;
   const auto = cfg.threads === 0;
@@ -112,6 +142,8 @@ export function renderSettings(): string {
             </div>
             ${customGroups()}
           </section>
+
+          ${rulesCard()}
         </div>
 
         <div class="settings-col">

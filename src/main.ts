@@ -907,6 +907,47 @@ async function cancelScanFlow(): Promise<void> {
 
 function openSettings(): void {
   setView('settings');
+  void loadRulesInfo();
+}
+
+async function loadRulesInfo(notify = false): Promise<void> {
+  try {
+    state.rulesInfo = await api.getRulesInfo();
+    if (state.view === 'settings') renderCurrentView();
+    if (notify) {
+      if (state.rulesInfo.errors.length > 0) {
+        showToast({
+          kind: 'error',
+          title: 'Rules need attention',
+          message: state.rulesInfo.errors[0],
+        });
+      } else {
+        showToast({
+          title: 'Rules reloaded',
+          message: 'Changes apply on the next scan.',
+        });
+      }
+    }
+  } catch (error) {
+    showToast({
+      kind: 'error',
+      title: 'Could not read rules',
+      message: api.errorMessage(error),
+    });
+  }
+}
+
+async function openRulesFolder(): Promise<void> {
+  try {
+    await api.openRulesFolder();
+    showToast({ title: 'Rules folder opened', message: 'Edit the TOML files, then rescan.' });
+  } catch (error) {
+    showToast({
+      kind: 'error',
+      title: 'Could not open the rules folder',
+      message: api.errorMessage(error),
+    });
+  }
 }
 
 function scanPrimary(): void {
@@ -995,6 +1036,12 @@ function handleAction(action: string, element: HTMLElement): void {
       break;
     case 'settings-back':
       setView(state.previousView === 'settings' ? 'overview' : state.previousView);
+      break;
+    case 'open-rules':
+      void openRulesFolder();
+      break;
+    case 'reload-rules':
+      void loadRulesInfo(true);
       break;
     case 'scan-primary':
       scanPrimary();

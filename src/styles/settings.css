@@ -416,6 +416,47 @@
   border-color: rgba(201, 247, 111, 0.13);
 }
 
+.rules-path {
+  margin-top: 13px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.18);
+  color: var(--text-2);
+  max-width: 100%;
+}
+
+.rules-counts {
+  margin-top: 8px;
+  font-size: 10px;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.rules-errors {
+  margin: 10px 0 0;
+  padding: 9px 11px 9px 24px;
+  border: 1px solid rgba(248, 113, 113, 0.22);
+  border-radius: var(--radius-sm);
+  background: rgba(248, 113, 113, 0.06);
+  color: var(--danger-soft);
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.rules-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+.rules-note {
+  font-size: 9.5px;
+  color: var(--text-4);
+}
+
 @media (max-width: 900px) {
   .settings-grid {
     grid-template-columns: 1fr;

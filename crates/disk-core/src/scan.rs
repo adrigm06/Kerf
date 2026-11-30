@@ -20,13 +20,26 @@ use thiserror::Error;
 
 use crate::category::{classify_file, context_for_dir, PathContext};
 use crate::model::{NodeId, Tree, TreeError};
+use crate::rules::CompiledRules;
 
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone)]
 pub struct ScanOptions {
     /// 0 = automatic (half the logical CPUs, clamped to 1..=32).
     pub threads: usize,
     /// Below-normal thread priority plus a light sleep every few directories.
     pub gentle: bool,
+    /// User category/group/protection rules, compiled once per scan.
+    pub rules: Arc<CompiledRules>,
+}
+
+impl Default for ScanOptions {
+    fn default() -> Self {
+        Self {
+            threads: 0,
+            gentle: false,
+            rules: Arc::new(CompiledRules::default()),
+        }
+    }
 }
 
 #[derive(Debug, Error)]
@@ -127,6 +140,7 @@ struct DirScan {
     id: NodeId,
     path: PathBuf,
     context: PathContext,
+    rule_category: Option<crate::category::Category>,
     entries: Vec<EntryInfo>,
 }
 
@@ -175,7 +189,7 @@ pub fn scan(
         let results: Vec<DirScan> = pool.install(|| {
             frontier
                 .par_iter()
-                .map(|(id, path)| scan_dir(*id, path, &progress, opts.gentle))
+                .map(|(id, path)| scan_dir(*id, path, &progress, opts.gentle, &opts.rules))
                 .collect()
         });
 
@@ -189,7 +203,10 @@ pub fn scan(
                     let id = tree.push_dir(result.id, &entry.name, &path_str, entry.modified)?;
                     next.push((id, child_path));
                 } else {
-                    let category = classify_file(&entry.name, context);
+                    let category = result
+                        .rule_category
+                        .or_else(|| opts.rules.category_for_file(&entry.name))
+                        .unwrap_or_else(|| classify_file(&entry.name, context));
                     tree.push_file(result.id, &entry.name, entry.size, entry.modified, category)?;
                 }
             }
@@ -215,9 +232,16 @@ fn absolute(path: &Path) -> Result<PathBuf, ScanError> {
     }
 }
 
-fn scan_dir(id: NodeId, path: &Path, progress: &ScanProgress, gentle: bool) -> DirScan {
+fn scan_dir(
+    id: NodeId,
+    path: &Path,
+    progress: &ScanProgress,
+    gentle: bool,
+    rules: &CompiledRules,
+) -> DirScan {
     let lower = path.to_string_lossy().to_lowercase();
     let context = context_for_dir(&lower);
+    let rule_category = rules.category_for_dir(path);
     let entries = read_dir_entries(path, progress);
 
     progress.dirs.fetch_add(1, Ordering::Relaxed);
@@ -237,6 +261,7 @@ fn scan_dir(id: NodeId, path: &Path, progress: &ScanProgress, gentle: bool) -> D
         id,
         path: path.to_path_buf(),
         context,
+        rule_category,
         entries,
     }
 }

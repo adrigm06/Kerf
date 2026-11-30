@@ -7,6 +7,7 @@ pub mod export;
 pub mod format;
 pub mod groups;
 pub mod model;
+pub mod rules;
 pub mod scan;
 #[cfg(windows)]
 pub mod scan_win;

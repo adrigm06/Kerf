@@ -6,6 +6,7 @@ import type {
   FolderFilter,
   GroupItem,
   Overview,
+  RulesInfo,
   ScanStatus,
   SelectableItem,
   Settings,
@@ -22,6 +23,7 @@ export interface AppState {
   drives: DriveInfo[];
   groups: GroupItem[];
   settings: Settings;
+  rulesInfo: RulesInfo | null;
   files: FileItem[];
   filesQuery: string;
   filesCategory: Category | 'all';
@@ -51,6 +53,7 @@ export const state: AppState = {
     customGroups: [],
     lastRoot: null,
   },
+  rulesInfo: null,
   files: [],
   filesQuery: '',
   filesCategory: 'all',

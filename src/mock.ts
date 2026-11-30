@@ -18,6 +18,7 @@ import type {
   NodeInfo,
   Overview,
   OverviewCategory,
+  RulesInfo,
   ScanStatus,
   Settings,
   Tile,
@@ -1231,6 +1232,21 @@ export async function listDrives(): Promise<DriveInfo[]> {
 
 export async function getSettings(): Promise<Settings> {
   return { ...settings, customGroups: [...settings.customGroups] };
+}
+
+export async function getRulesInfo(): Promise<RulesInfo> {
+  return {
+    path: '%APPDATA%\\DiskManager\\rules',
+    errors: [],
+    categories: 0,
+    groups: 0,
+    protected: 6,
+    cleanup: 11,
+  };
+}
+
+export async function openRulesFolder(): Promise<void> {
+  // Demo mode: there is no filesystem to open.
 }
 
 export async function saveSettings(next: Settings): Promise<Settings> {

@@ -1,0 +1,86 @@
+# Disk Manager — cleanup suggestions.
+# Nothing is selected automatically. Risk: low, medium, high.
+# `path` is a fixed folder; `group_kind` matches a known cache class.
+# `min_age_days` is only applied when greater than zero.
+
+[[rule]]
+id = "user-temp"
+name = "User temporary files"
+description = "%TEMP%: leftover installers, extraction folders and process debris."
+path = "%TEMP%"
+risk = "low"
+
+[[rule]]
+id = "windows-temp"
+name = "Windows temporary files"
+description = "Shared system temporary folder."
+path = "%SystemRoot%/Temp"
+risk = "low"
+requires_admin = true
+
+[[rule]]
+id = "windows-update-cache"
+name = "Windows Update cache"
+description = "Downloaded update payloads that Windows can fetch again."
+path = "%SystemRoot%/SoftwareDistribution/Download"
+risk = "low"
+requires_admin = true
+
+[[rule]]
+id = "d3d-shader-cache"
+name = "Direct3D shader cache"
+description = "Compiled shaders. Games regenerate them on demand."
+path = "%LOCALAPPDATA%/D3DSCache"
+risk = "low"
+
+[[rule]]
+id = "nvidia-shader-cache"
+name = "NVIDIA shader cache"
+description = "GPU shader cache. It regenerates automatically."
+path = "%LOCALAPPDATA%/NVIDIA/DXCache"
+risk = "low"
+
+[[rule]]
+id = "amd-shader-cache"
+name = "AMD shader cache"
+description = "GPU shader cache. It regenerates automatically."
+path = "%LOCALAPPDATA%/AMD/DxCache"
+risk = "low"
+
+[[rule]]
+id = "chrome-cache"
+name = "Chrome cache"
+description = "Browsing and code cache for Google Chrome."
+path = "%LOCALAPPDATA%/Google/Chrome/User Data/Default/Cache"
+risk = "low"
+
+[[rule]]
+id = "edge-cache"
+name = "Edge cache"
+description = "Browsing and code cache for Microsoft Edge."
+path = "%LOCALAPPDATA%/Microsoft/Edge/User Data/Default/Cache"
+risk = "low"
+
+[[rule]]
+id = "node-modules"
+name = "Untouched node_modules"
+description = "Node.js dependencies with no recent activity. Reinstall with npm install."
+group_kind = "node_modules"
+min_age_days = 90
+risk = "medium"
+
+[[rule]]
+id = "rust-target"
+name = "Untouched Rust target"
+description = "Rust build artifacts with no recent activity. Rebuild with cargo build."
+group_kind = "rust_target"
+min_age_days = 60
+risk = "medium"
+
+[[rule]]
+id = "old-installers"
+name = "Old installers in Downloads"
+description = "Executables and ISO images older than 60 days in Downloads."
+group_kind = "downloads_installers"
+min_age_days = 60
+risk = "medium"

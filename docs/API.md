@@ -165,6 +165,15 @@ interface Settings {
   customGroups: string[];
   lastRoot: string | null;
 }
+
+interface RulesInfo {
+  path: string;
+  errors: string[];
+  categories: number;
+  groups: number;
+  protected: number;
+  cleanup: number;
+}
 ```
 
 ## Commands
@@ -173,6 +182,8 @@ interface Settings {
 | --- | --- | --- |
 | `list_drives` | — | `DriveInfo[]` |
 | `get_settings` | — | `Settings` |
+| `get_rules_info` | — | `RulesInfo` |
+| `open_rules_folder` | — | `void` |
 | `save_settings` | `{ settings }` | `Settings` |
 | `pick_folder` | — | `string \| null` |
 | `start_scan` | `{ path }` | `ScanStatus` |

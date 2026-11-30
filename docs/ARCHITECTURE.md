@@ -22,6 +22,7 @@
 │  scan_win.rs   FindFirstFileExW fast directory enumeration          │
 │  model.rs      arena, aggregation, paths, removal                    │
 │  category.rs   extension + path-context classifier                   │
+│  rules.rs      user TOML overrides (categories/groups/protected)     │
 │  groups.rs     game libraries, project markers, custom groups        │
 │  vdf.rs        Steam library/appmanifest parser                      │
 │  snapshot.rs   bincode + zstd snapshot persistence                   │
@@ -139,6 +140,22 @@ Priority:
 8. Fallback → Other.
 
 Directory color = dominant direct-child category by bytes, computed children-first.
+
+### User rules
+
+Optional TOML overrides live in `%APPDATA%\DiskManager\rules\` and are copied from
+embedded defaults on first run:
+
+- `categories.toml`: extension overrides and directory path globs. Path rules win over
+  extension rules; both win over the built-in classifier.
+- `groups.toml`: glob-matched directories become groups. User rules are evaluated after
+  custom groups and before launcher/project heuristics.
+- `protected.toml`: paths that can never be deleted (volume roots are always protected).
+- `cleanup.toml`: conservative cleanup suggestions used by the Cleanup view.
+
+Invalid files fall back to the embedded default and surface an error in Settings. Changes
+apply on the next scan. The scanner receives a compiled `CompiledRules`; path matching is
+done once per directory, not per file.
 
 ## 5. Smart groups
 

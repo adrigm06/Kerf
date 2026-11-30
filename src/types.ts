@@ -170,6 +170,15 @@ export interface Settings {
   lastRoot: string | null;
 }
 
+export interface RulesInfo {
+  path: string;
+  errors: string[];
+  categories: number;
+  groups: number;
+  protected: number;
+  cleanup: number;
+}
+
 export type SortKey = 'size' | 'name' | 'modified';
 export type FolderFilter = 'all' | 'games' | 'projects' | 'custom';
 

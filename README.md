@@ -20,6 +20,8 @@ telemetry, no background service.
   hover details, category dimming and group collapsing.
 - **Smart groups** — Steam/Epic/GOG/EA/Ubisoft/Xbox/Battle.net libraries, plus Rust,
   Node, Unity, Unreal, Gradle, Maven, Python and Go projects. Mark any folder as a group.
+- **User rules** — optional TOML overrides for categories, groups, protected paths and
+  cleanup, editable in `%APPDATA%\DiskManager\rules`.
 - **Largest files** — searchable, filterable, sortable; reveal in Explorer or open.
 - **Multi-select cleanup** — checkbox/Ctrl selection, live freed-space total, Recycle Bin
   deletion with per-item results and root protection.

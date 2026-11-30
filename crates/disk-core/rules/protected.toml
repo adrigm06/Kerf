@@ -1,0 +1,11 @@
+# Disk Manager — paths that can never be deleted from the app.
+# A path protects itself and every descendant. Volume roots are always
+# protected, even when this list is empty. Use %ENV% for environment variables.
+protected = [
+  "%SystemRoot%/System32",
+  "%SystemRoot%/WinSxS",
+  "%SystemRoot%/Boot",
+  "%ProgramFiles%",
+  "%ProgramFiles(x86)%",
+  "%ProgramData%",
+]

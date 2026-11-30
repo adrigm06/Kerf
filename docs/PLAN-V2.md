@@ -17,6 +17,8 @@ and committed. No phase may leave the app in a broken state.
 
 ## Phase 1 — User rules & configuration
 
+**Status:** complete (2026-11-30)
+
 **Goal:** make categories, group rules, protected paths and cleanup rules editable without
 recompiling.
 

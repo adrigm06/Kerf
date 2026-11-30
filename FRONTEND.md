@@ -51,7 +51,8 @@ demo snapshot. The status overlay polls at 250 ms, as the real integration will.
   collapse toggle, category dimming, details rail, keyboard traversal, SVG export, hidden
   bytes footer.
 - Settings: worker slider + Auto, gentle scan, collapse-groups default, custom group list,
-  local-only privacy and safety cards.
+  local-only privacy and safety cards, **Rules card** with path, counts, validation errors,
+  open-folder and reload actions.
 - Scanning overlay, cancel, welcome drives, no-scan states, toast errors, delete confirmation
   modal, real focus handling and keyboard shortcuts (`Esc`, `F5`, `Del`, `Ctrl/Cmd+F`,
   map `Backspace`/`Alt+Up`/arrows/Enter/Space/`Ctrl+A`, `Ctrl+C`).

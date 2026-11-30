@@ -64,6 +64,24 @@ files keep their real categories (a project video stays Video).
 Projects under `C:\Windows`, `AppData`, `ProgramData`, `node_modules`, `.git` or `target`
 are ignored to avoid noise.
 
+## User group rules
+
+`groups.toml` in `%APPDATA%\DiskManager\rules` lets you group any folder without
+recompiling. Each rule matches a directory path (glob, case-insensitive, forward slashes)
+and turns that directory into one group:
+
+```toml
+[[group]]
+pattern = "D:/Games/MyModpack"
+kind = "custom"
+category = "games"
+priority = 10
+```
+
+User rules are evaluated after exact custom groups and before launcher/project heuristics.
+Later rules can be added for portable libraries, mod packs or unusual launchers. Invalid
+patterns are ignored and reported in Settings.
+
 ## Custom groups
 
 Any folder can be marked as a group:

@@ -16,6 +16,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::category::Category;
 use crate::model::{path_is_under, NodeId, NodeKind, Tree};
+use crate::rules::CompiledRules;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -128,6 +129,7 @@ struct Candidate {
     path_len: usize,
     priority: u8,
     display_name: Option<String>,
+    category_override: Option<Category>,
 }
 
 impl Tree {
@@ -136,6 +138,15 @@ impl Tree {
     }
 
     pub fn detect_groups_with(&mut self, custom_groups: &[String], opts: GroupOptions) {
+        self.detect_groups_with_rules(custom_groups, opts, &CompiledRules::default());
+    }
+
+    pub fn detect_groups_with_rules(
+        &mut self,
+        custom_groups: &[String],
+        opts: GroupOptions,
+        rules: &CompiledRules,
+    ) {
         self.groups.clear();
         for node in &mut self.nodes {
             node.group = None;
@@ -171,6 +182,20 @@ impl Tree {
                     path_len,
                     priority: 0,
                     display_name: None,
+                    category_override: None,
+                });
+                continue;
+            }
+
+            if let Some(rule) = rules.group_rule_for(Path::new(path)) {
+                candidates.push(Candidate {
+                    id: idx as NodeId,
+                    kind: rule.kind,
+                    depth,
+                    path_len,
+                    priority: 1,
+                    display_name: None,
+                    category_override: Some(rule.category),
                 });
                 continue;
             }
@@ -192,8 +217,9 @@ impl Tree {
                         kind,
                         depth,
                         path_len,
-                        priority: 1,
+                        priority: 2,
                         display_name,
+                        category_override: None,
                     });
                     continue;
                 }
@@ -209,8 +235,9 @@ impl Tree {
                     kind: GroupKind::Project,
                     depth,
                     path_len,
-                    priority: 2,
+                    priority: 3,
                     display_name: None,
+                    category_override: None,
                 });
             }
         }
@@ -235,12 +262,12 @@ impl Tree {
                 .display_name
                 .clone()
                 .unwrap_or_else(|| self.nodes[c.id as usize].name.to_string());
-            let category = match c.kind {
+            let category = c.category_override.unwrap_or_else(|| match c.kind {
                 k if k.is_game() => Category::Games,
                 GroupKind::Project => Category::Development,
                 GroupKind::Custom => self.nodes[c.id as usize].category,
                 _ => self.nodes[c.id as usize].category,
-            };
+            });
             self.groups.push(Group {
                 root: c.id,
                 name,
@@ -281,14 +308,7 @@ impl Tree {
         let root_categories: Vec<(NodeId, Category)> = self
             .groups
             .iter()
-            .map(|group| {
-                let cat = match group.kind {
-                    k if k.is_game() => Category::Games,
-                    GroupKind::Project => Category::Development,
-                    _ => group.category,
-                };
-                (group.root, cat)
-            })
+            .map(|group| (group.root, group.category))
             .collect();
         for (root, cat) in root_categories {
             self.nodes[root as usize].category = cat;
@@ -610,6 +630,42 @@ mod tests {
         assert_eq!(group.kind, GroupKind::Steam);
         assert_eq!(group.name, "Hades");
         assert!(group.path.ends_with("HadesFolder"));
+    }
+
+    #[test]
+    fn user_group_rule_creates_a_group() {
+        let mut tree = Tree::new("D:", "D:\\");
+        let games = tree.push_dir(0, "Games", "D:\\Games", None).unwrap();
+        let pack = tree
+            .push_dir(games, "MyPack", "D:\\Games\\MyPack", None)
+            .unwrap();
+        tree.push_file(pack, "data.bin", 1_000_000, None, Category::Other)
+            .unwrap();
+        tree.finalize();
+
+        let mut rules = crate::rules::Rules::default_rules();
+        rules.groups.group = vec![crate::rules::GroupRule {
+            pattern: "d:/games/**".into(),
+            kind: "custom".into(),
+            category: "games".into(),
+            priority: 10,
+        }];
+        let (compiled, errors) = rules.compile();
+        assert!(errors.is_empty(), "{errors:?}");
+        tree.detect_groups_with_rules(
+            &[],
+            GroupOptions {
+                min_game_bytes: u64::MAX,
+                min_project_bytes: u64::MAX,
+                max_project_depth: 0,
+            },
+            &compiled,
+        );
+        let groups: Vec<_> = tree.groups().collect();
+        assert_eq!(groups.len(), 1);
+        assert_eq!(groups[0].name, "MyPack");
+        assert_eq!(groups[0].kind, GroupKind::Custom);
+        assert_eq!(groups[0].category, Category::Games);
     }
 
     #[test]

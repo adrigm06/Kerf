@@ -1,0 +1,14 @@
+# Disk Manager — category overrides.
+# Extensions are lowercase, without the dot. Category keys:
+# video, audio, images, documents, archives, development, applications, games,
+# appdata, aimodels, system, other.
+#
+# [extensions]
+# development = ["rs", "ts", "tsx"]
+#
+# Path rules match the scanned directory (case-insensitive, forward slashes).
+# Later rules win. Use %ENV% for environment variables.
+#
+# [[paths]]
+# pattern = "%USERPROFILE%/Downloads/**"
+# category = "other"

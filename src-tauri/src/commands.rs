@@ -3,7 +3,9 @@ use std::process::Command;
 use std::sync::Arc;
 
 use disk_core::export;
+use disk_core::groups::GroupOptions;
 use disk_core::model::{path_is_under, NodeId};
+use disk_core::rules::Rules;
 use disk_core::scan::{scan, ScanError, ScanOptions};
 use disk_core::treemap::TreemapOptions;
 use disk_core::{Category, GroupKind, Tree};
@@ -11,7 +13,7 @@ use tauri::State;
 
 use crate::dto::{
     self, DeleteFailure, DeleteResult, DriveInfo, FileItem, GroupItem, MapContainerDto,
-    MapLabelDto, NodeInfo, Overview, OverviewCategory, ScanStatus, TreemapResult,
+    MapLabelDto, NodeInfo, Overview, OverviewCategory, RulesInfo, ScanStatus, TreemapResult,
 };
 use crate::state::{AppState, Inner, ScanJob, Settings};
 
@@ -81,6 +83,29 @@ pub fn get_settings(state: State<'_, AppState>) -> Settings {
 }
 
 #[tauri::command]
+pub fn get_rules_info() -> RulesInfo {
+    let load = Rules::load();
+    let (_, compile_errors) = load.rules.compile();
+    let mut errors = load.errors;
+    errors.extend(compile_errors);
+    RulesInfo {
+        path: load.dir.to_string_lossy().into_owned(),
+        errors,
+        categories: load.rules.categories.extensions.len() + load.rules.categories.paths.len(),
+        groups: load.rules.groups.group.len(),
+        protected: load.rules.protected.protected.len(),
+        cleanup: load.rules.cleanup.rule.len(),
+    }
+}
+
+#[tauri::command]
+pub fn open_rules_folder() -> Result<(), String> {
+    let load = Rules::load();
+    std::fs::create_dir_all(&load.dir).map_err(|e| e.to_string())?;
+    explorer(&[load.dir.to_string_lossy().into_owned()])
+}
+
+#[tauri::command]
 pub fn save_settings(
     state: State<'_, AppState>,
     mut settings: Settings,
@@ -112,9 +137,10 @@ fn same_paths(a: &[String], b: &[String]) -> bool {
 }
 
 fn recompute_groups(inner: &Inner, custom: &[String]) {
+    let (compiled, _) = Rules::load().rules.compile();
     if let Ok(mut guard) = inner.tree.write() {
         if let Some(tree) = guard.as_mut() {
-            tree.detect_groups(custom);
+            tree.detect_groups_with_rules(custom, GroupOptions::default(), &compiled);
             if disk_core::snapshot::save(tree).is_err() {
                 disk_core::snapshot::invalidate(tree.root_path());
             }
@@ -192,9 +218,15 @@ pub fn start_scan(state: State<'_, AppState>, path: String) -> Result<ScanStatus
 
     let inner_worker = inner.clone();
     let job_worker = job.clone();
+    let (compiled, rules_errors) = Rules::load().rules.compile();
+    for error in &rules_errors {
+        eprintln!("rules: {error}");
+    }
+    let compiled = Arc::new(compiled);
     let opts = ScanOptions {
         threads: settings.threads,
         gentle: settings.gentle,
+        rules: compiled.clone(),
     };
     let spawn = std::thread::Builder::new()
         .name("disk-scan".into())
@@ -217,7 +249,7 @@ pub fn start_scan(state: State<'_, AppState>, path: String) -> Result<ScanStatus
             match result {
                 Ok(mut tree) => {
                     let custom = inner_worker.settings().custom_groups;
-                    tree.detect_groups(&custom);
+                    tree.detect_groups_with_rules(&custom, GroupOptions::default(), &compiled);
                     if disk_core::snapshot::save(&tree).is_err() {
                         disk_core::snapshot::invalidate(&job_worker.root);
                     }

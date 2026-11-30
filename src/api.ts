@@ -8,6 +8,7 @@ import type {
   GroupKind,
   NodeInfo,
   Overview,
+  RulesInfo,
   ScanStatus,
   Settings,
   TreemapResult,
@@ -53,6 +54,16 @@ export async function listDrives(): Promise<DriveInfo[]> {
 export async function getSettings(): Promise<Settings> {
   if (isDemoMode()) return mock.getSettings();
   return invokeCommand<Settings>('get_settings');
+}
+
+export async function getRulesInfo(): Promise<RulesInfo> {
+  if (isDemoMode()) return mock.getRulesInfo();
+  return invokeCommand<RulesInfo>('get_rules_info');
+}
+
+export async function openRulesFolder(): Promise<void> {
+  if (isDemoMode()) return mock.openRulesFolder();
+  return invokeCommand<void>('open_rules_folder');
 }
 
 export async function saveSettings(settings: Settings): Promise<Settings> {
