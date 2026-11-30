@@ -58,9 +58,10 @@ preinstalled on current Windows 10/11).
 cargo test -p disk-core
 ```
 
-**59 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
+**62 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
 reconstruction, deletion/root protection, protected paths, dry-run, permanent file/dir
-delete, read-only clearing, junction safety, Steam detection and ACF display names, custom
+delete, read-only clearing, junction safety, cleanup suggestions (fixed paths, old
+installers, stale node_modules, age filters), Steam detection and ACF display names, custom
 groups, user category/group/protected rules, allocated cluster rounding, hard-link
 deduplication, nested group collapsing, project markers, empty-group cleanup, squarified
 treemap containment/area/overlap/determinism/tile cap/group collapsing, VDF parsing,

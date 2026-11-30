@@ -1,5 +1,6 @@
 use disk_core::format::unix_ms;
 use disk_core::model::{NodeId, NodeKind, Tree};
+use disk_core::rules::Risk;
 use disk_core::{Category, Group};
 use serde::Serialize;
 
@@ -177,6 +178,21 @@ pub struct DeleteResult {
     pub deleted: Vec<NodeId>,
     pub failures: Vec<DeleteFailure>,
     pub dry_run: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct CleanupSuggestionDto {
+    pub id: NodeId,
+    pub name: String,
+    pub path: String,
+    pub size: u64,
+    pub category: Category,
+    pub kind: String,
+    pub risk: Risk,
+    pub description: String,
+    pub requires_admin: bool,
+    pub modified: Option<i64>,
 }
 
 pub fn summary(tree: &Tree) -> ScanSummary {

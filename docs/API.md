@@ -160,6 +160,19 @@ interface DeleteResult {
   dryRun: boolean;
 }
 
+interface CleanupSuggestion {
+  id: number;
+  name: string;
+  path: string;
+  size: number;
+  category: Category;
+  kind: 'file' | 'dir';
+  risk: 'low' | 'medium' | 'high';
+  description: string;
+  requiresAdmin: boolean;
+  modified: number | null;
+}
+
 interface Settings {
   threads: number;         // 0 = auto (half the logical CPUs)
   gentle: boolean;
@@ -201,6 +214,7 @@ interface RulesInfo {
 | `get_overview` | — | `Overview \| null` |
 | `get_largest_files` | `{ limit, category?, query? }` | `FileItem[]` |
 | `get_groups` | `{ kind? }` | `GroupItem[]` |
+| `get_cleanup` | — | `CleanupSuggestion[]` |
 | `get_node` | `{ id }` | `NodeInfo \| null` |
 | `get_treemap` | `{ focus, width, height, grouping }` | `TreemapResult \| null` |
 | `delete_items` | `{ ids, mode?, dryRun? }` | `DeleteResult` |

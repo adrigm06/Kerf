@@ -4,6 +4,7 @@
 
 pub mod actions;
 pub mod category;
+pub mod cleanup;
 pub mod export;
 pub mod format;
 pub mod groups;

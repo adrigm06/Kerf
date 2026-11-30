@@ -8,6 +8,7 @@ import {
 } from './format';
 import type {
   Category,
+  CleanupSuggestion,
   DeleteMode,
   DeleteResult,
   DriveInfo,
@@ -1391,6 +1392,69 @@ export async function getGroups(kind?: GroupKind): Promise<GroupItem[]> {
   const ds = ensureDataset();
   const filtered = kind ? ds.groups.filter((group) => group.kind === kind) : ds.groups;
   return [...filtered].sort((a, b) => b.size - a.size);
+}
+
+export async function getCleanup(): Promise<CleanupSuggestion[]> {
+  const ds = ensureDataset();
+  const nodes = [...ds.nodes.values()];
+  const dir = (name: string): MockNode | undefined =>
+    nodes
+      .filter((node) => node.kind === 'dir' && node.name.toLowerCase() === name)
+      .sort((a, b) => b.size - a.size)[0];
+  const file = (predicate: (node: MockNode) => boolean): MockNode | undefined =>
+    nodes
+      .filter((node) => node.kind === 'file' && predicate(node))
+      .sort((a, b) => b.size - a.size)[0];
+
+  const out: CleanupSuggestion[] = [];
+  const add = (
+    node: MockNode | undefined,
+    description: string,
+    risk: CleanupSuggestion['risk'],
+    requiresAdmin = false,
+  ): void => {
+    if (!node || node.size === 0 || out.some((entry) => entry.id === node.id)) return;
+    out.push({
+      id: node.id,
+      name: node.name,
+      path: node.path,
+      size: node.size,
+      category: node.category,
+      kind: node.kind,
+      risk,
+      description,
+      requiresAdmin,
+      modified: node.modified,
+    });
+  };
+
+  add(
+    dir('node_modules'),
+    'Node.js dependencies with no recent activity. Reinstall with npm install.',
+    'medium',
+  );
+  add(
+    dir('rust-target') ?? dir('target'),
+    'Rust build artifacts. Rebuild with cargo build.',
+    'medium',
+  );
+  add(
+    dir('temp'),
+    'Temporary files left by applications and installers.',
+    'low',
+  );
+  add(
+    file((node) => node.name.toLowerCase().endsWith('.mp4') && node.size > 5 * GB),
+    'Large screen recording. Review it before removing.',
+    'high',
+  );
+  add(
+    file((node) => node.name.toLowerCase().endsWith('.gguf')),
+    'AI model weights. Re-download only if you still need this model.',
+    'medium',
+  );
+
+  return out.sort((a, b) => b.size - a.size);
 }
 
 export async function getNode(id: number): Promise<NodeInfo | null> {

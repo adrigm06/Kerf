@@ -65,6 +65,7 @@ const EMPTY_VIEW_COPY: Record<Exclude<ViewName, 'settings'>, { icon: 'file' | 'f
   files: { icon: 'file', title: 'No files to list yet', copy: 'Run a scan and the 500 largest files will appear here, sortable and ready to clean up.' },
   folders: { icon: 'folder', title: 'No smart groups yet', copy: 'Once a scan finds games, projects or pinned folders, they will be collected here.' },
   map: { icon: 'map', title: 'The map is empty', copy: 'A completed scan fills this canvas with a proportional map of everything on disk.' },
+  cleanup: { icon: 'layout-grid', title: 'Nothing to clean yet', copy: 'Run a scan and conservative cleanup suggestions will appear here.' },
 };
 
 export function renderNoScan(view: Exclude<ViewName, 'settings'>): string {

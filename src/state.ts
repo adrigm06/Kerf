@@ -1,11 +1,13 @@
 import { CATEGORIES } from './catalog';
 import type {
   Category,
+  CleanupSuggestion,
   DriveInfo,
   FileItem,
   FolderFilter,
   GroupItem,
   Overview,
+  Risk,
   RulesInfo,
   ScanStatus,
   SelectableItem,
@@ -36,6 +38,10 @@ export interface AppState {
   scanStatus: ScanStatus | null;
   scanExpectedBytes: number;
   mapFocus: number | null;
+  cleanup: CleanupSuggestion[];
+  cleanupLoading: boolean;
+  cleanupLoaded: boolean;
+  cleanupRisk: Risk | 'all';
 }
 
 export const state: AppState = {
@@ -70,6 +76,10 @@ export const state: AppState = {
   scanStatus: null,
   scanExpectedBytes: 0,
   mapFocus: null,
+  cleanup: [],
+  cleanupLoading: false,
+  cleanupLoaded: false,
+  cleanupRisk: 'all',
 };
 
 export const VIEW_TITLES: Record<ViewName, string> = {
@@ -77,6 +87,7 @@ export const VIEW_TITLES: Record<ViewName, string> = {
   files: 'Files',
   folders: 'Folders',
   map: 'Map',
+  cleanup: 'Cleanup',
   settings: 'Settings',
 };
 
@@ -112,6 +123,18 @@ export function findListItem(id: number): SelectableItem | null {
     for (const category of state.overview.categories) candidates.push(...category.items);
   }
   candidates.push(...state.files);
+  for (const item of state.cleanup) {
+    candidates.push({
+      id: item.id,
+      name: item.name,
+      path: item.path,
+      size: item.size,
+      category: item.category,
+      kind: item.kind,
+      modified: item.modified,
+      group: null,
+    });
+  }
   for (const group of state.groups) {
     candidates.push({
       id: group.id,

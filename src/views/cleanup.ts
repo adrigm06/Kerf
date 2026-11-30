@@ -1,0 +1,132 @@
+import { categoryColor, categoryLabel } from '../catalog';
+import {
+  escapeHtml,
+  formatBytes,
+  formatCount,
+  formatPercent,
+  parentPath,
+  relativeTime,
+} from '../format';
+import { categoryIcon, icon } from '../icons';
+import { state } from '../state';
+import { selection } from '../store';
+import type { CleanupSuggestion, Risk } from '../types';
+
+const RISKS: { key: Risk | 'all'; label: string }[] = [
+  { key: 'all', label: 'All' },
+  { key: 'low', label: 'Low risk' },
+  { key: 'medium', label: 'Medium risk' },
+  { key: 'high', label: 'High risk' },
+];
+
+const RISK_LABEL: Record<Risk, string> = {
+  low: 'Low',
+  medium: 'Medium',
+  high: 'High',
+};
+
+function riskBadge(risk: Risk): string {
+  return `<span class="risk-badge risk-${risk}"><span class="risk-dot"></span>${RISK_LABEL[risk]}</span>`;
+}
+
+function filtered(): CleanupSuggestion[] {
+  return state.cleanupRisk === 'all'
+    ? state.cleanup
+    : state.cleanup.filter((item) => item.risk === state.cleanupRisk);
+}
+
+function summaryCards(): string {
+  const total = state.cleanup.reduce((sum, item) => sum + item.size, 0);
+  const low = state.cleanup
+    .filter((item) => item.risk === 'low')
+    .reduce((sum, item) => sum + item.size, 0);
+  const admin = state.cleanup.filter((item) => item.requiresAdmin).length;
+  return `<div class="cleanup-stats">
+    <div class="stat-card">
+      <span class="stat-label">Potential</span>
+      <span class="stat-value">${formatBytes(total)}</span>
+      <span class="stat-sub">${state.cleanup.length} ${state.cleanup.length === 1 ? 'suggestion' : 'suggestions'}</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Low risk</span>
+      <span class="stat-value">${formatBytes(low)}</span>
+      <span class="stat-sub">${formatPercent(total > 0 ? low / total : 0, 0)} of suggestions</span>
+    </div>
+    <div class="stat-card">
+      <span class="stat-label">Needs admin</span>
+      <span class="stat-value">${formatCount(admin)}</span>
+      <span class="stat-sub">Review before deleting</span>
+    </div>
+  </div>`;
+}
+
+function row(item: CleanupSuggestion): string {
+  const selected = selection.has(item.id);
+  return `<div class="cleanup-row${selected ? ' is-selected' : ''}" data-cleanup-row="${item.id}" data-action="toggle-select" data-id="${item.id}">
+    <button type="button" class="check${selected ? ' is-checked' : ''}" role="checkbox" aria-checked="${selected}" aria-label="Select ${escapeHtml(item.name)}" data-action="toggle-select" data-id="${item.id}">${selected ? icon('check', { size: 11 }) : ''}</button>
+    <span class="cleanup-icon" style="--cat:${categoryColor(item.category)}">${categoryIcon(item.category, 16)}</span>
+    <span class="cleanup-main">
+      <span class="cleanup-title">
+        <span class="cleanup-name" title="${escapeHtml(item.path)}">${escapeHtml(item.name)}</span>
+        ${riskBadge(item.risk)}
+        ${item.requiresAdmin ? `<span class="admin-badge">${icon('lock', { size: 10 })}<span>Admin</span></span>` : ''}
+      </span>
+      <span class="cleanup-desc">${escapeHtml(item.description)}</span>
+      <span class="cleanup-path" title="${escapeHtml(item.path)}">${escapeHtml(parentPath(item.path))}</span>
+    </span>
+    <span class="cleanup-meta">
+      <span class="cleanup-category">${escapeHtml(categoryLabel(item.category))}</span>
+      <span class="cleanup-modified">${item.modified ? escapeHtml(relativeTime(item.modified)) : 'unknown'}</span>
+    </span>
+    <span class="cleanup-size">${formatBytes(item.size)}</span>
+    <span class="cleanup-actions">
+      <button type="button" class="row-action" data-action="open-map-node" data-id="${item.id}" aria-label="Open ${escapeHtml(item.name)} in map" title="Open in map">${icon('map', { size: 14 })}</button>
+      <button type="button" class="row-action" data-action="reveal-item" data-id="${item.id}" aria-label="Reveal ${escapeHtml(item.name)}" title="Reveal in Explorer">${icon('external-link', { size: 14 })}</button>
+    </span>
+  </div>`;
+}
+
+export function renderCleanup(): string {
+  const items = filtered();
+  const lowRisk = state.cleanup.filter((item) => item.risk === 'low');
+  return `<section class="view view-cleanup" aria-label="Cleanup">
+    <div class="cleanup-head">
+      <div>
+        <div class="eyebrow">Cleanup</div>
+        <h1 class="page-title">Space you can probably get back</h1>
+        <p class="page-subtitle">Conservative suggestions from your snapshot. Nothing is selected automatically; review each item and use the same confirmation as any other deletion.</p>
+      </div>
+      <button type="button" class="btn btn-secondary" data-action="select-low-risk" ${lowRisk.length === 0 ? 'disabled' : ''}>
+        ${icon('shield-check', { size: 14 })}<span>Select all low risk</span>
+      </button>
+    </div>
+
+    ${state.cleanup.length > 0 ? summaryCards() : ''}
+
+    <div class="cleanup-toolbar">
+      <div class="chips" role="group" aria-label="Filter cleanup suggestions by risk">
+        ${RISKS.map((risk) => {
+          const count = risk.key === 'all' ? state.cleanup.length : state.cleanup.filter((item) => item.risk === risk.key).length;
+          return `<button type="button" class="chip${state.cleanupRisk === risk.key ? ' is-active' : ''}" data-action="cleanup-filter" data-filter="${risk.key}" aria-pressed="${state.cleanupRisk === risk.key}">
+            ${escapeHtml(risk.label)}<span class="chip-count">${count}</span>
+          </button>`;
+        }).join('')}
+      </div>
+      <span class="cleanup-count">${items.length} of ${state.cleanup.length} ${state.cleanup.length === 1 ? 'suggestion' : 'suggestions'}</span>
+    </div>
+
+    ${
+      state.cleanupLoading && state.cleanup.length === 0
+        ? `<div class="cleanup-empty"><span class="skeleton skeleton-line"></span><span class="skeleton skeleton-line"></span></div>`
+        : items.length === 0
+          ? `<div class="cleanup-empty">
+              <span class="empty-glyph">${icon('sparkles', { size: 22 })}</span>
+              <h2>No cleanup candidates</h2>
+              <p>No old installers, temporary folders or stale development caches matched the current rules. You can edit the cleanup rules in Settings.</p>
+            </div>`
+          : `<div class="cleanup-list">${items.map(row).join('')}</div>`
+    }
+
+    <p class="cleanup-note">${icon('info', { size: 12 })}<span>Suggestions are heuristics. Keep anything you still need; the dry-run switch in Settings previews a batch without touching disk.</span></p>
+  </section>`;
+}

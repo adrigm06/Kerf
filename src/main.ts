@@ -3,6 +3,7 @@ import './styles/tokens.css';
 import './styles/overview.css';
 import './styles/files.css';
 import './styles/folders.css';
+import './styles/cleanup.css';
 import './styles/map.css';
 import './styles/settings.css';
 import './styles/states.css';
@@ -28,6 +29,7 @@ import {
 import type {
   Category,
   FolderFilter,
+  Risk,
   ScanStatus,
   SelectableItem,
   SortKey,
@@ -39,6 +41,7 @@ import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
 import { categoryTooltip, renderOverview } from './views/overview';
 import { renderFiles, renderFilesResults, updateFilesCount } from './views/files';
 import { renderFolders } from './views/folders';
+import { renderCleanup } from './views/cleanup';
 import { MapView, renderMapShell } from './views/map';
 import { renderSettings } from './views/settings';
 import { renderNoScan, renderWelcome } from './views/welcome';
@@ -51,6 +54,7 @@ const NAV_ITEMS: { view: Exclude<ViewName, 'settings'>; label: string }[] = [
   { view: 'files', label: 'Files' },
   { view: 'folders', label: 'Folders' },
   { view: 'map', label: 'Map' },
+  { view: 'cleanup', label: 'Cleanup' },
 ];
 
 app.innerHTML = `<div class="app-shell">
@@ -146,7 +150,14 @@ let hoverTipElement: HTMLElement | null = null;
 /* ------------------------------------------------------------------ */
 
 function parseView(value: string | null): ViewName | null {
-  if (value === 'overview' || value === 'files' || value === 'folders' || value === 'map' || value === 'settings') {
+  if (
+    value === 'overview' ||
+    value === 'files' ||
+    value === 'folders' ||
+    value === 'map' ||
+    value === 'cleanup' ||
+    value === 'settings'
+  ) {
     return value;
   }
   return null;
@@ -277,6 +288,8 @@ function renderCurrentView(): void {
     html = renderFolders();
   } else if (state.view === 'map') {
     html = renderMapShell();
+  } else if (state.view === 'cleanup') {
+    html = renderCleanup();
   }
 
   mainInner.innerHTML = html;
@@ -290,6 +303,15 @@ function renderCurrentView(): void {
 
   if (state.view === 'files' && state.overview && !state.filesLoaded && !state.filesLoading) {
     void loadFiles();
+  }
+
+  if (
+    state.view === 'cleanup' &&
+    state.overview &&
+    !state.cleanupLoaded &&
+    !state.cleanupLoading
+  ) {
+    void loadCleanup();
   }
 
   updateChrome();
@@ -422,6 +444,25 @@ function queueFilesFetch(): void {
   filesTimer = window.setTimeout(() => {
     void loadFiles();
   }, 250);
+}
+
+async function loadCleanup(): Promise<void> {
+  if (!state.overview) return;
+  state.cleanupLoading = true;
+  try {
+    state.cleanup = await api.getCleanup();
+    state.cleanupLoaded = true;
+  } catch (error) {
+    state.cleanupLoaded = true;
+    showToast({
+      kind: 'error',
+      title: 'Could not load cleanup suggestions',
+      message: api.errorMessage(error),
+    });
+  } finally {
+    state.cleanupLoading = false;
+    if (state.view === 'cleanup') renderCurrentView();
+  }
 }
 
 function updateSearchClearButton(): void {
@@ -588,6 +629,9 @@ async function refreshAfterMutation(): Promise<void> {
   state.filesLoaded = false;
   state.files = [];
   state.filesLoading = false;
+  state.cleanupLoaded = false;
+  state.cleanup = [];
+  state.cleanupLoading = false;
   const [overview, groups, drives] = await Promise.all([
     api.getOverview(),
     api.getGroups(),
@@ -841,6 +885,10 @@ async function finishScanFlow(status: ScanStatus): Promise<void> {
     state.files = [];
     state.filesLoaded = false;
     state.filesLoading = false;
+    state.cleanup = [];
+    state.cleanupLoaded = false;
+    state.cleanupLoading = false;
+    state.cleanupRisk = 'all';
     state.filesQuery = '';
     state.filesCategory = 'all';
     state.filesSort = 'size';
@@ -1214,6 +1262,33 @@ function handleAction(action: string, element: HTMLElement): void {
           document.querySelector<HTMLElement>(`[data-action="folders-filter"][data-filter="${filter}"]`)?.focus({ preventScroll: true });
         });
       }
+      break;
+    }
+    case 'cleanup-filter': {
+      const filter = element.dataset.filter as Risk | 'all' | undefined;
+      if (filter) {
+        state.cleanupRisk = filter;
+        renderCurrentView();
+        window.requestAnimationFrame(() => {
+          document.querySelector<HTMLElement>(`[data-action="cleanup-filter"][data-filter="${filter}"]`)?.focus({ preventScroll: true });
+        });
+      }
+      break;
+    }
+    case 'select-low-risk': {
+      for (const item of state.cleanup.filter((entry) => entry.risk === 'low')) {
+        selection.add({
+          id: item.id,
+          name: item.name,
+          path: item.path,
+          size: item.size,
+          category: item.category,
+          kind: item.kind,
+          modified: item.modified,
+          group: null,
+        });
+      }
+      renderCurrentView();
       break;
     }
     case 'add-custom-group':

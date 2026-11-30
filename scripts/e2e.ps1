@@ -17,6 +17,7 @@ if (Test-Path $fixture) { Remove-Item -Recurse -Force $fixture }
 New-Item -ItemType Directory -Force $fixture | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $fixture "SteamLibrary\steamapps\common\Cyber Test 2077") | Out-Null
 New-Item -ItemType Directory -Force (Join-Path $fixture "sub") | Out-Null
+New-Item -ItemType Directory -Force (Join-Path $fixture "Project\node_modules") | Out-Null
 
 # Remove stale snapshot/settings from earlier runs so the app starts on Welcome.
 $snapDir = Join-Path $env:LOCALAPPDATA "DiskManager\snapshots"
@@ -46,7 +47,11 @@ New-SizedFile (Join-Path $fixture "cover.png") 2097152
 New-SizedFile (Join-Path $fixture "notes.pdf") 1048576
 New-SizedFile (Join-Path $fixture "bundle.zip") 3145728
 New-SizedFile (Join-Path $fixture "sub\readme.txt") 1024
+New-SizedFile (Join-Path $fixture "Project\node_modules\dep.js") 2097152
 New-SizedFile (Join-Path $fixture "SteamLibrary\steamapps\common\Cyber Test 2077\data.pak") 120000000
+$old = (Get-Date).AddDays(-120)
+(Get-Item (Join-Path $fixture "Project\node_modules")).LastWriteTime = $old
+(Get-Item (Join-Path $fixture "Project")).LastWriteTime = $old
 
 Write-Host "Building frontend..." -ForegroundColor Yellow
 if (-not $SkipBuild) {

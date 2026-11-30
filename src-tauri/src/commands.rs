@@ -13,8 +13,9 @@ use disk_core::{Category, GroupKind, Tree};
 use tauri::State;
 
 use crate::dto::{
-    self, DeleteFailure, DeleteResult, DriveInfo, FileItem, GroupItem, MapContainerDto,
-    MapLabelDto, NodeInfo, Overview, OverviewCategory, RulesInfo, ScanStatus, TreemapResult,
+    self, CleanupSuggestionDto, DeleteFailure, DeleteResult, DriveInfo, FileItem, GroupItem,
+    MapContainerDto, MapLabelDto, NodeInfo, Overview, OverviewCategory, RulesInfo, ScanStatus,
+    TreemapResult,
 };
 use crate::state::{AppState, Inner, ScanJob, Settings};
 
@@ -510,6 +511,41 @@ pub async fn get_groups(
             .collect();
         groups.sort_unstable_by(|a, b| b.size.cmp(&a.size));
         Ok(groups)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn get_cleanup(state: State<'_, AppState>) -> Result<Vec<CleanupSuggestionDto>, String> {
+    let inner = state.inner.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        ensure_tree_loaded(&inner);
+        let guard = inner.tree.read().map_err(|e| e.to_string())?;
+        let Some(tree) = guard.as_ref() else {
+            return Ok(Vec::new());
+        };
+        let rules = Rules::load().rules;
+        let suggestions = disk_core::cleanup::suggestions(
+            tree,
+            &rules.cleanup.rule,
+            std::time::SystemTime::now(),
+        );
+        Ok(suggestions
+            .into_iter()
+            .map(|suggestion| CleanupSuggestionDto {
+                id: suggestion.node,
+                name: suggestion.name,
+                path: suggestion.path.to_string_lossy().into_owned(),
+                size: suggestion.bytes,
+                category: suggestion.category,
+                kind: if suggestion.is_dir { "dir" } else { "file" }.to_string(),
+                risk: suggestion.risk,
+                description: suggestion.description,
+                requires_admin: suggestion.requires_admin,
+                modified: suggestion.modified.and_then(disk_core::format::unix_ms),
+            })
+            .collect())
     })
     .await
     .map_err(|e| e.to_string())?

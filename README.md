@@ -25,6 +25,8 @@ telemetry, no background service.
 - **Largest files** — searchable, filterable, sortable; reveal in Explorer or open.
 - **Multi-select cleanup** — checkbox/Ctrl selection, live freed-space total, Recycle Bin
   by default, and opt-in permanent deletion with a typed `DELETE` confirmation.
+- **Cleanup suggestions** — temp folders, shader caches, browser caches, old installers
+  and stale development caches, with risk levels and manual selection.
 - **Safe actions** — protected paths, dry-run mode and an append-only actions log.
 - **Real sizes** — logical or allocated/compressed bytes, hard-link deduplication and
   cloud placeholders counted as zero local bytes.

@@ -46,6 +46,8 @@ demo snapshot. The status overlay polls at 250 ms, as the real integration will.
   Shift multi-select, keyboard row activation, empty results state.
 - Folders: All/Games/Projects/Custom filters and counts, summary stats, group cards, open-map,
   select, reveal, mark/remove custom group.
+- Cleanup: risk summary cards, risk filters, suggestion rows, select-low-risk, reveal/map
+  actions, and the shared deletion modal.
 - Map: HiDPI Canvas treemap, squarified deterministic layout, containers/labels, hover
   tooltips, click/Ctrl-click selection, double-click zoom, breadcrumbs, up/back, group
   collapse toggle, category dimming, details rail, keyboard traversal, SVG export, hidden

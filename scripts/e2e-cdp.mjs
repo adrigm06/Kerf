@@ -332,6 +332,11 @@ async function main() {
   await sleep(2500);
   await screenshot(cdp, 'map.png');
 
+  // Cleanup
+  await cdp.eval(`document.querySelector('[data-view="cleanup"]')?.click()`);
+  await sleep(1500);
+  await screenshot(cdp, 'cleanup.png');
+
   // Settings
   await cdp.eval(`document.querySelector('#settings-button')?.click()`);
   await sleep(700);

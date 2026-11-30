@@ -23,6 +23,7 @@ pub fn run() {
             commands::get_overview,
             commands::get_largest_files,
             commands::get_groups,
+            commands::get_cleanup,
             commands::get_node,
             commands::get_treemap,
             commands::delete_items,

@@ -1,6 +1,7 @@
 import * as mock from './mock';
 import type {
   Category,
+  CleanupSuggestion,
   DeleteMode,
   DeleteResult,
   DriveInfo,
@@ -134,6 +135,11 @@ export async function getLargestFiles(options: {
 export async function getGroups(kind?: GroupKind): Promise<GroupItem[]> {
   if (isDemoMode()) return mock.getGroups(kind);
   return invokeCommand<GroupItem[]>('get_groups', kind ? { kind } : {});
+}
+
+export async function getCleanup(): Promise<CleanupSuggestion[]> {
+  if (isDemoMode()) return mock.getCleanup();
+  return invokeCommand<CleanupSuggestion[]>('get_cleanup');
 }
 
 export async function getNode(id: number): Promise<NodeInfo | null> {

@@ -26,7 +26,7 @@ export type GroupKind =
   | 'project'
   | 'custom';
 
-export type ViewName = 'overview' | 'files' | 'folders' | 'map' | 'settings';
+export type ViewName = 'overview' | 'files' | 'folders' | 'map' | 'cleanup' | 'settings';
 
 export type ItemKind = 'file' | 'dir';
 
@@ -165,6 +165,20 @@ export interface DeleteResult {
 }
 
 export type DeleteMode = 'trash' | 'permanent';
+export type Risk = 'low' | 'medium' | 'high';
+
+export interface CleanupSuggestion {
+  id: number;
+  name: string;
+  path: string;
+  size: number;
+  category: Category;
+  kind: ItemKind;
+  risk: Risk;
+  description: string;
+  requiresAdmin: boolean;
+  modified: number | null;
+}
 
 export interface Settings {
   threads: number;

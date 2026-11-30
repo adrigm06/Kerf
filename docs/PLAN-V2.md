@@ -115,6 +115,8 @@ Commit: `feat: add protected paths, dry-run and permanent delete`.
 
 ## Phase 4 — Cleanup suggestions
 
+**Status:** complete (2026-11-30)
+
 **Goal:** complete the reference "Limpieza" tab with conservative, reviewable suggestions.
 
 Deliverables:
