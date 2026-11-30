@@ -168,6 +168,7 @@ pub async fn ask(
         &built.size.to_string(),
         &built.modified.unwrap_or(0).to_string(),
         &format!("{:?}", built.local_risk),
+        &built.json,
     ]);
 
     if let Some(mut cached) = inner
