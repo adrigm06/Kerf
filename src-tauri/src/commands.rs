@@ -13,9 +13,9 @@ use disk_core::{Category, GroupKind, Tree};
 use tauri::State;
 
 use crate::dto::{
-    self, CleanupSuggestionDto, DeleteFailure, DeleteResult, DriveInfo, FileItem, GroupItem,
-    MapContainerDto, MapLabelDto, NodeInfo, Overview, OverviewCategory, RulesInfo, ScanStatus,
-    TreemapResult,
+    self, AppItem, CleanupSuggestionDto, DeleteFailure, DeleteResult, DriveInfo, FileItem,
+    GroupItem, MapContainerDto, MapLabelDto, NodeInfo, Overview, OverviewCategory, RulesInfo,
+    ScanStatus, TreemapResult,
 };
 use crate::state::{AppState, Inner, ScanJob, Settings};
 
@@ -549,6 +549,61 @@ pub async fn get_cleanup(state: State<'_, AppState>) -> Result<Vec<CleanupSugges
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub async fn get_apps(state: State<'_, AppState>) -> Result<Vec<AppItem>, String> {
+    let inner = state.inner.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        ensure_tree_loaded(&inner);
+        let guard = inner.tree.read().map_err(|e| e.to_string())?;
+        let apps = disk_core::apps::installed_apps(guard.as_ref());
+        Ok(apps
+            .into_iter()
+            .map(|app| {
+                let size = app.display_size();
+                AppItem {
+                    id: app.node,
+                    name: app.name,
+                    version: app.version,
+                    publisher: app.publisher,
+                    install_location: app
+                        .install_location
+                        .map(|path| path.to_string_lossy().into_owned()),
+                    uninstall_string: app.uninstall_string,
+                    install_date: app.install_date,
+                    estimated_size: app.estimated_size,
+                    size,
+                    category: app.category,
+                }
+            })
+            .collect())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+pub fn uninstall_app(name: String, version: String) -> Result<(), String> {
+    let apps = disk_core::apps::installed_apps(None);
+    let app = apps
+        .into_iter()
+        .find(|app| app.name == name && app.version == version)
+        .ok_or("Installed app not found")?;
+    let command = app
+        .uninstall_string
+        .ok_or("This app does not publish an uninstall command")?;
+    let mut process = Command::new("cmd");
+    process.args(["/C", &command]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        process.creation_flags(0x0800_0000);
+    }
+    process
+        .spawn()
+        .map(|_| ())
+        .map_err(|e| format!("Could not start the uninstaller: {e}"))
 }
 
 #[tauri::command]

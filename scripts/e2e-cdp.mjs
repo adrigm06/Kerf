@@ -337,6 +337,11 @@ async function main() {
   await sleep(1500);
   await screenshot(cdp, 'cleanup.png');
 
+  // Apps
+  await cdp.eval(`document.querySelector('[data-view="apps"]')?.click()`);
+  await sleep(1500);
+  await screenshot(cdp, 'apps.png');
+
   // Settings
   await cdp.eval(`document.querySelector('#settings-button')?.click()`);
   await sleep(700);

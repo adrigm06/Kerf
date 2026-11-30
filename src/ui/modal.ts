@@ -1,6 +1,6 @@
 import { escapeHtml, formatBytes, plural } from '../format';
 import { icon } from '../icons';
-import type { DeleteMode, SelectableItem } from '../types';
+import type { AppItem, DeleteMode, SelectableItem } from '../types';
 
 interface ModalOptions {
   dryRun: boolean;
@@ -235,4 +235,81 @@ export function openDeleteModal(items: SelectableItem[], options: ModalOptions):
     if (event.target === overlay) close();
   });
   document.addEventListener('keydown', onKeyDown, true);
+}
+
+export function openUninstallModal(app: AppItem, onConfirm: () => Promise<void>): void {
+  const host = document.getElementById('modal-root');
+  if (!host || !app.uninstallString) return;
+  const previouslyFocused =
+    document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+  host.innerHTML = `<div class="overlay modal-overlay">
+    <div class="modal uninstall-modal" role="dialog" aria-modal="true" aria-labelledby="uninstall-title">
+      <div class="modal-head">
+        <span class="modal-icon danger">${icon('alert-triangle', { size: 18 })}</span>
+        <div>
+          <div class="eyebrow">Uninstall application</div>
+          <h2 id="uninstall-title">Uninstall ${escapeHtml(app.name)}?</h2>
+        </div>
+        <button type="button" class="icon-btn modal-close" data-modal-cancel aria-label="Close">${icon('x', { size: 14 })}</button>
+      </div>
+      <div class="modal-body">
+        <p class="delete-summary"><strong>${escapeHtml(app.name)}</strong>${app.version ? ` ${escapeHtml(app.version)}` : ''}${app.publisher ? ` · ${escapeHtml(app.publisher)}` : ''}</p>
+        <p class="uninstall-copy">This launches the vendor's uninstaller. It may remove application data, settings and caches outside the scanned folder.</p>
+        <div class="uninstall-command" title="${escapeHtml(app.uninstallString)}">${escapeHtml(app.uninstallString)}</div>
+        <p class="delete-note">${icon('shield-check', { size: 13 })}<span>The command comes from the Windows uninstall registry and is shown before it runs.</span></p>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" data-modal-cancel>Cancel</button>
+        <button type="button" class="btn btn-danger" data-modal-confirm>${icon('trash', { size: 14 })}<span>Run uninstaller</span></button>
+      </div>
+    </div>
+  </div>`;
+
+  const overlay = host.querySelector<HTMLElement>('.modal-overlay');
+  const modal = host.querySelector<HTMLElement>('.modal');
+  const cancelButton = host.querySelector<HTMLButtonElement>('[data-modal-cancel]');
+  const confirmButton = host.querySelector<HTMLButtonElement>('[data-modal-confirm]');
+  if (!overlay || !modal || !cancelButton || !confirmButton) return;
+  setBackgroundInert(true);
+  window.setTimeout(() => cancelButton.focus(), 30);
+
+  const close = (): void => {
+    if (confirmButton.disabled) return;
+    host.innerHTML = '';
+    setBackgroundInert(false);
+    previouslyFocused?.focus({ preventScroll: true });
+  };
+
+  const onKeyDown = (event: KeyboardEvent): void => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+    }
+  };
+
+  cancelButton.addEventListener('click', close);
+  host.querySelectorAll('[data-modal-cancel]').forEach((button) => {
+    if (button !== cancelButton) button.addEventListener('click', close);
+  });
+  overlay.addEventListener('click', (event) => {
+    if (event.target === overlay) close();
+  });
+  document.addEventListener('keydown', onKeyDown, true);
+
+  confirmButton.addEventListener('click', async () => {
+    confirmButton.disabled = true;
+    confirmButton.classList.add('is-loading');
+    confirmButton.innerHTML = `<span class="button-spinner" aria-hidden="true"></span><span>Starting…</span>`;
+    try {
+      await onConfirm();
+      confirmButton.disabled = false;
+      close();
+    } catch {
+      confirmButton.disabled = false;
+      confirmButton.classList.remove('is-loading');
+      confirmButton.innerHTML = `${icon('trash', { size: 14 })}<span>Run uninstaller</span>`;
+      confirmButton.focus();
+    }
+  });
 }

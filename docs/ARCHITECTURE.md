@@ -24,6 +24,7 @@
 │  category.rs   extension + path-context classifier                   │
 │  rules.rs      user TOML overrides (categories/groups/protected)     │
 │  cleanup.rs    conservative cleanup suggestions from rules            │
+│  apps.rs       installed apps from the uninstall registry             │
 │  groups.rs     game libraries, project markers, custom groups        │
 │  actions.rs    protected paths, trash/permanent delete, dry-run, log │
 │  vdf.rs        Steam library/appmanifest parser                      │
@@ -236,7 +237,20 @@ never selects suggestions automatically; the user reviews and selects them throu
 normal selection bar and deletion modal. The rules are user-editable and invalid rules are
 reported in Settings.
 
-## 9. Snapshots
+## 9. Installed apps
+
+`disk-core::apps` reads the three Windows uninstall registry keys (HKLM 64-bit, HKLM
+32-bit via `WOW6432Node`, and HKCU), skipping entries without a display name or marked as
+system components. It records name, version, publisher, install location, uninstall
+command, install date, `EstimatedSize`, and matches `InstallLocation` against scanned
+directories by normalized path. Matched sizes come from the tree; otherwise the registry
+estimate is shown and marked "est.".
+
+The Apps tab is read-only until the user confirms an uninstall. The confirmation shows the
+exact registry command and `uninstall_app` runs it with `cmd /C`; the app never invents an
+uninstall command. Registry failures are skipped rather than aborting the list.
+
+## 10. Snapshots
 
 A completed scan is serialized with bincode, compressed with zstd and written atomically to
 `%LOCALAPPDATA%\DiskManager\snapshots\<root>-<hash>.bin`. Deletions and custom-group changes
@@ -250,7 +264,7 @@ a 1.98 MB snapshot and restores in well under a second.
 The Overview disk card includes **Choose folder** next to **Scan again**, so a restored
 snapshot does not trap the user on the previous root.
 
-## 10. Tauri state and commands
+## 11. Tauri state and commands
 
 ```rust
 Inner {
@@ -288,7 +302,7 @@ Inner {
 
 `threads: 0` means auto (half the logical CPUs). Settings are sanitized on load/save.
 
-## 11. Frontend
+## 12. Frontend
 
 - Vanilla TypeScript + Vite, no framework runtime.
 - `api.ts` is the only module that talks to Tauri. When `window.__TAURI_INTERNALS__` is
@@ -298,7 +312,7 @@ Inner {
 - Treemap payloads are cached until focus/size/grouping changes; hover is pure local hit
   testing, no IPC per frame.
 
-## 12. Security and safety
+## 13. Security and safety
 
 - No network calls, telemetry, elevation or background services.
 - Deletions go to the Recycle Bin by default.
@@ -310,7 +324,7 @@ Inner {
   the selected root.
 - Asset protocol is enabled for local image previews; no remote origins.
 
-## 13. Performance budget
+## 14. Performance budget
 
 | Operation | Budget | Notes |
 | --- | --- | --- |
@@ -321,7 +335,7 @@ Inner {
 | Search 1M names | < 200 ms | Rust substring scan, debounced in UI |
 | Idle CPU | 0% | no polling when not scanning |
 
-## 14. Known limitations
+## 15. Known limitations
 
 - Logical sizes, not allocated/compressed sizes (allocated size is on the roadmap).
 - Reparse points are skipped (no double counting, but junction targets are not scanned).

@@ -4,6 +4,7 @@ import './styles/overview.css';
 import './styles/files.css';
 import './styles/folders.css';
 import './styles/cleanup.css';
+import './styles/apps.css';
 import './styles/map.css';
 import './styles/settings.css';
 import './styles/states.css';
@@ -35,13 +36,14 @@ import type {
   SortKey,
   ViewName,
 } from './types';
-import { openDeleteModal } from './ui/modal';
+import { openDeleteModal, openUninstallModal } from './ui/modal';
 import { showToast } from './ui/toast';
 import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
 import { categoryTooltip, renderOverview } from './views/overview';
 import { renderFiles, renderFilesResults, updateFilesCount } from './views/files';
 import { renderFolders } from './views/folders';
 import { renderCleanup } from './views/cleanup';
+import { renderApps, renderAppsResults, appsCountText } from './views/apps';
 import { MapView, renderMapShell } from './views/map';
 import { renderSettings } from './views/settings';
 import { renderNoScan, renderWelcome } from './views/welcome';
@@ -55,6 +57,7 @@ const NAV_ITEMS: { view: Exclude<ViewName, 'settings'>; label: string }[] = [
   { view: 'folders', label: 'Folders' },
   { view: 'map', label: 'Map' },
   { view: 'cleanup', label: 'Cleanup' },
+  { view: 'apps', label: 'Apps' },
 ];
 
 app.innerHTML = `<div class="app-shell">
@@ -156,6 +159,7 @@ function parseView(value: string | null): ViewName | null {
     value === 'folders' ||
     value === 'map' ||
     value === 'cleanup' ||
+    value === 'apps' ||
     value === 'settings'
   ) {
     return value;
@@ -290,6 +294,8 @@ function renderCurrentView(): void {
     html = renderMapShell();
   } else if (state.view === 'cleanup') {
     html = renderCleanup();
+  } else if (state.view === 'apps') {
+    html = renderApps();
   }
 
   mainInner.innerHTML = html;
@@ -312,6 +318,10 @@ function renderCurrentView(): void {
     !state.cleanupLoading
   ) {
     void loadCleanup();
+  }
+
+  if (state.view === 'apps' && state.overview && !state.appsLoaded && !state.appsLoading) {
+    void loadApps();
   }
 
   updateChrome();
@@ -462,6 +472,25 @@ async function loadCleanup(): Promise<void> {
   } finally {
     state.cleanupLoading = false;
     if (state.view === 'cleanup') renderCurrentView();
+  }
+}
+
+async function loadApps(): Promise<void> {
+  if (!state.overview) return;
+  state.appsLoading = true;
+  try {
+    state.apps = await api.getApps();
+    state.appsLoaded = true;
+  } catch (error) {
+    state.appsLoaded = true;
+    showToast({
+      kind: 'error',
+      title: 'Could not read installed apps',
+      message: api.errorMessage(error),
+    });
+  } finally {
+    state.appsLoading = false;
+    if (state.view === 'apps') renderCurrentView();
   }
 }
 
@@ -632,6 +661,9 @@ async function refreshAfterMutation(): Promise<void> {
   state.cleanupLoaded = false;
   state.cleanup = [];
   state.cleanupLoading = false;
+  state.appsLoaded = false;
+  state.apps = [];
+  state.appsLoading = false;
   const [overview, groups, drives] = await Promise.all([
     api.getOverview(),
     api.getGroups(),
@@ -889,6 +921,10 @@ async function finishScanFlow(status: ScanStatus): Promise<void> {
     state.cleanupLoaded = false;
     state.cleanupLoading = false;
     state.cleanupRisk = 'all';
+    state.apps = [];
+    state.appsLoaded = false;
+    state.appsLoading = false;
+    state.appsQuery = '';
     state.filesQuery = '';
     state.filesCategory = 'all';
     state.filesSort = 'size';
@@ -1224,6 +1260,34 @@ function handleAction(action: string, element: HTMLElement): void {
     case 'open-item':
       openItem(Number(element.dataset.id));
       break;
+    case 'open-app-folder': {
+      const id = Number(element.dataset.id);
+      if (Number.isFinite(id)) revealItem(id);
+      break;
+    }
+    case 'uninstall-app': {
+      const name = element.dataset.name ?? '';
+      const version = element.dataset.version ?? '';
+      const app = state.apps.find((entry) => entry.name === name && entry.version === version);
+      if (!app) break;
+      openUninstallModal(app, async () => {
+        try {
+          await api.uninstallApp(name, version);
+          showToast({
+            title: 'Uninstaller started',
+            message: `${app.name} is being removed by its own uninstaller.`,
+          });
+        } catch (error) {
+          showToast({
+            kind: 'error',
+            title: 'Could not start uninstaller',
+            message: api.errorMessage(error),
+          });
+          throw error;
+        }
+      });
+      break;
+    }
     case 'copy-path': {
       const item = resolveSelectable(Number(element.dataset.id));
       if (item) void copyPath(item.path);
@@ -1414,6 +1478,12 @@ document.addEventListener('input', (event) => {
     state.filesQuery = target.value;
     updateSearchClearButton();
     queueFilesFetch();
+  } else if (target.id === 'apps-search') {
+    state.appsQuery = target.value;
+    const count = document.getElementById('apps-count');
+    if (count) count.textContent = appsCountText();
+    const results = document.getElementById('apps-results');
+    if (results) results.innerHTML = renderAppsResults();
   } else if (target.id === 'threads-range') {
     const value = Math.max(1, Math.min(32, Number(target.value) || 1));
     state.settings.threads = value;

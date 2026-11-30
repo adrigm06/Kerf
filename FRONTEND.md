@@ -48,6 +48,8 @@ demo snapshot. The status overlay polls at 250 ms, as the real integration will.
   select, reveal, mark/remove custom group.
 - Cleanup: risk summary cards, risk filters, suggestion rows, select-low-risk, reveal/map
   actions, and the shared deletion modal.
+- Apps: registry-backed installed apps with scan-matched sizes, search, publisher/version/
+  install date, open-folder and a confirmation modal showing the exact uninstall command.
 - Map: HiDPI Canvas treemap, squarified deterministic layout, containers/labels, hover
   tooltips, click/Ctrl-click selection, double-click zoom, breadcrumbs, up/back, group
   collapse toggle, category dimming, details rail, keyboard traversal, SVG export, hidden
@@ -142,6 +144,7 @@ src/
     files.ts              toolbar, table, results/empty/skeleton
     folders.ts            smart group filters, stats, cards
     map.ts                MapView: Canvas renderer, navigation, rail, export
+    apps.ts               installed-apps list, search, uninstall confirmation
     settings.ts           settings forms/cards
   styles/
     tokens.css            tokens, reset, shell, buttons, tooltips, toasts, modal, scan

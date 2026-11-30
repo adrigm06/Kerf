@@ -19,6 +19,7 @@ Running CDP end-to-end flow...
 [e2e] screenshot docs\screenshots\permanent\folders.png
 [e2e] screenshot docs\screenshots\permanent\map.png
 [e2e] screenshot docs\screenshots\permanent\cleanup.png
+[e2e] screenshot docs\screenshots\permanent\apps.png
 [e2e] screenshot docs\screenshots\permanent\settings.png
 [e2e] done
 Files before=7 after=5 (two moved to Recycle Bin)

@@ -9,6 +9,7 @@ import {
 import type {
   Category,
   CleanupSuggestion,
+  AppItem,
   DeleteMode,
   DeleteResult,
   DriveInfo,
@@ -1455,6 +1456,63 @@ export async function getCleanup(): Promise<CleanupSuggestion[]> {
   );
 
   return out.sort((a, b) => b.size - a.size);
+}
+
+export async function getApps(): Promise<AppItem[]> {
+  return [
+    {
+      id: null,
+      name: 'Blender',
+      version: '5.2.2',
+      publisher: 'Blender Foundation',
+      installLocation: 'C:\\Program Files\\Blender Foundation\\Blender 5.2',
+      uninstallString: 'C:\\Program Files\\Blender Foundation\\Blender 5.2\\uninstall.exe',
+      installDate: '2025-09-14',
+      estimatedSize: 0,
+      size: 3.4 * GB,
+      category: 'applications',
+    },
+    {
+      id: null,
+      name: 'Steam',
+      version: '2.10',
+      publisher: 'Valve Corporation',
+      installLocation: 'C:\\Program Files (x86)\\Steam',
+      uninstallString: 'C:\\Program Files (x86)\\Steam\\uninstall.exe',
+      installDate: '2024-01-03',
+      estimatedSize: 0,
+      size: 1.1 * GB,
+      category: 'applications',
+    },
+    {
+      id: null,
+      name: 'Visual Studio Code',
+      version: '1.96.0',
+      publisher: 'Microsoft Corporation',
+      installLocation: 'C:\\Users\\adri\\AppData\\Local\\Programs\\Microsoft VS Code',
+      uninstallString: 'C:\\Users\\adri\\AppData\\Local\\Programs\\Microsoft VS Code\\unins000.exe',
+      installDate: '2025-11-21',
+      estimatedSize: 0,
+      size: 612 * MB,
+      category: 'applications',
+    },
+    {
+      id: null,
+      name: 'Discord',
+      version: '1.0.9182',
+      publisher: 'Discord Inc.',
+      installLocation: 'C:\\Users\\adri\\AppData\\Local\\Discord',
+      uninstallString: 'C:\\Users\\adri\\AppData\\Local\\Discord\\Update.exe --uninstall',
+      installDate: '2024-06-10',
+      estimatedSize: 0,
+      size: 486 * MB,
+      category: 'applications',
+    },
+  ];
+}
+
+export async function uninstallApp(_name: string, _version: string): Promise<void> {
+  // Demo mode: never launch a real uninstaller.
 }
 
 export async function getNode(id: number): Promise<NodeInfo | null> {

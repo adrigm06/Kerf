@@ -20,9 +20,9 @@ adopted, and what remains.
 | Map | Fixed-cell grid proportional to the **whole volume** incl. free/not analyzed | Recursive squarified treemap of scanned bytes + group collapsing |
 | Selection | Core `Selection` with O(1) totals, overlap-free | UI selection store with path-prefix dedupe and live totals |
 | Actions | Trash + permanent delete, protected paths, dry-run, actions log | Trash default + opt-in permanent delete, protected paths, dry-run, actions log |
-| Views | Grandes, Carpetas, Proyectos, Limpieza, Apps | Overview, Files, Folders, Map, **Cleanup**; Apps pending |
+| Views | Grandes, Carpetas, Proyectos, Limpieza, Apps | Overview, Files, Folders, Map, Cleanup, **Apps** |
 | Snapshots | bincode + zstd, manual save/load | **bincode + zstd, auto-save + auto-restore** |
-| Tests | 73 | 39 core + 8 backend |
+| Tests | 73 | 65 core + 8 backend |
 | Binary | 5.78 MB | 5.9 MB |
 | UI language | Spanish | English (localization pending) |
 

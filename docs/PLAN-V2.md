@@ -144,6 +144,8 @@ Commit: `feat: add cleanup suggestions view`.
 
 ## Phase 5 — Apps tab
 
+**Status:** complete (2026-11-30)
+
 **Goal:** show installed applications and their real footprint.
 
 Deliverables:
@@ -151,7 +153,7 @@ Deliverables:
 - `disk-core::apps` reads the three Windows Uninstall registry keys (HKLM 64/32, HKCU).
 - Fields: name, version, publisher, install location, uninstall string, install date,
   estimated size, matched tree node/real size, category.
-- Backend `get_apps`, `run_uninstall(app)` with explicit confirmation.
+- Backend `get_apps`, `uninstall_app(name, version)` with explicit confirmation.
 - UI Apps tab: search, sort by size, cards/rows, publisher/version/date, "Open folder" and
   "Uninstall" actions.
 - Uninstall is only allowed for a registry-provided command, shown in the confirmation.

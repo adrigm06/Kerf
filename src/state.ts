@@ -2,6 +2,7 @@ import { CATEGORIES } from './catalog';
 import type {
   Category,
   CleanupSuggestion,
+  AppItem,
   DriveInfo,
   FileItem,
   FolderFilter,
@@ -42,6 +43,10 @@ export interface AppState {
   cleanupLoading: boolean;
   cleanupLoaded: boolean;
   cleanupRisk: Risk | 'all';
+  apps: AppItem[];
+  appsQuery: string;
+  appsLoading: boolean;
+  appsLoaded: boolean;
 }
 
 export const state: AppState = {
@@ -80,6 +85,10 @@ export const state: AppState = {
   cleanupLoading: false,
   cleanupLoaded: false,
   cleanupRisk: 'all',
+  apps: [],
+  appsQuery: '',
+  appsLoading: false,
+  appsLoaded: false,
 };
 
 export const VIEW_TITLES: Record<ViewName, string> = {
@@ -88,6 +97,7 @@ export const VIEW_TITLES: Record<ViewName, string> = {
   folders: 'Folders',
   map: 'Map',
   cleanup: 'Cleanup',
+  apps: 'Apps',
   settings: 'Settings',
 };
 

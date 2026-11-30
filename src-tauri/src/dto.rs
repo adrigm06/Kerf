@@ -195,6 +195,21 @@ pub struct CleanupSuggestionDto {
     pub modified: Option<i64>,
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct AppItem {
+    pub id: Option<NodeId>,
+    pub name: String,
+    pub version: String,
+    pub publisher: String,
+    pub install_location: Option<String>,
+    pub uninstall_string: Option<String>,
+    pub install_date: String,
+    pub estimated_size: u64,
+    pub size: u64,
+    pub category: Category,
+}
+
 pub fn summary(tree: &Tree) -> ScanSummary {
     let dt: chrono::DateTime<chrono::Local> = tree.scanned_at.into();
     ScanSummary {

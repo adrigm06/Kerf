@@ -1,5 +1,6 @@
 import * as mock from './mock';
 import type {
+  AppItem,
   Category,
   CleanupSuggestion,
   DeleteMode,
@@ -140,6 +141,16 @@ export async function getGroups(kind?: GroupKind): Promise<GroupItem[]> {
 export async function getCleanup(): Promise<CleanupSuggestion[]> {
   if (isDemoMode()) return mock.getCleanup();
   return invokeCommand<CleanupSuggestion[]>('get_cleanup');
+}
+
+export async function getApps(): Promise<AppItem[]> {
+  if (isDemoMode()) return mock.getApps();
+  return invokeCommand<AppItem[]>('get_apps');
+}
+
+export async function uninstallApp(name: string, version: string): Promise<void> {
+  if (isDemoMode()) return mock.uninstallApp(name, version);
+  return invokeCommand<void>('uninstall_app', { name, version });
 }
 
 export async function getNode(id: number): Promise<NodeInfo | null> {

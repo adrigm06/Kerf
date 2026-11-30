@@ -60,12 +60,13 @@ export function renderWelcome(): string {
   </section>`;
 }
 
-const EMPTY_VIEW_COPY: Record<Exclude<ViewName, 'settings'>, { icon: 'file' | 'folder' | 'map' | 'layout-grid'; title: string; copy: string }> = {
+const EMPTY_VIEW_COPY: Record<Exclude<ViewName, 'settings'>, { icon: 'file' | 'folder' | 'map' | 'layout-grid' | 'app-window'; title: string; copy: string }> = {
   overview: { icon: 'layout-grid', title: 'Nothing scanned yet', copy: 'Choose a drive or folder to build your first snapshot.' },
   files: { icon: 'file', title: 'No files to list yet', copy: 'Run a scan and the 500 largest files will appear here, sortable and ready to clean up.' },
   folders: { icon: 'folder', title: 'No smart groups yet', copy: 'Once a scan finds games, projects or pinned folders, they will be collected here.' },
   map: { icon: 'map', title: 'The map is empty', copy: 'A completed scan fills this canvas with a proportional map of everything on disk.' },
   cleanup: { icon: 'layout-grid', title: 'Nothing to clean yet', copy: 'Run a scan and conservative cleanup suggestions will appear here.' },
+  apps: { icon: 'app-window', title: 'No apps to list yet', copy: 'Run a scan to match installed applications against the folders on disk.' },
 };
 
 export function renderNoScan(view: Exclude<ViewName, 'settings'>): string {

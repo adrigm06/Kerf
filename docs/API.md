@@ -214,7 +214,9 @@ interface RulesInfo {
 | `get_overview` | — | `Overview \| null` |
 | `get_largest_files` | `{ limit, category?, query? }` | `FileItem[]` |
 | `get_groups` | `{ kind? }` | `GroupItem[]` |
-| `get_cleanup` | — | `CleanupSuggestion[]` |
+| `get_cleanup` | - | `CleanupSuggestion[]` |
+| `get_apps` | - | `AppItem[]` |
+| `uninstall_app` | `{ name, version }` | `void` (launches the vendor uninstaller) |
 | `get_node` | `{ id }` | `NodeInfo \| null` |
 | `get_treemap` | `{ focus, width, height, grouping }` | `TreemapResult \| null` |
 | `delete_items` | `{ ids, mode?, dryRun? }` | `DeleteResult` |

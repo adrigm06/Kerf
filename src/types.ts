@@ -26,7 +26,7 @@ export type GroupKind =
   | 'project'
   | 'custom';
 
-export type ViewName = 'overview' | 'files' | 'folders' | 'map' | 'cleanup' | 'settings';
+export type ViewName = 'overview' | 'files' | 'folders' | 'map' | 'cleanup' | 'apps' | 'settings';
 
 export type ItemKind = 'file' | 'dir';
 
@@ -178,6 +178,19 @@ export interface CleanupSuggestion {
   description: string;
   requiresAdmin: boolean;
   modified: number | null;
+}
+
+export interface AppItem {
+  id: number | null;
+  name: string;
+  version: string;
+  publisher: string;
+  installLocation: string | null;
+  uninstallString: string | null;
+  installDate: string;
+  estimatedSize: number;
+  size: number;
+  category: Category;
 }
 
 export interface Settings {
