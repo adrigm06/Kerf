@@ -179,11 +179,13 @@ pub fn apply_input(state: &AiState, input: AiConfigInput) -> Result<AiConfigPubl
     config.enabled = input.enabled;
     config.consent = input.consent;
     config.redact_paths = input.redact_paths;
-    if input.model.is_some() {
-        config.model = input.model;
-    }
-    if input.model_provider.is_some() {
-        config.model_provider = input.model_provider;
+    if !key_changed {
+        if input.model.is_some() {
+            config.model = input.model;
+        }
+        if input.model_provider.is_some() {
+            config.model_provider = input.model_provider;
+        }
     }
     config.sanitize();
 
