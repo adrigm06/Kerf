@@ -374,7 +374,7 @@ export function openConfirmModal(options: ConfirmOptions): void {
     acceptButton.disabled = true;
     errorBox.hidden = true;
     const label = acceptButton.textContent ?? '';
-    acceptButton.textContent = t('Working…');
+    acceptButton.textContent = t('Workingâ€¦');
     try {
       await options.onConfirm();
       acceptButton.disabled = false;
