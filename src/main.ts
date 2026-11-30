@@ -814,6 +814,7 @@ async function saveAiManualModel(): Promise<void> {
 function openAddProviderFlow(): void {
   const existing = new Set(state.ai?.providers.map((provider) => provider.id) ?? []);
   openProviderModal({
+    existingIds: [...existing],
     onSave: async (input) => {
       const saved = await api.saveAiProvider(input);
       const added = saved.providers.find((provider) => !existing.has(provider.id));

@@ -142,6 +142,7 @@ function setBackgroundInert(inert: boolean): void {
 
 export function openProviderModal(options: {
   provider?: AiProvider | null;
+  existingIds?: string[];
   onSave: (input: AiProviderInput) => Promise<void>;
 }): void {
   const host = document.getElementById('modal-root');
@@ -167,7 +168,13 @@ export function openProviderModal(options: {
             <span>Preset</span>
             <select id="provider-preset" class="select-input">
               <option value="">${editing ? 'Keep current provider type' : 'Choose a preset…'}</option>
-              ${PRESETS.map((preset) => `<option value="${preset.id}">${escapeHtml(preset.label)}</option>`).join('')}
+              ${PRESETS.map((preset) => {
+                const alreadyAdded =
+                  !editing &&
+                  preset.id === 'opencode' &&
+                  options.existingIds?.includes('opencode');
+                return `<option value="${preset.id}" ${alreadyAdded ? 'disabled' : ''}>${escapeHtml(preset.label)}${alreadyAdded ? ' — already added, use Edit' : ''}</option>`;
+              }).join('')}
             </select>
           </label>
           <label class="ai-form-field">
