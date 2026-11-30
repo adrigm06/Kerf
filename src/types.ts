@@ -193,6 +193,61 @@ export interface AppItem {
   category: Category;
 }
 
+export type HealthStatus = 'unknown' | 'good' | 'caution' | 'bad';
+export type HealthProtocol = 'nvme' | 'ata' | 'none';
+export type AttributeUnit =
+  | 'none'
+  | 'count'
+  | 'percent'
+  | 'celsius'
+  | 'hours'
+  | 'minutes'
+  | 'bytes'
+  | 'bitfield';
+
+export interface SmartAttribute {
+  id: string;
+  name: string;
+  value: number | null;
+  worst: number | null;
+  threshold: number | null;
+  raw: number | null;
+  unit: AttributeUnit;
+  status: HealthStatus;
+}
+
+export interface DiskHealth {
+  diskNumber: number;
+  model: string;
+  firmware: string;
+  serial: string;
+  bus: string;
+  protocol: HealthProtocol;
+  status: HealthStatus;
+  temperatureC: number | null;
+  temperatureMaxC: number | null;
+  lifePercent: number | null;
+  powerOnHours: number | null;
+  powerCycles: number | null;
+  unsafeShutdowns: number | null;
+  mediaErrors: number | null;
+  errorLogEntries: number | null;
+  dataReadBytes: number | null;
+  dataWrittenBytes: number | null;
+  availableSpare: number | null;
+  spareThreshold: number | null;
+  percentageUsed: number | null;
+  criticalWarning: number | null;
+  attributes: SmartAttribute[];
+  note: string | null;
+}
+
+export interface DiskHealthReport {
+  volume: string;
+  disks: DiskHealth[];
+  note: string | null;
+}
+
 export interface Settings {
   threads: number;
   gentle: boolean;

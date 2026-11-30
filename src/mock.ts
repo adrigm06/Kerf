@@ -18,6 +18,7 @@ import type {
   AiVerdict,
   Category,
   CleanupSuggestion,
+  DiskHealthReport,
   AppItem,
   DeleteMode,
   DeleteResult,
@@ -1552,6 +1553,62 @@ export async function getCleanup(): Promise<CleanupSuggestion[]> {
   );
 
   return out.sort((a, b) => b.size - a.size);
+}
+
+export async function getDiskHealth(): Promise<DiskHealthReport> {
+  const attribute = (
+    id: string,
+    name: string,
+    raw: number,
+    unit: 'count' | 'percent' | 'celsius' | 'hours' | 'bytes' | 'bitfield' | 'minutes' = 'count',
+    status: 'good' | 'caution' | 'bad' | 'unknown' = 'good',
+    value: number | null = null,
+    threshold: number | null = null,
+  ) => ({ id, name, value, worst: null, threshold, raw, unit, status });
+
+  return {
+    volume: 'C:\\',
+    note: null,
+    disks: [
+      {
+        diskNumber: 3,
+        model: 'Samsung SSD 990 PRO 1TB',
+        firmware: '4B2QJXD7',
+        serial: 'S6Z1NJ0T512345A',
+        bus: 'NVMe',
+        protocol: 'nvme',
+        status: 'good',
+        temperatureC: 38,
+        temperatureMaxC: 46,
+        lifePercent: 98,
+        powerOnHours: 3412,
+        powerCycles: 1204,
+        unsafeShutdowns: 12,
+        mediaErrors: 0,
+        errorLogEntries: 4,
+        dataReadBytes: 18_400 * GB,
+        dataWrittenBytes: 12_700 * GB,
+        availableSpare: 100,
+        spareThreshold: 10,
+        percentageUsed: 2,
+        criticalWarning: 0,
+        attributes: [
+          attribute('0x00', 'Critical warning', 0, 'bitfield'),
+          attribute('0x01', 'Composite temperature', 38, 'celsius'),
+          attribute('0x03', 'Available spare', 100, 'percent', 'good', 100, 10),
+          attribute('0x05', 'Percentage used', 2, 'percent'),
+          attribute('0xA0', 'Media and data integrity errors', 0, 'count'),
+          attribute('0x80', 'Power-on hours', 3412, 'hours'),
+          attribute('0x70', 'Power cycles', 1204, 'count'),
+          attribute('0x90', 'Unsafe shutdowns', 12, 'count'),
+          attribute('0x20', 'Data units read', 18_400 * GB, 'bytes'),
+          attribute('0x30', 'Data units written', 12_700 * GB, 'bytes'),
+          attribute('0xB0', 'Error information log entries', 4, 'count', 'unknown'),
+        ],
+        note: null,
+      },
+    ],
+  };
 }
 
 export async function getApps(): Promise<AppItem[]> {

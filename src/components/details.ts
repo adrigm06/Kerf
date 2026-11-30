@@ -13,7 +13,14 @@ import { icon } from '../icons';
 import { t } from '../i18n';
 import { activeAiProvider, state } from '../state';
 import { selection } from '../store';
-import type { GroupItem, GroupKind, Overview, SelectableItem } from '../types';
+import type {
+  DiskHealthReport,
+  GroupItem,
+  GroupKind,
+  HealthStatus,
+  Overview,
+  SelectableItem,
+} from '../types';
 import { genericPreviewArt, imagePreview } from './art';
 import { categoryBadge, kindBadge } from './badges';
 
@@ -149,6 +156,106 @@ function groupMarkup(group: GroupItem, maxSize: number): string {
   </section>`;
 }
 
+const HEALTH_SEVERITY: Record<HealthStatus, number> = {
+  unknown: 0,
+  good: 1,
+  caution: 2,
+  bad: 3,
+};
+
+function healthStatusOf(report: DiskHealthReport | null): HealthStatus {
+  let worst: HealthStatus = 'unknown';
+  for (const disk of report?.disks ?? []) {
+    if (disk.status === 'unknown') continue;
+    if (worst === 'unknown' || HEALTH_SEVERITY[disk.status] > HEALTH_SEVERITY[worst]) {
+      worst = disk.status;
+    }
+  }
+  return worst;
+}
+
+function healthLabel(status: HealthStatus): string {
+  if (status === 'good') return t('Good');
+  if (status === 'caution') return t('Caution');
+  if (status === 'bad') return t('Critical');
+  return t('Unknown');
+}
+
+function diskHealthMarkup(): string {
+  const report = state.diskHealth;
+  const status = healthStatusOf(report);
+  const disk = report?.disks[0];
+  const loading = state.diskHealthLoading && !state.diskHealthLoaded;
+
+  if (loading) {
+    return `<section class="disk-health is-loading" aria-busy="true">
+      <div class="details-eyebrow"><span>${escapeHtml(t('Disk health'))}</span></div>
+      <span class="skeleton skeleton-line"></span>
+      <span class="skeleton skeleton-line short"></span>
+    </section>`;
+  }
+
+  if (!disk) {
+    const note = report?.note ?? state.diskHealthError ?? t('SMART data is not available for this device.');
+    return `<section class="disk-health status-unknown">
+      <div class="disk-health-head">
+        <div class="details-eyebrow"><span>${escapeHtml(t('Disk health'))}</span></div>
+        <span class="health-pill health-unknown"><span class="health-dot"></span>${escapeHtml(t('Unknown'))}</span>
+      </div>
+      <p class="disk-health-note">${escapeHtml(t(note))}</p>
+      <button type="button" class="text-link" data-action="reload-health">${icon('rotate-cw', { size: 12 })}<span>${escapeHtml(t('Retry'))}</span></button>
+    </section>`;
+  }
+
+  const temp = disk.temperatureC;
+  const life = disk.lifePercent;
+  const statusClass = status === 'good' ? 'health-good' : status === 'caution' ? 'health-caution' : status === 'bad' ? 'health-bad' : 'health-unknown';
+  const metrics: string[] = [];
+  if (temp !== null) {
+    metrics.push(`<span class="health-metric"><span>${escapeHtml(t('Temperature'))}</span><strong>${escapeHtml(`${temp} °C`)}</strong></span>`);
+  }
+  if (disk.powerOnHours !== null) {
+    metrics.push(`<span class="health-metric"><span>${escapeHtml(t('Power-on hours'))}</span><strong>${formatCount(disk.powerOnHours)} h</strong></span>`);
+  }
+  if (disk.powerCycles !== null) {
+    metrics.push(`<span class="health-metric"><span>${escapeHtml(t('Power cycles'))}</span><strong>${formatCount(disk.powerCycles)}</strong></span>`);
+  }
+  if (disk.mediaErrors !== null) {
+    metrics.push(`<span class="health-metric"><span>${escapeHtml(t('Media errors'))}</span><strong>${formatCount(disk.mediaErrors)}</strong></span>`);
+  }
+  if (disk.dataWrittenBytes !== null) {
+    metrics.push(`<span class="health-metric"><span>${escapeHtml(t('Written'))}</span><strong>${formatBytes(disk.dataWrittenBytes)}</strong></span>`);
+  }
+  const note = disk.note ?? report?.note ?? null;
+
+  return `<section class="disk-health status-${status}">
+    <div class="disk-health-head">
+      <div class="details-eyebrow"><span>${escapeHtml(t('Disk health'))}</span></div>
+      <span class="health-pill ${statusClass}"><span class="health-dot"></span>${escapeHtml(healthLabel(status))}</span>
+    </div>
+    <div class="disk-health-model" title="${escapeHtml(disk.model)}">${escapeHtml(disk.model || t('Unknown drive'))}</div>
+    <div class="disk-health-sub">
+      <span class="bus-pill">${escapeHtml(t(disk.bus || 'Unknown'))}</span>
+      ${disk.firmware ? `<span>${escapeHtml(disk.firmware)}</span>` : ''}
+    </div>
+    ${
+      life !== null
+        ? `<div class="health-life">
+            <div class="health-life-label"><span>${escapeHtml(t('Life remaining'))}</span><strong>${life}%</strong></div>
+            <div class="health-life-track" role="img" aria-label="${escapeHtml(t('{pct} life remaining', { pct: `${life}%` }))}">
+              <span style="width:${Math.max(0, Math.min(100, life))}%"></span>
+            </div>
+          </div>`
+        : ''
+    }
+    <div class="health-metrics">${metrics.join('')}</div>
+    ${note ? `<p class="disk-health-note">${icon('info', { size: 12 })}<span>${escapeHtml(t(note))}</span></p>` : ''}
+    <button type="button" class="text-link disk-health-link" data-action="open-health">
+      <span>${escapeHtml(t('View SMART details'))}</span>${icon('arrow-right', { size: 12 })}
+    </button>
+  </section>`;
+}
+
 function healthMarkup(overview: Overview): string {
   const total = overview.diskTotalBytes ?? 0;
   const used = Math.max(0, total - (overview.freeBytes ?? 0));
@@ -157,8 +264,7 @@ function healthMarkup(overview: Overview): string {
   const scanShare = used > 0 ? scanned / used : 0;
   return `<section class="health">
     <div class="health-head">
-      <div class="details-eyebrow"><span>${escapeHtml(t('Storage health'))}</span></div>
-      <span class="status-pill"><span class="status-dot"></span>${escapeHtml(t('Good'))}</span>
+      <div class="details-eyebrow"><span>${escapeHtml(t('Storage usage'))}</span></div>
     </div>
     <div class="health-bar" role="img" aria-label="${escapeHtml(t('{pct} of the disk is used', { pct: formatPercent(usedShare) }))}">
       <span class="health-bar-used" style="width:${(usedShare * 100).toFixed(1)}%"></span>
@@ -192,6 +298,7 @@ function overviewDefault(overview: Overview | null, groups: GroupItem[]): string
   const maxSize = groups.reduce((max, group) => Math.max(max, group.size), 0);
   const topGroup = groups[0] ?? overview.groups[0] ?? null;
   return `<div class="details-eyebrow"><span>${escapeHtml(t('Details'))}</span></div>
+    ${diskHealthMarkup()}
     ${topGroup ? groupMarkup(topGroup, maxSize) : ''}
     ${healthMarkup(overview)}`;
 }

@@ -1,0 +1,426 @@
+/* ------------------------------------------------------------------ */
+/* Disk health                                                         */
+/* ------------------------------------------------------------------ */
+
+.disk-health {
+  --health: #86efac;
+  margin-bottom: 16px;
+  padding: 13px 13px 12px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background:
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--health) 7%, transparent), transparent 62%),
+    rgba(255, 255, 255, 0.015);
+}
+
+.disk-health.status-caution {
+  --health: #fcd34d;
+}
+
+.disk-health.status-bad {
+  --health: #fca5a5;
+}
+
+.disk-health.status-unknown {
+  --health: #94a3b8;
+}
+
+.disk-health.is-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.disk-health.is-loading .skeleton-line {
+  width: 100%;
+}
+
+.disk-health.is-loading .skeleton-line.short {
+  width: 58%;
+}
+
+.disk-health-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+
+.health-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--text-3);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.health-pill.health-good {
+  color: #bbf7d0;
+  border-color: rgba(74, 222, 128, 0.24);
+  background: rgba(74, 222, 128, 0.07);
+}
+
+.health-pill.health-caution {
+  color: #fde68a;
+  border-color: rgba(245, 158, 11, 0.26);
+  background: rgba(245, 158, 11, 0.08);
+}
+
+.health-pill.health-bad {
+  color: #fecaca;
+  border-color: rgba(248, 113, 113, 0.28);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.health-pill.health-unknown {
+  color: var(--text-3);
+  background: rgba(148, 163, 184, 0.06);
+}
+
+.health-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 8px currentColor;
+}
+
+.disk-health-model {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.disk-health-sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  overflow: hidden;
+  color: var(--text-4);
+  font-family: var(--mono);
+  font-size: 8.5px;
+  white-space: nowrap;
+}
+
+.bus-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 16px;
+  padding: 0 5px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text-3);
+  font-family: var(--sans);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.health-life {
+  margin-top: 11px;
+}
+
+.health-life-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 5px;
+  color: var(--text-3);
+  font-size: 9px;
+}
+
+.health-life-label strong {
+  color: var(--health);
+  font-family: var(--mono);
+  font-size: 10px;
+}
+
+.health-life-track {
+  height: 5px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.health-life-track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--health) 55%, #111), var(--health));
+  box-shadow: 0 0 10px color-mix(in srgb, var(--health) 35%, transparent);
+  transition: width 0.35s var(--ease);
+}
+
+.health-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 11px;
+  border: 1px solid var(--line-soft);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--line-soft);
+}
+
+.health-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  background: #0b0d10;
+}
+
+.health-metric span {
+  color: var(--text-4);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.health-metric strong {
+  color: var(--text-2);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.disk-health-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 10px 0 0;
+  color: var(--text-4);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.disk-health-note svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+.disk-health-link {
+  margin-top: 10px;
+}
+
+/* Modal ------------------------------------------------------------- */
+
+.health-modal {
+  width: min(820px, calc(100vw - 40px));
+  max-height: min(86vh, 900px);
+}
+
+.health-icon {
+  color: var(--accent);
+  background: rgba(201, 247, 111, 0.08);
+  border-color: rgba(201, 247, 111, 0.16);
+}
+
+.health-modal-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.health-modal-subtitle {
+  margin: 3px 0 0;
+  color: var(--text-3);
+  font-size: 9.5px;
+}
+
+.health-modal-body {
+  overflow-y: auto;
+  max-height: calc(86vh - 170px);
+}
+
+.health-disk-section + .health-disk-section {
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.health-disk-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.health-disk-model {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.health-disk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 9px;
+  margin-top: 5px;
+  color: var(--text-4);
+  font-family: var(--mono);
+  font-size: 8.5px;
+}
+
+.health-modal-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1px;
+  margin-top: 13px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--line);
+}
+
+.health-modal-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 10px;
+  background: #0b0d10;
+}
+
+.health-modal-metric span {
+  color: var(--text-4);
+  font-size: 8px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.health-modal-metric strong {
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.health-table {
+  width: 100%;
+  margin-top: 15px;
+  border-collapse: collapse;
+  font-size: 10px;
+}
+
+.health-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  background: #0b0d10;
+  color: var(--text-4);
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.health-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line-soft);
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.health-table th:nth-child(n + 3),
+.health-table td:nth-child(n + 3) {
+  text-align: right;
+}
+
+.health-attr-id {
+  width: 52px;
+  color: var(--text-4) !important;
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.health-attr-name {
+  white-space: nowrap;
+}
+
+.health-attr-raw {
+  color: var(--text-3) !important;
+  font-family: var(--mono);
+  font-size: 9px;
+}
+
+.health-attr.health-bad .health-attr-name,
+.health-attr.health-bad .health-attr-raw {
+  color: #fca5a5 !important;
+}
+
+.health-attr.health-caution .health-attr-name,
+.health-attr.health-caution .health-attr-raw {
+  color: #fcd34d !important;
+}
+
+.health-table-empty {
+  padding: 20px !important;
+  color: var(--text-4) !important;
+  text-align: center !important;
+}
+
+.health-modal-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 34px 20px;
+  text-align: center;
+  color: var(--text-3);
+}
+
+.health-modal-empty h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.health-modal-empty p {
+  max-width: 440px;
+  margin: 0;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.health-modal-footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: 5px;
+  margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--text-4);
+  font-size: 9px;
+  line-height: 1.45;
+}
+
+.health-modal-footnote svg {
+  flex: 0 0 auto;
+  margin-top: 1px;
+}
+
+@media (max-width: 820px) {
+  .health-modal-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .health-attr-name {
+    white-space: normal;
+  }
+}

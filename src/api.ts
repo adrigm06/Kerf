@@ -12,6 +12,7 @@ import type {
   CleanupSuggestion,
   DeleteMode,
   DeleteResult,
+  DiskHealthReport,
   DriveInfo,
   FileItem,
   GroupItem,
@@ -143,6 +144,11 @@ export async function getLargestFiles(options: {
 export async function getGroups(kind?: GroupKind): Promise<GroupItem[]> {
   if (isDemoMode()) return mock.getGroups(kind);
   return invokeCommand<GroupItem[]>('get_groups', kind ? { kind } : {});
+}
+
+export async function getDiskHealth(): Promise<DiskHealthReport | null> {
+  if (isDemoMode()) return mock.getDiskHealth();
+  return invokeCommand<DiskHealthReport | null>('get_disk_health');
 }
 
 export async function getCleanup(): Promise<CleanupSuggestion[]> {

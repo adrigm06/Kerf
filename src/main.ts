@@ -5,6 +5,7 @@ import './styles/files.css';
 import './styles/folders.css';
 import './styles/cleanup.css';
 import './styles/apps.css';
+import './styles/health.css';
 import './styles/map.css';
 import './styles/settings.css';
 import './styles/ai.css';
@@ -47,6 +48,7 @@ import type {
 import { getLanguage, setLanguage, t } from './i18n';
 import { failAiModal, openAiModal, resolveAiModal } from './ui/ai-modal';
 import { openConfirmModal, openDeleteModal, openUninstallModal } from './ui/modal';
+import { openHealthModal } from './ui/health-modal';
 import { openProviderModal } from './ui/provider-modal';
 import { showToast } from './ui/toast';
 import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
@@ -185,6 +187,7 @@ if (!mainEl || !mainInner || !selectionBar) throw new Error('Shell not ready');
 
 let mapView: MapView | null = null;
 let filesSeq = 0;
+let diskHealthSeq = 0;
 let filesTimer = 0;
 let rowAnchor: number | null = null;
 let scanTimer = 0;
@@ -372,6 +375,15 @@ function renderCurrentView(): void {
     void loadApps();
   }
 
+  if (
+    state.view === 'overview' &&
+    state.overview &&
+    !state.diskHealthLoaded &&
+    !state.diskHealthLoading
+  ) {
+    void loadDiskHealth();
+  }
+
   updateChrome();
   updateSelectionBar();
   syncSelectionUI();
@@ -539,6 +551,28 @@ async function loadApps(): Promise<void> {
   } finally {
     state.appsLoading = false;
     if (state.view === 'apps') renderCurrentView();
+  }
+}
+
+async function loadDiskHealth(): Promise<void> {
+  if (!state.overview) return;
+  const seq = ++diskHealthSeq;
+  state.diskHealthLoading = true;
+  state.diskHealthError = null;
+  try {
+    const report = await api.getDiskHealth();
+    if (seq !== diskHealthSeq) return;
+    state.diskHealth = report;
+    state.diskHealthLoaded = true;
+  } catch (error) {
+    if (seq !== diskHealthSeq) return;
+    state.diskHealthLoaded = true;
+    state.diskHealthError = api.errorMessage(error);
+  } finally {
+    if (seq === diskHealthSeq) {
+      state.diskHealthLoading = false;
+      if (state.view === 'overview') renderCurrentView();
+    }
   }
 }
 
@@ -1081,6 +1115,11 @@ async function refreshAfterMutation(): Promise<void> {
   state.appsLoaded = false;
   state.apps = [];
   state.appsLoading = false;
+  state.diskHealth = null;
+  state.diskHealthLoaded = false;
+  state.diskHealthLoading = false;
+  state.diskHealthError = null;
+  diskHealthSeq += 1;
   const [overview, groups, drives] = await Promise.all([
     api.getOverview(),
     api.getGroups(),
@@ -1344,6 +1383,11 @@ async function finishScanFlow(status: ScanStatus): Promise<void> {
     state.appsLoaded = false;
     state.appsLoading = false;
     state.appsQuery = '';
+    state.diskHealth = null;
+    state.diskHealthLoaded = false;
+    state.diskHealthLoading = false;
+    state.diskHealthError = null;
+    diskHealthSeq += 1;
     state.filesQuery = '';
     state.filesCategory = 'all';
     state.filesSort = 'size';
@@ -1718,6 +1762,18 @@ function handleAction(action: string, element: HTMLElement): void {
         state.mapFocus = id;
         setView('map');
       }
+      break;
+    }
+    case 'open-health': {
+      openHealthModal();
+      break;
+    }
+    case 'reload-health': {
+      state.diskHealth = null;
+      state.diskHealthLoaded = false;
+      state.diskHealthError = null;
+      diskHealthSeq += 1;
+      void loadDiskHealth();
       break;
     }
     case 'open-group-map': {

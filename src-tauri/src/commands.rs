@@ -408,6 +408,30 @@ pub fn cancel_scan(state: State<'_, AppState>) -> Result<(), String> {
 }
 
 #[tauri::command]
+pub async fn get_disk_health(
+    state: State<'_, AppState>,
+) -> Result<Option<kerf_core::disk_health::DiskHealthReport>, String> {
+    let inner = state.inner.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        ensure_tree_loaded(&inner);
+        let guard = inner.tree.read().map_err(|e| e.to_string())?;
+        let Some(tree) = guard.as_ref() else {
+            return Ok(None);
+        };
+        let root = tree.root_path().to_string();
+        let report = kerf_core::disk_health_win::read_for_path(std::path::Path::new(&root))
+            .unwrap_or_else(|error| kerf_core::disk_health::DiskHealthReport {
+                volume: root.clone(),
+                disks: Vec::new(),
+                note: Some(error),
+            });
+        Ok(Some(report))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 pub async fn get_overview(state: State<'_, AppState>) -> Result<Option<Overview>, String> {
     let inner = state.inner.clone();
     tauri::async_runtime::spawn_blocking(move || overview_inner(&inner))

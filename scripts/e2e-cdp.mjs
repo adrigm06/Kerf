@@ -258,7 +258,22 @@ async function main() {
     'app shell',
     30000,
   );
+  await cdp.eval(`document.querySelector('.toast-close')?.click()`);
+  await sleep(250);
   await screenshot(cdp, 'overview.png');
+
+  // Disk health card + SMART modal (real backend)
+  await waitFor(
+    cdp,
+    `!!document.querySelector('[data-action="open-health"]')`,
+    'disk health card',
+    10000,
+  );
+  await cdp.eval(`document.querySelector('[data-action="open-health"]')?.click()`);
+  await waitFor(cdp, `!!document.querySelector('.health-modal')`, 'SMART modal', 5000);
+  await screenshot(cdp, 'disk-health.png');
+  await cdp.eval(`document.querySelector('[data-health-close]')?.click()`);
+  await sleep(300);
 
   // Files view
   await cdp.eval(`document.querySelector('[data-view="files"]')?.click()`);
@@ -355,6 +370,24 @@ async function main() {
     throw new Error(`Spanish switch failed: nav reads "${spanishNav}"`);
   }
   await screenshot(cdp, 'settings-es.png');
+
+  // Spanish health modal
+  await cdp.eval(`document.querySelector('[data-view="overview"]')?.click()`);
+  await waitFor(
+    cdp,
+    `!!document.querySelector('[data-action="open-health"]')`,
+    'Spanish disk health card',
+    10000,
+  );
+  await cdp.eval(`document.querySelector('[data-action="open-health"]')?.click()`);
+  await waitFor(cdp, `!!document.querySelector('.health-modal')`, 'Spanish SMART modal', 5000);
+  await cdp.eval(`document.querySelector('.toast-close')?.click()`);
+  await sleep(250);
+  await screenshot(cdp, 'disk-health-es.png');
+  await cdp.eval(`document.querySelector('[data-health-close]')?.click()`);
+  await sleep(300);
+  await cdp.eval(`document.querySelector('#settings-button')?.click()`);
+  await sleep(600);
 
   // Spanish delete confirmation, then back to English.
   await cdp.eval(`document.querySelector('[data-view="files"]')?.click()`);

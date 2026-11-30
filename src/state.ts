@@ -4,6 +4,7 @@ import type {
   AiProvider,
   Category,
   CleanupSuggestion,
+  DiskHealthReport,
   AppItem,
   DriveInfo,
   FileItem,
@@ -45,6 +46,10 @@ export interface AppState {
   cleanupLoading: boolean;
   cleanupLoaded: boolean;
   cleanupRisk: Risk | 'all';
+  diskHealth: DiskHealthReport | null;
+  diskHealthLoading: boolean;
+  diskHealthLoaded: boolean;
+  diskHealthError: string | null;
   apps: AppItem[];
   appsQuery: string;
   appsLoading: boolean;
@@ -91,6 +96,10 @@ export const state: AppState = {
   cleanupLoading: false,
   cleanupLoaded: false,
   cleanupRisk: 'all',
+  diskHealth: null,
+  diskHealthLoading: false,
+  diskHealthLoaded: false,
+  diskHealthError: null,
   apps: [],
   appsQuery: '',
   appsLoading: false,
