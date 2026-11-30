@@ -1,0 +1,391 @@
+{
+  "categories": [
+    {
+      "bytes": 0,
+      "category": "video",
+      "color": "#D96BF0",
+      "files": 0,
+      "label": "Video"
+    },
+    {
+      "bytes": 0,
+      "category": "audio",
+      "color": "#F06AA8",
+      "files": 0,
+      "label": "Audio"
+    },
+    {
+      "bytes": 0,
+      "category": "images",
+      "color": "#F2607A",
+      "files": 0,
+      "label": "Images"
+    },
+    {
+      "bytes": 0,
+      "category": "documents",
+      "color": "#F2C94C",
+      "files": 0,
+      "label": "Documents"
+    },
+    {
+      "bytes": 0,
+      "category": "archives",
+      "color": "#A78BFA",
+      "files": 0,
+      "label": "Archives"
+    },
+    {
+      "bytes": 0,
+      "category": "development",
+      "color": "#4ADE80",
+      "files": 0,
+      "label": "Development"
+    },
+    {
+      "bytes": 0,
+      "category": "applications",
+      "color": "#2DD4BF",
+      "files": 0,
+      "label": "Applications"
+    },
+    {
+      "bytes": 675437866802,
+      "category": "games",
+      "color": "#F59E0B",
+      "files": 110052,
+      "label": "Games"
+    },
+    {
+      "bytes": 0,
+      "category": "appdata",
+      "color": "#60A5FA",
+      "files": 0,
+      "label": "App Data"
+    },
+    {
+      "bytes": 0,
+      "category": "aimodels",
+      "color": "#FB923C",
+      "files": 0,
+      "label": "AI Models"
+    },
+    {
+      "bytes": 0,
+      "category": "system",
+      "color": "#64748B",
+      "files": 0,
+      "label": "System"
+    },
+    {
+      "bytes": 0,
+      "category": "other",
+      "color": "#6B7280",
+      "files": 0,
+      "label": "Other"
+    }
+  ],
+  "groups": [
+    {
+      "category": "games",
+      "files": 396,
+      "id": 5,
+      "kind": "steam",
+      "name": "DayZ",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\DayZ",
+      "size": 33337688237
+    },
+    {
+      "category": "games",
+      "files": 208,
+      "id": 21,
+      "kind": "steam",
+      "name": "REPO",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\REPO",
+      "size": 1713476605
+    },
+    {
+      "category": "games",
+      "files": 535,
+      "id": 4,
+      "kind": "steam",
+      "name": "Darkwood",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Darkwood",
+      "size": 4859893472
+    },
+    {
+      "category": "games",
+      "files": 885,
+      "id": 22,
+      "kind": "steam",
+      "name": "RimWorld",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\RimWorld",
+      "size": 577318615
+    },
+    {
+      "category": "games",
+      "files": 214,
+      "id": 3,
+      "kind": "steam",
+      "name": "CloverPit",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\CloverPit",
+      "size": 402734435
+    },
+    {
+      "category": "games",
+      "files": 652,
+      "id": 30,
+      "kind": "steam",
+      "name": "ULTRAKILL",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\ULTRAKILL",
+      "size": 3886371870
+    },
+    {
+      "category": "games",
+      "files": 72,
+      "id": 7,
+      "kind": "steam",
+      "name": "ELDEN RING",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\ELDEN RING",
+      "size": 71258170543
+    },
+    {
+      "category": "games",
+      "files": 9929,
+      "id": 20,
+      "kind": "steam",
+      "name": "Rain World",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Rain World",
+      "size": 4328240330
+    },
+    {
+      "category": "games",
+      "files": 1851,
+      "id": 12,
+      "kind": "steam",
+      "name": "Half-Life 2",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Half-Life 2",
+      "size": 12481941057
+    },
+    {
+      "category": "games",
+      "files": 220,
+      "id": 13,
+      "kind": "steam",
+      "name": "Helldivers 2",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Helldivers 2",
+      "size": 24509759430
+    },
+    {
+      "category": "games",
+      "files": 28,
+      "id": 19,
+      "kind": "steam",
+      "name": "QueensDomain",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\QueensDomain",
+      "size": 2223258295
+    },
+    {
+      "category": "games",
+      "files": 1199,
+      "id": 24,
+      "kind": "steam",
+      "name": "Satisfactory",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Satisfactory",
+      "size": 30444302660
+    },
+    {
+      "category": "games",
+      "files": 16517,
+      "id": 9,
+      "kind": "steam",
+      "name": "ForzaHorizon6",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\ForzaHorizon6",
+      "size": 170549508575
+    },
+    {
+      "category": "games",
+      "files": 46,
+      "id": 14,
+      "kind": "steam",
+      "name": "hotline_miami",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\hotline_miami",
+      "size": 565298931
+    },
+    {
+      "category": "games",
+      "files": 2319,
+      "id": 15,
+      "kind": "steam",
+      "name": "House Flipper",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\House Flipper",
+      "size": 12658270420
+    },
+    {
+      "category": "games",
+      "files": 1933,
+      "id": 28,
+      "kind": "steam",
+      "name": "The Witcher 3",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\The Witcher 3",
+      "size": 69795378546
+    },
+    {
+      "category": "games",
+      "files": 47820,
+      "id": 18,
+      "kind": "steam",
+      "name": "ProjectZomboid",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\ProjectZomboid",
+      "size": 10236757545
+    },
+    {
+      "category": "games",
+      "files": 3818,
+      "id": 25,
+      "kind": "steam",
+      "name": "Stardew Valley",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Stardew Valley",
+      "size": 691846383
+    },
+    {
+      "category": "games",
+      "files": 63,
+      "id": 27,
+      "kind": "steam",
+      "name": "The Invincible",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\The Invincible",
+      "size": 41666178311
+    },
+    {
+      "category": "games",
+      "files": 5,
+      "id": 17,
+      "kind": "steam",
+      "name": "Project P.I.T.T",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Project P.I.T.T",
+      "size": 302793961
+    },
+    {
+      "category": "games",
+      "files": 440,
+      "id": 16,
+      "kind": "steam",
+      "name": "Lossless Scaling",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Lossless Scaling",
+      "size": 183809856
+    },
+    {
+      "category": "games",
+      "files": 5151,
+      "id": 31,
+      "kind": "steam",
+      "name": "wallpaper_engine",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\wallpaper_engine",
+      "size": 1276061485
+    },
+    {
+      "category": "games",
+      "files": 215,
+      "id": 23,
+      "kind": "steam",
+      "name": "Risk of Rain Returns",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Risk of Rain Returns",
+      "size": 527278834
+    },
+    {
+      "category": "games",
+      "files": 11336,
+      "id": 6,
+      "kind": "steam",
+      "name": "Don't Starve Together",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Don't Starve Together",
+      "size": 4534257434
+    },
+    {
+      "category": "games",
+      "files": 463,
+      "id": 11,
+      "kind": "steam",
+      "name": "Ghost Recon Breakpoint",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Ghost Recon Breakpoint",
+      "size": 71163514289
+    },
+    {
+      "category": "games",
+      "files": 659,
+      "id": 29,
+      "kind": "steam",
+      "name": "Total War WARHAMMER III",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Total War WARHAMMER III",
+      "size": 99456459449
+    },
+    {
+      "category": "games",
+      "files": 2935,
+      "id": 26,
+      "kind": "steam",
+      "name": "The Binding of Isaac Rebirth",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\The Binding of Isaac Rebirth",
+      "size": 1735133231
+    }
+  ],
+  "largest": [
+    {
+      "category": "games",
+      "id": 31380,
+      "kind": "file",
+      "modified": 1788717272959,
+      "name": "GeoChunk2.minizip",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\ForzaHorizon6\\media\\Tracks\\Brio\\GeoChunk2.minizip",
+      "size": 49414393856
+    },
+    {
+      "category": "games",
+      "id": 31378,
+      "kind": "file",
+      "modified": 1788717272803,
+      "name": "GeoChunk0.minizip",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\ForzaHorizon6\\media\\Tracks\\Brio\\GeoChunk0.minizip",
+      "size": 39724802048
+    },
+    {
+      "category": "games",
+      "id": 19556,
+      "kind": "file",
+      "modified": 1794084075857,
+      "name": "texture.cache",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\The Witcher 3\\content\\content0\\texture.cache",
+      "size": 31255704789
+    },
+    {
+      "category": "games",
+      "id": 152,
+      "kind": "file",
+      "modified": 1786814521023,
+      "name": "DataPC_Resources.forge",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\Ghost Recon Breakpoint\\DataPC_Resources.forge",
+      "size": 23586865152
+    },
+    {
+      "category": "games",
+      "id": 2000,
+      "kind": "file",
+      "modified": 1788716998158,
+      "name": "Data2.bdt",
+      "path": "E:\\SteamLibrary\\steamapps\\common\\ELDEN RING\\Game\\Data2.bdt",
+      "size": 20656373062
+    }
+  ],
+  "summary": {
+    "dirs": 7364,
+    "elapsedMs": 1141,
+    "errors": 0,
+    "files": 110052,
+    "root": "E:\\SteamLibrary\\steamapps\\common",
+    "rootName": "common",
+    "scannedAt": 1796041666689,
+    "skipped": 27,
+    "totalBytes": 675437866802
+  }
+}

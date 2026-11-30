@@ -1,0 +1,327 @@
+/* ------------------------------------------------------------------ */
+/* Welcome / empty states                                              */
+/* ------------------------------------------------------------------ */
+
+.welcome {
+  min-height: calc(100vh - 190px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(18px, 5vh, 56px) 0 24px;
+}
+
+.welcome-inner {
+  width: 100%;
+  max-width: 856px;
+  text-align: center;
+}
+
+.welcome-mark {
+  display: inline-flex;
+  margin-bottom: 20px;
+  filter: drop-shadow(0 14px 30px rgba(0, 0, 0, 0.45));
+}
+
+.welcome-eyebrow {
+  justify-content: center;
+}
+
+.welcome-title {
+  margin: 14px 0 0;
+  font-size: clamp(34px, 4.4vw, 48px);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.048em;
+  color: var(--text);
+}
+
+.welcome-copy {
+  max-width: 510px;
+  margin: 13px auto 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-3);
+}
+
+.drive-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 30px;
+  text-align: left;
+}
+
+.drive-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-height: 134px;
+  padding: 15px 16px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.025), transparent 48%),
+    rgba(255, 255, 255, 0.012);
+  text-align: left;
+  transition:
+    border-color 0.18s var(--ease),
+    background 0.18s var(--ease),
+    transform 0.18s var(--ease);
+}
+
+.drive-card:hover {
+  border-color: var(--line-strong);
+  background:
+    radial-gradient(circle at 100% 0%, rgba(255, 255, 255, 0.045), transparent 48%),
+    rgba(255, 255, 255, 0.025);
+}
+
+.drive-card:active {
+  transform: translateY(1px);
+}
+
+.drive-top {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.drive-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-2);
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+.drive-labels {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex: 1;
+}
+
+.drive-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.drive-mount {
+  font-size: 9.5px;
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.drive-arrow {
+  color: var(--text-4);
+  transition:
+    color 0.16s var(--ease),
+    transform 0.16s var(--ease);
+}
+
+.drive-card:hover .drive-arrow {
+  color: var(--text);
+  transform: translate(1px, -1px);
+}
+
+.drive-numbers {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.drive-used {
+  font-size: 17px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.drive-used span {
+  font-size: 9.5px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+
+.drive-free {
+  font-size: 9.5px;
+  color: var(--text-3);
+}
+
+.drive-bar {
+  height: 4px;
+  margin-top: 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+}
+
+.drive-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, rgba(243, 244, 246, 0.55), rgba(243, 244, 246, 0.9));
+}
+
+.drive-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 7px;
+  font-size: 9px;
+  color: var(--text-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.drive-skeleton {
+  justify-content: center;
+  min-height: 134px;
+}
+
+.skeleton-drive {
+  width: 70%;
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.035) 0%,
+    rgba(255, 255, 255, 0.08) 50%,
+    rgba(255, 255, 255, 0.035) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+.welcome-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 18px;
+}
+
+.choose-folder {
+  min-height: 32px;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.choose-folder:hover {
+  color: var(--text);
+}
+
+.welcome-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 24px 0 0;
+  font-size: 9.5px;
+  color: var(--text-4);
+}
+
+.welcome-note svg {
+  color: var(--text-4);
+}
+
+/* Shared small empty glyph */
+
+.empty-glyph {
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--text-3);
+  display: grid;
+  place-items: center;
+}
+
+.empty-glyph.large {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  margin-bottom: 15px;
+}
+
+/* No scan / view empty */
+
+.no-scan {
+  min-height: calc(100vh - 220px);
+  display: grid;
+  place-items: center;
+  padding: 20px 0;
+}
+
+.no-scan-card {
+  width: min(520px, 100%);
+  padding: 40px 32px 36px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, 0.035), transparent 58%),
+    var(--panel);
+  text-align: center;
+}
+
+.no-scan-card .eyebrow {
+  justify-content: center;
+  margin-top: 2px;
+}
+
+.no-scan-card h1 {
+  margin: 10px 0 0;
+  font-size: 24px;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+
+.no-scan-card p {
+  max-width: 390px;
+  margin: 9px auto 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-3);
+}
+
+.no-scan-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 22px;
+}
+
+@media (max-width: 720px) {
+  .welcome {
+    min-height: auto;
+    padding-top: 12px;
+  }
+
+  .drive-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .welcome-title {
+    font-size: 34px;
+  }
+
+  .no-scan-card {
+    padding: 30px 20px;
+  }
+}

@@ -1,0 +1,176 @@
+import * as mock from './mock';
+import type {
+  Category,
+  DeleteResult,
+  DriveInfo,
+  FileItem,
+  GroupItem,
+  GroupKind,
+  NodeInfo,
+  Overview,
+  ScanStatus,
+  Settings,
+  TreemapResult,
+} from './types';
+
+declare global {
+  interface Window {
+    __TAURI_INTERNALS__?: unknown;
+  }
+}
+
+export const DEMO_SCAN_BYTES = 233_000_000_000;
+
+export function isDemoMode(): boolean {
+  return typeof window === 'undefined' || !('__TAURI_INTERNALS__' in window);
+}
+
+async function invokeCommand<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  const core = await import('@tauri-apps/api/core');
+  return core.invoke<T>(command, args);
+}
+
+export function seedDemoData(): void {
+  mock.seedDemoData();
+}
+
+export function demoDataReady(): boolean {
+  return mock.isDemoReady();
+}
+
+/** convertFileSrc is only imported once the real shell is present. */
+export async function assetUrl(path: string): Promise<string> {
+  if (isDemoMode()) return '';
+  const core = await import('@tauri-apps/api/core');
+  return core.convertFileSrc(path);
+}
+
+export async function listDrives(): Promise<DriveInfo[]> {
+  if (isDemoMode()) return mock.listDrives();
+  return invokeCommand<DriveInfo[]>('list_drives');
+}
+
+export async function getSettings(): Promise<Settings> {
+  if (isDemoMode()) return mock.getSettings();
+  return invokeCommand<Settings>('get_settings');
+}
+
+export async function saveSettings(settings: Settings): Promise<Settings> {
+  if (isDemoMode()) return mock.saveSettings(settings);
+  return invokeCommand<Settings>('save_settings', { settings });
+}
+
+export async function pickFolder(): Promise<string | null> {
+  if (isDemoMode()) return mock.pickFolder();
+  return invokeCommand<string | null>('pick_folder');
+}
+
+export async function startScan(path: string): Promise<ScanStatus> {
+  if (isDemoMode()) return mock.startScan(path);
+  return invokeCommand<ScanStatus>('start_scan', { path });
+}
+
+export async function getScanStatus(): Promise<ScanStatus> {
+  if (isDemoMode()) return mock.getScanStatus();
+  return invokeCommand<ScanStatus>('get_scan_status');
+}
+
+export async function cancelScan(): Promise<void> {
+  if (isDemoMode()) return mock.cancelScan();
+  return invokeCommand<void>('cancel_scan');
+}
+
+export async function getOverview(): Promise<Overview | null> {
+  if (isDemoMode()) return mock.getOverview();
+  return invokeCommand<Overview | null>('get_overview');
+}
+
+export async function getLargestFiles(options: {
+  limit: number;
+  category?: Category | 'all' | null;
+  query?: string | null;
+}): Promise<FileItem[]> {
+  if (isDemoMode()) {
+    return mock.getLargestFiles({
+      limit: options.limit,
+      category: options.category ?? null,
+      query: options.query ?? null,
+    });
+  }
+  return invokeCommand<FileItem[]>('get_largest_files', {
+    limit: options.limit,
+    category: options.category && options.category !== 'all' ? options.category : null,
+    query: options.query || null,
+  });
+}
+
+export async function getGroups(kind?: GroupKind): Promise<GroupItem[]> {
+  if (isDemoMode()) return mock.getGroups(kind);
+  return invokeCommand<GroupItem[]>('get_groups', kind ? { kind } : {});
+}
+
+export async function getNode(id: number): Promise<NodeInfo | null> {
+  if (isDemoMode()) return mock.getNode(id);
+  return invokeCommand<NodeInfo | null>('get_node', { id });
+}
+
+export async function getTreemap(options: {
+  focus: number;
+  width: number;
+  height: number;
+  grouping: boolean;
+}): Promise<TreemapResult | null> {
+  if (isDemoMode()) return mock.getTreemap(options);
+  return invokeCommand<TreemapResult | null>('get_treemap', {
+    focus: options.focus,
+    width: Math.max(1, Math.round(options.width)),
+    height: Math.max(1, Math.round(options.height)),
+    grouping: options.grouping,
+  });
+}
+
+export async function deleteItems(ids: number[]): Promise<DeleteResult> {
+  if (isDemoMode()) return mock.deleteItems(ids);
+  return invokeCommand<DeleteResult>('delete_items', { ids });
+}
+
+export async function revealItem(id: number): Promise<void> {
+  if (isDemoMode()) return mock.revealItem(id);
+  return invokeCommand<void>('reveal_item', { id });
+}
+
+export async function openItem(id: number): Promise<void> {
+  if (isDemoMode()) return mock.openItem(id);
+  return invokeCommand<void>('open_item', { id });
+}
+
+export async function addCustomGroup(path: string): Promise<GroupItem[]> {
+  if (isDemoMode()) return mock.addCustomGroup(path);
+  return invokeCommand<GroupItem[]>('add_custom_group', { path });
+}
+
+export async function removeCustomGroup(path: string): Promise<GroupItem[]> {
+  if (isDemoMode()) return mock.removeCustomGroup(path);
+  return invokeCommand<GroupItem[]>('remove_custom_group', { path });
+}
+
+export async function exportSvg(options: {
+  focus: number;
+  width: number;
+  height: number;
+  grouping: boolean;
+}): Promise<string | null> {
+  if (isDemoMode()) return mock.exportSvg(options);
+  return invokeCommand<string | null>('export_svg', {
+    focus: options.focus,
+    width: Math.max(1, Math.round(options.width)),
+    height: Math.max(1, Math.round(options.height)),
+    grouping: options.grouping,
+  });
+}
+
+export function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'string') return error;
+  return 'Something went wrong.';
+}

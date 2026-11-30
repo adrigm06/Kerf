@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#08090B" />
+    <meta
+      name="description"
+      content="Disk Manager — a fast, local-first disk space explorer for Windows."
+    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <title>Disk Manager</title>
+  </head>
+  <body>
+    <div id="app" aria-busy="true">
+      <div class="boot">
+        <span class="boot-mark" aria-hidden="true"></span>
+      </div>
+    </div>
+    <div id="tooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+    <div id="toasts" class="toasts" aria-live="polite"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,152 @@
+import { CATEGORIES } from './catalog';
+import type {
+  Category,
+  DriveInfo,
+  FileItem,
+  FolderFilter,
+  GroupItem,
+  Overview,
+  ScanStatus,
+  SelectableItem,
+  Settings,
+  SortKey,
+  ViewName,
+} from './types';
+
+export interface AppState {
+  booted: boolean;
+  view: ViewName;
+  previousView: ViewName;
+  demo: boolean;
+  overview: Overview | null;
+  drives: DriveInfo[];
+  groups: GroupItem[];
+  settings: Settings;
+  files: FileItem[];
+  filesQuery: string;
+  filesCategory: Category | 'all';
+  filesSort: SortKey;
+  filesLoading: boolean;
+  filesLoaded: boolean;
+  overviewFilter: Category | null;
+  foldersFilter: FolderFilter;
+  scanning: boolean;
+  scanStatus: ScanStatus | null;
+  scanExpectedBytes: number;
+  mapFocus: number | null;
+}
+
+export const state: AppState = {
+  booted: false,
+  view: 'overview',
+  previousView: 'overview',
+  demo: false,
+  overview: null,
+  drives: [],
+  groups: [],
+  settings: {
+    threads: 0,
+    gentle: false,
+    grouping: true,
+    customGroups: [],
+    lastRoot: null,
+  },
+  files: [],
+  filesQuery: '',
+  filesCategory: 'all',
+  filesSort: 'size',
+  filesLoading: false,
+  filesLoaded: false,
+  overviewFilter: null,
+  foldersFilter: 'all',
+  scanning: false,
+  scanStatus: null,
+  scanExpectedBytes: 0,
+  mapFocus: null,
+};
+
+export const VIEW_TITLES: Record<ViewName, string> = {
+  overview: 'Overview',
+  files: 'Files',
+  folders: 'Folders',
+  map: 'Map',
+  settings: 'Settings',
+};
+
+export function defaultScanPath(): string {
+  if (state.overview) return state.overview.summary.root;
+  if (state.settings.lastRoot) return state.settings.lastRoot;
+  const drive = state.drives[0];
+  return drive?.mount ?? 'C:\\';
+}
+
+export function driveFree(drive: DriveInfo): number {
+  return Math.max(0, drive.free);
+}
+
+export function driveUsed(drive: DriveInfo): number {
+  return Math.max(0, drive.total - drive.free);
+}
+
+export function usedShare(drive: DriveInfo): number {
+  return drive.total > 0 ? driveUsed(drive) / drive.total : 0;
+}
+
+export function totalGroupsBytes(groups: GroupItem[], kinds: GroupItem['kind'][]): number {
+  return groups
+    .filter((group) => kinds.includes(group.kind))
+    .reduce((sum, group) => sum + group.size, 0);
+}
+
+export function findListItem(id: number): SelectableItem | null {
+  const candidates: SelectableItem[] = [];
+  if (state.overview) {
+    candidates.push(...state.overview.largest);
+    for (const category of state.overview.categories) candidates.push(...category.items);
+  }
+  candidates.push(...state.files);
+  for (const group of state.groups) {
+    candidates.push({
+      id: group.id,
+      name: group.name,
+      path: group.path,
+      size: group.size,
+      category: group.category,
+      kind: 'dir',
+      modified: null,
+      group: group.kind,
+      isGroup: true,
+    });
+  }
+  return candidates.find((candidate) => candidate.id === id) ?? null;
+}
+
+export function groupToSelectable(group: GroupItem): SelectableItem {
+  return {
+    id: group.id,
+    name: group.name,
+    path: group.path,
+    size: group.size,
+    category: group.category,
+    kind: 'dir',
+    modified: null,
+    group: group.kind,
+    isGroup: true,
+  };
+}
+
+export function categoryColorVar(category: Category): string {
+  return CATEGORIES[category]?.color ?? CATEGORIES.other.color;
+}
+
+export function isTypingTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName.toLowerCase();
+  return (
+    tag === 'input' ||
+    tag === 'textarea' ||
+    tag === 'select' ||
+    target.isContentEditable ||
+    target.closest('[contenteditable="true"]') !== null
+  );
+}

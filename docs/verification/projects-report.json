@@ -1,0 +1,175 @@
+{
+  "categories": [
+    {
+      "bytes": 10967273,
+      "category": "video",
+      "color": "#D96BF0",
+      "files": 10,
+      "label": "Video"
+    },
+    {
+      "bytes": 0,
+      "category": "audio",
+      "color": "#F06AA8",
+      "files": 0,
+      "label": "Audio"
+    },
+    {
+      "bytes": 1271243,
+      "category": "images",
+      "color": "#F2607A",
+      "files": 39,
+      "label": "Images"
+    },
+    {
+      "bytes": 8856197,
+      "category": "documents",
+      "color": "#F2C94C",
+      "files": 722,
+      "label": "Documents"
+    },
+    {
+      "bytes": 3501902,
+      "category": "archives",
+      "color": "#A78BFA",
+      "files": 2,
+      "label": "Archives"
+    },
+    {
+      "bytes": 4652623540,
+      "category": "development",
+      "color": "#4ADE80",
+      "files": 17019,
+      "label": "Development"
+    },
+    {
+      "bytes": 47411952,
+      "category": "applications",
+      "color": "#2DD4BF",
+      "files": 17,
+      "label": "Applications"
+    },
+    {
+      "bytes": 0,
+      "category": "games",
+      "color": "#F59E0B",
+      "files": 0,
+      "label": "Games"
+    },
+    {
+      "bytes": 1409949045,
+      "category": "appdata",
+      "color": "#60A5FA",
+      "files": 6703,
+      "label": "App Data"
+    },
+    {
+      "bytes": 63512995,
+      "category": "aimodels",
+      "color": "#FB923C",
+      "files": 14,
+      "label": "AI Models"
+    },
+    {
+      "bytes": 0,
+      "category": "system",
+      "color": "#64748B",
+      "files": 0,
+      "label": "System"
+    },
+    {
+      "bytes": 73904773,
+      "category": "other",
+      "color": "#6B7280",
+      "files": 820,
+      "label": "Other"
+    }
+  ],
+  "groups": [
+    {
+      "category": "development",
+      "files": 3149,
+      "id": 3,
+      "kind": "project",
+      "name": "DiskMap",
+      "path": "F:\\AAAProgramacion\\TESTS\\DiskMap",
+      "size": 985231245
+    },
+    {
+      "category": "development",
+      "files": 8470,
+      "id": 2,
+      "kind": "project",
+      "name": "DiskManager",
+      "path": "F:\\AAAProgramacion\\TESTS\\DiskManager",
+      "size": 3255746618
+    },
+    {
+      "category": "development",
+      "files": 11398,
+      "id": 9,
+      "kind": "project",
+      "name": "rubiusCodes",
+      "path": "F:\\AAAProgramacion\\TESTS\\rubiusCodes",
+      "size": 1927762751
+    }
+  ],
+  "largest": [
+    {
+      "category": "appdata",
+      "id": 12065,
+      "kind": "file",
+      "modified": 1795017714640,
+      "name": "chrome.dll",
+      "path": "F:\\AAAProgramacion\\TESTS\\rubiusCodes\\.cache\\playwright\\chromium-1255\\chrome-win64\\chrome.dll",
+      "size": 317817856
+    },
+    {
+      "category": "appdata",
+      "id": 12094,
+      "kind": "file",
+      "modified": 1795017725258,
+      "name": "chrome-headless-shell.exe",
+      "path": "F:\\AAAProgramacion\\TESTS\\rubiusCodes\\.cache\\playwright\\chromium_headless_shell-1255\\chrome-headless-shell-win64\\chrome-headless-shell.exe",
+      "size": 226079232
+    },
+    {
+      "category": "development",
+      "id": 3610,
+      "kind": "file",
+      "modified": 1796041482301,
+      "name": "libwindows-130989f8d31df2c3.rlib",
+      "path": "F:\\AAAProgramacion\\TESTS\\DiskManager\\target\\debug\\deps\\libwindows-130989f8d31df2c3.rlib",
+      "size": 125598088
+    },
+    {
+      "category": "development",
+      "id": 20304,
+      "kind": "file",
+      "modified": 1795017658484,
+      "name": "node.exe",
+      "path": "F:\\AAAProgramacion\\TESTS\\rubiusCodes\\.venv\\Lib\\site-packages\\playwright\\driver\\node.exe",
+      "size": 100089160
+    },
+    {
+      "category": "appdata",
+      "id": 24022,
+      "kind": "file",
+      "modified": 1795017658484,
+      "name": "node.exe",
+      "path": "F:\\AAAProgramacion\\TESTS\\rubiusCodes\\.cache\\uv\\archive-v0\\ibKumAY_zTCkKgud\\playwright\\driver\\node.exe",
+      "size": 100089160
+    }
+  ],
+  "summary": {
+    "dirs": 4591,
+    "elapsedMs": 1132,
+    "errors": 0,
+    "files": 25346,
+    "root": "F:\\AAAProgramacion\\TESTS",
+    "rootName": "TESTS",
+    "scannedAt": 1796041668419,
+    "skipped": 0,
+    "totalBytes": 6271998920
+  }
+}

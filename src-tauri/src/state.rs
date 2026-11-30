@@ -1,0 +1,167 @@
+use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex, RwLock};
+
+use disk_core::{ScanProgress, Tree};
+use serde::{Deserialize, Serialize};
+
+pub struct AppState {
+    pub inner: Arc<Inner>,
+}
+
+impl AppState {
+    pub fn new() -> Self {
+        Self {
+            inner: Inner::new(),
+        }
+    }
+}
+
+impl Default for AppState {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+pub struct Inner {
+    pub tree: RwLock<Option<Tree>>,
+    pub scan: Mutex<Option<Arc<ScanJob>>>,
+    pub settings: Mutex<Settings>,
+    pub settings_path: PathBuf,
+    pub delete_lock: Mutex<()>,
+    pub deleting: AtomicBool,
+}
+
+pub struct ScanJob {
+    pub progress: Arc<ScanProgress>,
+    pub finished: AtomicBool,
+    pub cancelled: AtomicBool,
+    pub error: Mutex<Option<String>>,
+    pub root: String,
+}
+
+impl ScanJob {
+    pub fn new(root: String) -> Self {
+        Self {
+            progress: Arc::new(ScanProgress::new()),
+            finished: AtomicBool::new(false),
+            cancelled: AtomicBool::new(false),
+            error: Mutex::new(None),
+            root,
+        }
+    }
+
+    pub fn finish(&self) {
+        self.finished.store(true, Ordering::SeqCst);
+    }
+
+    pub fn is_finished(&self) -> bool {
+        self.finished.load(Ordering::SeqCst)
+    }
+}
+
+impl Inner {
+    pub fn new() -> Arc<Self> {
+        let settings_path = settings_path();
+        let settings = load_settings(&settings_path);
+        Arc::new(Self {
+            tree: RwLock::new(None),
+            scan: Mutex::new(None),
+            settings: Mutex::new(settings),
+            settings_path,
+            delete_lock: Mutex::new(()),
+            deleting: AtomicBool::new(false),
+        })
+    }
+
+    pub fn settings(&self) -> Settings {
+        self.settings.lock().map(|s| s.clone()).unwrap_or_default()
+    }
+
+    pub fn save_settings(&self) -> Result<(), String> {
+        let settings = self.settings();
+        if let Some(parent) = self.settings_path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+        }
+        let json = serde_json::to_string_pretty(&settings).map_err(|e| e.to_string())?;
+        std::fs::write(&self.settings_path, json).map_err(|e| e.to_string())
+    }
+
+    pub fn has_running_scan(&self) -> bool {
+        self.scan
+            .lock()
+            .ok()
+            .and_then(|s| s.clone())
+            .is_some_and(|j| !j.is_finished())
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase", default)]
+pub struct Settings {
+    /// 0 = automatic.
+    pub threads: usize,
+    pub gentle: bool,
+    pub grouping: bool,
+    pub custom_groups: Vec<String>,
+    pub last_root: Option<String>,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            threads: 0,
+            gentle: false,
+            grouping: true,
+            custom_groups: Vec::new(),
+            last_root: None,
+        }
+    }
+}
+
+impl Settings {
+    pub fn sanitize(&mut self) {
+        self.threads = self.threads.min(32);
+        self.custom_groups.retain(|p| !p.trim().is_empty());
+        let mut seen = Vec::new();
+        self.custom_groups.retain(|p| {
+            let key = normalize(p);
+            if key.is_empty() || seen.contains(&key) {
+                false
+            } else {
+                seen.push(key);
+                true
+            }
+        });
+        if let Some(root) = &self.last_root {
+            if root.trim().is_empty() {
+                self.last_root = None;
+            }
+        }
+    }
+}
+
+pub fn normalize(path: &str) -> String {
+    let mut s = path.replace('/', "\\").to_lowercase();
+    while s.len() > 3 && s.ends_with('\\') {
+        s.pop();
+    }
+    s
+}
+
+fn settings_path() -> PathBuf {
+    let base = std::env::var_os("APPDATA")
+        .map(PathBuf::from)
+        .or_else(|| std::env::current_dir().ok())
+        .unwrap_or_else(|| PathBuf::from("."));
+    base.join("DiskManager").join("settings.json")
+}
+
+fn load_settings(path: &PathBuf) -> Settings {
+    let mut settings = std::fs::read_to_string(path)
+        .ok()
+        .and_then(|s| serde_json::from_str::<Settings>(&s).ok())
+        .unwrap_or_default();
+    settings.sanitize();
+    settings
+}

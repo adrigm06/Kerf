@@ -1,0 +1,16 @@
+   Compiling disk-manager v0.1.0 (F:\AAAProgramacion\TESTS\DiskManager\src-tauri)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 4.19s
+     Running unittests src\lib.rs (target\debug\deps\disk_manager_lib-cf0a55b75a3e6293.exe)
+
+running 8 tests
+test commands::tests::plan_reports_unknown_and_skips_deleted ... ok
+test dto::tests::group_dto_has_expected_kind ... ok
+test commands::tests::plan_protects_root_and_collapses_descendants ... ok
+test commands::tests::plan_rejects_paths_outside_root ... ok
+test dto::tests::games_category_prefers_group_roots ... ok
+test dto::tests::summary_and_items_serialize_to_camel_case ... ok
+test commands::tests::lists_windows_drives ... ok
+test commands::tests::recycle_bin_is_available ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+

@@ -1,0 +1,147 @@
+{
+  "categories": [
+    {
+      "bytes": 0,
+      "category": "video",
+      "color": "#D96BF0",
+      "files": 0,
+      "label": "Video"
+    },
+    {
+      "bytes": 0,
+      "category": "audio",
+      "color": "#F06AA8",
+      "files": 0,
+      "label": "Audio"
+    },
+    {
+      "bytes": 0,
+      "category": "images",
+      "color": "#F2607A",
+      "files": 0,
+      "label": "Images"
+    },
+    {
+      "bytes": 0,
+      "category": "documents",
+      "color": "#F2C94C",
+      "files": 0,
+      "label": "Documents"
+    },
+    {
+      "bytes": 0,
+      "category": "archives",
+      "color": "#A78BFA",
+      "files": 0,
+      "label": "Archives"
+    },
+    {
+      "bytes": 0,
+      "category": "development",
+      "color": "#4ADE80",
+      "files": 0,
+      "label": "Development"
+    },
+    {
+      "bytes": 0,
+      "category": "applications",
+      "color": "#2DD4BF",
+      "files": 0,
+      "label": "Applications"
+    },
+    {
+      "bytes": 0,
+      "category": "games",
+      "color": "#F59E0B",
+      "files": 0,
+      "label": "Games"
+    },
+    {
+      "bytes": 0,
+      "category": "appdata",
+      "color": "#60A5FA",
+      "files": 0,
+      "label": "App Data"
+    },
+    {
+      "bytes": 343126,
+      "category": "aimodels",
+      "color": "#FB923C",
+      "files": 3,
+      "label": "AI Models"
+    },
+    {
+      "bytes": 8781083857,
+      "category": "system",
+      "color": "#64748B",
+      "files": 19336,
+      "label": "System"
+    },
+    {
+      "bytes": 0,
+      "category": "other",
+      "color": "#6B7280",
+      "files": 0,
+      "label": "Other"
+    }
+  ],
+  "groups": [],
+  "largest": [
+    {
+      "category": "system",
+      "id": 8112,
+      "kind": "file",
+      "modified": 1794431677891,
+      "name": "msedge.dll",
+      "path": "C:\\Windows\\System32\\Microsoft-Edge-WebView\\msedge.dll",
+      "size": 349905736
+    },
+    {
+      "category": "system",
+      "id": 2489,
+      "kind": "file",
+      "modified": 1794431452136,
+      "name": "MRT.exe",
+      "path": "C:\\Windows\\System32\\MRT.exe",
+      "size": 238121080
+    },
+    {
+      "category": "system",
+      "id": 18030,
+      "kind": "file",
+      "modified": 1787041950000,
+      "name": "nvdxdlkernels.dll",
+      "path": "C:\\Windows\\System32\\DriverStore\\FileRepository\\nv_dispig.inf_amd64_cc526ccc3287f5cd\\nvdxdlkernels.dll",
+      "size": 174441704
+    },
+    {
+      "category": "system",
+      "id": 15100,
+      "kind": "file",
+      "modified": 1764690947000,
+      "name": "libnvdxdlkernels.so",
+      "path": "C:\\Windows\\System32\\lxss\\lib\\libnvdxdlkernels.so",
+      "size": 154232352
+    },
+    {
+      "category": "system",
+      "id": 17968,
+      "kind": "file",
+      "modified": 1787039632000,
+      "name": "libnvdxdlkernels.so",
+      "path": "C:\\Windows\\System32\\DriverStore\\FileRepository\\nv_dispig.inf_amd64_cc526ccc3287f5cd\\libnvdxdlkernels.so",
+      "size": 154232352
+    }
+  ],
+  "summary": {
+    "dirs": 1501,
+    "elapsedMs": 62,
+    "errors": 19,
+    "files": 19339,
+    "root": "C:\\Windows\\System32",
+    "rootName": "System32",
+    "scannedAt": 1796041665417,
+    "skipped": 0,
+    "totalBytes": 8781426983
+  }
+}
