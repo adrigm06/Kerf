@@ -70,6 +70,7 @@ mod tests {
             evidence: Vec::new(),
             suggested_action: "test".into(),
             model: "test".into(),
+            provider_name: "test-provider".into(),
             cached: false,
             local_risk: RiskLevel::Caution,
         }

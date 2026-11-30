@@ -7,7 +7,7 @@ mod models;
 mod parse;
 mod prompt;
 
-pub use config::{AiConfig, AiConfigInput, AiConfigPublic, AiModel};
+pub use config::{AiConfig, AiConfigInput, AiConfigPublic, AiModel, AiProviderInput};
 pub use models::AiTestResult;
 pub use parse::AiAnswer;
 
@@ -88,33 +88,33 @@ pub fn public_config(inner: &Inner) -> Result<AiConfigPublic, String> {
 }
 
 pub fn save_config(inner: &Inner, input: AiConfigInput) -> Result<AiConfigPublic, String> {
-    config::apply_input(&inner.ai, input)
+    config::apply_config(&inner.ai, input)
 }
 
-pub fn clear_key(inner: &Inner) -> Result<AiConfigPublic, String> {
-    key_store::delete_key()?;
-    let mut config = inner.ai.config.lock().map_err(|error| error.to_string())?;
-    config.models.clear();
-    config.models_fetched_at = None;
-    config.model = None;
-    config.model_provider = None;
-    config.enabled = false;
-    config::save(&inner.ai.config_path, &config)?;
-    inner
-        .ai
-        .cache
-        .lock()
-        .map_err(|error| error.to_string())?
-        .clear();
-    Ok(config::public(&config))
+pub fn save_provider(inner: &Inner, input: AiProviderInput) -> Result<AiConfigPublic, String> {
+    config::apply_provider(&inner.ai, input)
 }
 
-pub async fn list_models(inner: &Inner) -> Result<Vec<AiModel>, String> {
-    models::list_models(&inner.ai).await
+pub fn delete_provider(inner: &Inner, provider_id: &str) -> Result<AiConfigPublic, String> {
+    config::delete_provider(&inner.ai, provider_id)
 }
 
-pub async fn test_connection(inner: &Inner) -> Result<AiTestResult, String> {
-    models::test_connection(&inner.ai).await
+pub fn clear_key(inner: &Inner, provider_id: &str) -> Result<AiConfigPublic, String> {
+    config::clear_key(&inner.ai, provider_id)
+}
+
+pub async fn list_models(
+    inner: &Inner,
+    provider_id: Option<String>,
+) -> Result<Vec<AiModel>, String> {
+    models::list_models(&inner.ai, provider_id.as_deref()).await
+}
+
+pub async fn test_connection(
+    inner: &Inner,
+    provider_id: Option<String>,
+) -> Result<AiTestResult, String> {
+    models::test_connection(&inner.ai, provider_id.as_deref()).await
 }
 
 pub async fn ask(
@@ -123,24 +123,33 @@ pub async fn ask(
     question: Option<String>,
     mode: AiMode,
 ) -> Result<AiAnswer, String> {
-    let (config, key) = {
-        let config = inner
-            .ai
-            .config
-            .lock()
-            .map_err(|error| error.to_string())?
-            .clone();
-        if !config.enabled {
-            return Err("The AI assistant is disabled. Enable it in Settings.".to_string());
-        }
-        if !config.consent {
-            return Err("Confirm the privacy notice in Settings before asking the AI.".to_string());
-        }
-        if config.model.is_none() {
-            return Err("Select an OpenCode model in Settings.".to_string());
-        }
-        let key = key_store::get_key()?.ok_or("Save your OpenCode API key in Settings.")?;
-        (config, key)
+    let config = inner
+        .ai
+        .config
+        .lock()
+        .map_err(|error| error.to_string())?
+        .clone();
+    if !config.enabled {
+        return Err("The AI assistant is disabled. Enable it in Settings.".to_string());
+    }
+    if !config.consent {
+        return Err("Confirm the privacy notice in Settings before asking the AI.".to_string());
+    }
+    let provider = config
+        .active()
+        .cloned()
+        .ok_or("No AI provider configured.")?;
+    let model = provider
+        .model
+        .clone()
+        .ok_or_else(|| format!("Select a model for {}.", provider.name))?;
+    let key = if provider.auth.requires_key() {
+        Some(
+            key_store::get_key(&provider.id)?
+                .ok_or_else(|| format!("Save the API key for {}.", provider.name))?,
+        )
+    } else {
+        None
     };
 
     let built = {
@@ -152,16 +161,14 @@ pub async fn ask(
     let question = question
         .map(|value| value.trim().chars().take(500).collect::<String>())
         .filter(|value| !value.is_empty());
-    let model = config.model.clone().unwrap_or_default();
-    let provider = config
-        .model_provider
-        .clone()
-        .unwrap_or_else(|| "opencode".to_string());
 
     let cache_key = cache::key(&[
         prompt::PROMPT_VERSION,
+        &provider.id,
+        &format!("{:?}", provider.kind),
+        &provider.base_url,
         &model,
-        &provider,
+        provider.model_plan.as_deref().unwrap_or(""),
         mode.as_str(),
         question.as_deref().unwrap_or(""),
         &built.path,
@@ -179,6 +186,7 @@ pub async fn ask(
         .get(cache_key)
     {
         cached.cached = true;
+        cached.provider_name = provider.name.clone();
         return Ok(cached);
     }
 
@@ -193,11 +201,17 @@ pub async fn ask(
         },
     ];
 
+    let target = client::ChatTarget {
+        kind: provider.kind,
+        base_url: &provider.base_url,
+        auth: provider.auth,
+        key: key.as_deref(),
+        model: &model,
+        model_plan: provider.model_plan.as_deref(),
+    };
     let content = client::chat(
         &inner.ai.client,
-        &key,
-        &model,
-        &provider,
+        &target,
         &inner.ai.session_id,
         messages,
         Some(900),
@@ -205,6 +219,7 @@ pub async fn ask(
     .await?;
 
     let mut answer = parse::parse(&content, &model, built.local_risk);
+    answer.provider_name = provider.name.clone();
     parse::enforce_local_safety(&mut answer);
     inner
         .ai

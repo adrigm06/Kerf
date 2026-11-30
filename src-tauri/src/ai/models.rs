@@ -3,8 +3,8 @@ use std::time::Instant;
 use serde::Serialize;
 use serde_json::Value;
 
-use super::client::{self, ChatMessage};
-use super::config::AiModel;
+use super::client::{self, ChatMessage, ChatTarget};
+use super::config::{self, AiModel, AiProvider, ProviderKind};
 use super::key_store;
 use super::AiState;
 
@@ -16,74 +16,70 @@ const INFERENCE_GO_MODELS: &str = "https://opencode.ai/inference/go/v1/models";
 #[serde(rename_all = "camelCase")]
 pub struct AiTestResult {
     pub ok: bool,
+    pub provider_name: String,
     pub model: String,
     pub latency_ms: u64,
     pub message: String,
 }
 
-pub async fn list_models(state: &AiState) -> Result<Vec<AiModel>, String> {
-    let key = key_store::get_key()?.ok_or("Save your OpenCode API key first.")?;
-
-    let console = fetch_console(&state.client, &key).await;
-    let mut models = match console {
-        Ok(models) if !models.is_empty() => models,
-        Ok(_) => fetch_inference(&state.client, &key).await?,
-        Err(console_error) => match fetch_inference(&state.client, &key).await {
-            Ok(models) => models,
-            Err(inference_error) => {
-                return Err(format!(
-                    "Could not load OpenCode models. {console_error} {inference_error}"
-                ))
-            }
-        },
+pub async fn list_models(
+    state: &AiState,
+    provider_id: Option<&str>,
+) -> Result<Vec<AiModel>, String> {
+    let (provider, key) = provider_and_key(state, provider_id)?;
+    let mut models = if provider.kind == ProviderKind::OpenCode {
+        let key = key.as_deref().ok_or("Save your OpenCode API key first.")?;
+        fetch_opencode_models(&state.client, key).await?
+    } else {
+        fetch_generic_models(&state.client, &provider, key.as_deref()).await?
     };
 
-    models.retain(|model| !model.free && !model.id.ends_with("-free"));
+    if provider.kind == ProviderKind::OpenCode {
+        models.retain(|model| !model.free && !model.id.ends_with("-free"));
+    }
     models.sort_by(|a, b| {
         a.provider
             .cmp(&b.provider)
             .then_with(|| a.name.to_lowercase().cmp(&b.name.to_lowercase()))
+            .then_with(|| a.id.cmp(&b.id))
     });
     models.dedup_by(|a, b| a.provider == b.provider && a.id == b.id);
 
     if models.is_empty() {
-        return Err(
-            "This API key has no paid chat models available. Free-tier models only work inside OpenCode."
-                .to_string(),
-        );
+        return Err(format!(
+            "{} returned no chat models. Enter the model ID manually.",
+            provider.name
+        ));
     }
 
-    {
-        let mut config = state.config.lock().map_err(|error| error.to_string())?;
-        config.models = models.clone();
-        config.models_fetched_at = Some(chrono::Utc::now().timestamp());
-        config.sanitize();
-        super::config::save(&state.config_path, &config)?;
-    }
+    config::set_models(state, &provider.id, models.clone())?;
     Ok(models)
 }
 
-pub async fn test_connection(state: &AiState) -> Result<AiTestResult, String> {
-    let key = key_store::get_key()?.ok_or("Save your OpenCode API key first.")?;
-    let config = state
-        .config
-        .lock()
-        .map_err(|error| error.to_string())?
-        .clone();
-    let model = config
+pub async fn test_connection(
+    state: &AiState,
+    provider_id: Option<&str>,
+) -> Result<AiTestResult, String> {
+    let (provider, key) = provider_and_key(state, provider_id)?;
+    let model = provider
         .model
         .clone()
-        .ok_or("Select an OpenCode model first.")?;
-    let provider = config
-        .model_provider
-        .clone()
-        .unwrap_or_else(|| "opencode".to_string());
+        .ok_or_else(|| format!("Select a model for {}.", provider.name))?;
+    if provider.auth.requires_key() && key.is_none() {
+        return Err(format!("Save the API key for {}.", provider.name));
+    }
     let started = Instant::now();
+    let target = ChatTarget {
+        kind: provider.kind,
+        base_url: &provider.base_url,
+        auth: provider.auth,
+        key: key.as_deref(),
+        model: &model,
+        model_plan: provider.model_plan.as_deref(),
+    };
     let result = client::chat(
         &state.client,
-        &key,
-        &model,
-        &provider,
+        &target,
         &state.session_id,
         vec![ChatMessage {
             role: "user".to_string(),
@@ -96,16 +92,94 @@ pub async fn test_connection(state: &AiState) -> Result<AiTestResult, String> {
     match result {
         Ok(_) => Ok(AiTestResult {
             ok: true,
+            provider_name: provider.name,
             model,
             latency_ms,
             message: "Connected".to_string(),
         }),
         Err(message) => Ok(AiTestResult {
             ok: false,
+            provider_name: provider.name,
             model,
             latency_ms,
             message,
         }),
+    }
+}
+
+fn provider_and_key(
+    state: &AiState,
+    provider_id: Option<&str>,
+) -> Result<(AiProvider, Option<String>), String> {
+    let config = state
+        .config
+        .lock()
+        .map_err(|error| error.to_string())?
+        .clone();
+    let provider = match provider_id {
+        Some(id) if !id.trim().is_empty() => {
+            config.providers.iter().find(|provider| provider.id == id)
+        }
+        _ => config.active(),
+    }
+    .cloned()
+    .ok_or("AI provider not found.")?;
+    let key = if provider.auth.requires_key() {
+        Some(
+            key_store::get_key(&provider.id)?
+                .ok_or_else(|| format!("Save the API key for {}.", provider.name))?,
+        )
+    } else {
+        None
+    };
+    Ok((provider, key))
+}
+
+async fn fetch_generic_models(
+    client: &reqwest::Client,
+    provider: &AiProvider,
+    key: Option<&str>,
+) -> Result<Vec<AiModel>, String> {
+    let url = config::models_url(&provider.base_url);
+    let mut request = client.get(&url);
+    if let Some((name, value)) = client::auth_header(provider.auth, key)? {
+        request = request.header(name, value);
+    }
+    let response = request
+        .send()
+        .await
+        .map_err(|error| format!("Could not reach {}: {error}", provider.name))?;
+    let status = response.status();
+    let text = response
+        .text()
+        .await
+        .map_err(|error| format!("Could not read the {} model list: {error}", provider.name))?;
+    if !status.is_success() {
+        return Err(client::friendly_error(status.as_u16(), &text));
+    }
+    let value: Value = serde_json::from_str(&text).map_err(|error| {
+        format!(
+            "{} returned an unexpected model list: {error}",
+            provider.name
+        )
+    })?;
+    Ok(parse_generic_models(&value, &provider.id))
+}
+
+async fn fetch_opencode_models(
+    client: &reqwest::Client,
+    key: &str,
+) -> Result<Vec<AiModel>, String> {
+    let console = fetch_console(client, key).await;
+    match console {
+        Ok(models) if !models.is_empty() => Ok(models),
+        Ok(_) => fetch_inference(client, key).await,
+        Err(console_error) => match fetch_inference(client, key).await {
+            Ok(models) => Ok(models),
+            Err(inference_error) => Err(format!(
+                "Could not load OpenCode models. {console_error} {inference_error}"
+            )),
+        },
     }
 }
 
@@ -253,9 +327,61 @@ fn parse_inference_models(value: &Value, provider: &str) -> Vec<AiModel> {
         .collect()
 }
 
-/// Free-tier chat models are only usable inside OpenCode. Most carry a `-free`
-/// suffix, but stealth models such as Big Pickle are free without it, so the
-/// public pay-as-you-go catalog also flags zero-priced models.
+fn parse_generic_models(value: &Value, provider_id: &str) -> Vec<AiModel> {
+    let Some(entries) = value.get("data").and_then(Value::as_array) else {
+        return Vec::new();
+    };
+    entries
+        .iter()
+        .filter_map(|entry| {
+            let id = entry.get("id").and_then(Value::as_str)?.trim();
+            if id.is_empty() || is_non_chat_id(id) {
+                return None;
+            }
+            if let Some(kind) = entry.get("type").and_then(Value::as_str) {
+                if kind != "chat" {
+                    return None;
+                }
+            }
+            let name = entry
+                .get("name")
+                .or_else(|| entry.get("display_name"))
+                .and_then(Value::as_str)
+                .unwrap_or(id)
+                .to_string();
+            let context = entry
+                .get("limit")
+                .and_then(|limit| limit.get("context"))
+                .and_then(Value::as_u64)
+                .or_else(|| entry.get("context_length").and_then(Value::as_u64));
+            Some(AiModel {
+                id: id.to_string(),
+                name,
+                provider: provider_id.to_string(),
+                context,
+                free: false,
+            })
+        })
+        .collect()
+}
+
+fn is_non_chat_id(id: &str) -> bool {
+    let id = id.to_ascii_lowercase();
+    [
+        "embedding",
+        "embed",
+        "tts",
+        "whisper",
+        "dall-e",
+        "moderation",
+        "transcribe",
+        "realtime",
+        "audio-preview",
+    ]
+    .iter()
+    .any(|needle| id.contains(needle))
+}
+
 fn is_zero_cost(entry: &Value) -> bool {
     let text = entry.get("cost").and_then(|cost| cost.get("text"));
     let input = text
@@ -330,5 +456,24 @@ mod tests {
             .iter()
             .find(|model| model.id == "big-pickle")
             .is_some_and(|model| model.free));
+    }
+
+    #[test]
+    fn generic_models_filter_embeddings_and_keep_context() {
+        let value = json!({
+            "data": [
+                { "id": "gpt-4o-mini", "object": "model" },
+                { "id": "text-embedding-3-small", "object": "model" },
+                { "id": "llama3.1:8b", "object": "model", "context_length": 131072 },
+                { "id": "whisper-1", "object": "model" }
+            ]
+        });
+        let models = parse_generic_models(&value, "custom-1");
+        assert_eq!(models.len(), 2);
+        assert!(models.iter().any(|model| model.id == "gpt-4o-mini"));
+        assert!(models
+            .iter()
+            .find(|model| model.id == "llama3.1:8b")
+            .is_some_and(|model| model.context == Some(131072)));
     }
 }

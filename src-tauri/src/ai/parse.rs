@@ -12,6 +12,7 @@ pub struct AiAnswer {
     pub evidence: Vec<String>,
     pub suggested_action: String,
     pub model: String,
+    pub provider_name: String,
     pub cached: bool,
     pub local_risk: RiskLevel,
 }
@@ -51,6 +52,7 @@ pub fn parse(content: &str, model: &str, local_risk: RiskLevel) -> AiAnswer {
                 evidence,
                 suggested_action,
                 model: model.to_string(),
+                provider_name: String::new(),
                 cached: false,
                 local_risk,
             };
@@ -65,6 +67,7 @@ pub fn parse(content: &str, model: &str, local_risk: RiskLevel) -> AiAnswer {
         evidence: Vec::new(),
         suggested_action: String::new(),
         model: model.to_string(),
+        provider_name: String::new(),
         cached: false,
         local_risk,
     }
@@ -212,6 +215,7 @@ mod tests {
             evidence: Vec::new(),
             suggested_action: String::new(),
             model: String::new(),
+            provider_name: String::new(),
             cached: false,
             local_risk: RiskLevel::Risky,
         };
@@ -230,6 +234,7 @@ mod tests {
             evidence: Vec::new(),
             suggested_action: String::new(),
             model: String::new(),
+            provider_name: String::new(),
             cached: false,
             local_risk: RiskLevel::Unknown,
         };

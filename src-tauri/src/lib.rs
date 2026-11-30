@@ -30,6 +30,8 @@ pub fn run() {
             commands::export_svg,
             ai_commands::get_ai_config,
             ai_commands::save_ai_config,
+            ai_commands::save_ai_provider,
+            ai_commands::delete_ai_provider,
             ai_commands::clear_ai_key,
             ai_commands::list_ai_models,
             ai_commands::test_ai_connection,
