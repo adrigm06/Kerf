@@ -200,35 +200,55 @@ export interface ScanProgress {
 
 export type AiVerdict = 'safe' | 'caution' | 'risky' | 'unknown';
 export type AiMode = 'explain' | 'delete_advice' | 'custom';
+export type AiProviderKind = 'open_code' | 'open_ai_compatible' | 'open_ai_responses';
+export type AiAuthKind = 'bearer' | 'api_key' | 'none';
 
 export interface AiModel {
   id: string;
   name: string;
-  provider: string; // 'opencode' | 'opencode-go'
+  provider: string; // 'opencode' | 'opencode-go' for OpenCode plans; provider id otherwise
   context: number | null;
   free: boolean;
 }
 
-export interface AiConfig {
-  enabled: boolean;
-  consent: boolean;
+export interface AiProvider {
+  id: string;
+  name: string;
+  kind: AiProviderKind;
+  baseUrl: string;
+  auth: AiAuthKind;
   model: string | null;
-  modelProvider: string | null;
-  redactPaths: boolean;
+  modelPlan: string | null; // OpenCode only: 'opencode' | 'opencode-go'
   models: AiModel[];
-}
-
-export interface AiConfigPublic extends AiConfig {
+  isLocal: boolean;
   hasKey: boolean;
   keyHint: string | null;
+}
+
+export interface AiConfigPublic {
+  enabled: boolean;
+  consent: boolean;
+  redactPaths: boolean;
+  activeProvider: string;
+  providers: AiProvider[];
 }
 
 export interface AiConfigInput {
   enabled: boolean;
   consent: boolean;
-  model: string | null;
-  modelProvider: string | null;
   redactPaths: boolean;
+  activeProvider: string;
+}
+
+export interface AiProviderInput {
+  id?: string | null;
+  name: string;
+  kind: AiProviderKind;
+  baseUrl: string;
+  auth: AiAuthKind;
+  model?: string | null;
+  modelPlan?: string | null;
+  isLocal: boolean;
   apiKey?: string | null;
 }
 
@@ -240,12 +260,14 @@ export interface AiAnswer {
   evidence: string[];
   suggestedAction: string;
   model: string;
+  providerName: string;
   cached: boolean;
   localRisk: AiVerdict;
 }
 
 export interface AiTestResult {
   ok: boolean;
+  providerName: string;
   model: string;
   latencyMs: number;
   message: string;

@@ -12,6 +12,8 @@ import type {
   AiConfigPublic,
   AiModel,
   AiMode,
+  AiProvider,
+  AiProviderInput,
   AiTestResult,
   AiVerdict,
   Category,
@@ -648,28 +650,88 @@ function loadSettings(): Settings {
 
 let settings = loadSettings();
 
-const AI_MODELS: AiModel[] = [
+const DEMO_AI_MODELS: AiModel[] = [
   { id: 'deepseek-v4.1-flash', name: 'DeepSeek V4.1 Flash', provider: 'opencode', context: 128_000, free: false },
   { id: 'glm-5.3', name: 'GLM-5.3', provider: 'opencode', context: 200_000, free: false },
   { id: 'claude-sonnet-5-5', name: 'Claude Sonnet 5.5', provider: 'opencode', context: 200_000, free: false },
   { id: 'kimi-k3', name: 'Kimi K3', provider: 'opencode', context: 256_000, free: false },
 ];
+const DEMO_LOCAL_MODELS: AiModel[] = [
+  { id: 'qwen2.5-7b-instruct', name: 'Qwen2.5 7B Instruct', provider: 'lmstudio', context: 32_000, free: true },
+  { id: 'llama-3.1-8b-instruct', name: 'Llama 3.1 8B Instruct', provider: 'lmstudio', context: 32_000, free: true },
+];
 
-const DEFAULT_AI_CONFIG: AiConfigPublic = {
+let aiConfig: AiConfigPublic = {
   enabled: true,
   consent: true,
-  model: 'deepseek-v4.1-flash',
-  modelProvider: 'opencode',
   redactPaths: true,
-  models: AI_MODELS,
-  hasKey: true,
-  keyHint: 'oc_sk_…demo',
+  activeProvider: 'opencode',
+  providers: [
+    {
+      id: 'opencode', name: 'OpenCode', kind: 'open_code',
+      baseUrl: 'https://opencode.ai/inference', auth: 'bearer',
+      model: 'deepseek-v4.1-flash', modelPlan: 'opencode',
+      models: [...DEMO_AI_MODELS], isLocal: false,
+      hasKey: true, keyHint: 'oc_sk_…demo',
+    },
+    {
+      id: 'lmstudio', name: 'LM Studio', kind: 'open_ai_compatible',
+      baseUrl: 'http://localhost:1234/v1', auth: 'none',
+      model: 'qwen2.5-7b-instruct', modelPlan: null,
+      models: [...DEMO_LOCAL_MODELS], isLocal: true,
+      hasKey: false, keyHint: null,
+    },
+  ],
 };
 
-let aiConfig: AiConfigPublic = { ...DEFAULT_AI_CONFIG, models: [...AI_MODELS] };
+function aiProviderSnapshot(provider: AiProvider): AiProvider {
+  return { ...provider, models: provider.models.map((model) => ({ ...model })) };
+}
 
 function aiConfigSnapshot(): AiConfigPublic {
-  return { ...aiConfig, models: aiConfig.models.map((model) => ({ ...model })) };
+  return {
+    enabled: aiConfig.enabled,
+    consent: aiConfig.consent,
+    redactPaths: aiConfig.redactPaths,
+    activeProvider: aiConfig.activeProvider,
+    providers: aiConfig.providers.map(aiProviderSnapshot),
+  };
+}
+
+function findAiProvider(providerId: string): AiProvider | undefined {
+  return aiConfig.providers.find((provider) => provider.id === providerId);
+}
+
+function activeAiProvider(): AiProvider | undefined {
+  return findAiProvider(aiConfig.activeProvider) ?? aiConfig.providers[0];
+}
+
+function selectedAiProvider(providerId?: string | null): AiProvider | undefined {
+  if (providerId) {
+    const provider = findAiProvider(providerId);
+    if (provider) return provider;
+  }
+  return activeAiProvider();
+}
+
+function generatedAiModels(provider: AiProvider): AiModel[] {
+  const plan = provider.modelPlan ?? provider.id;
+  return [
+    {
+      id: `${provider.id}-default`,
+      name: `${provider.name} default`,
+      provider: plan,
+      context: 32_000,
+      free: provider.isLocal,
+    },
+    {
+      id: `${provider.id}-fast`,
+      name: `${provider.name} fast`,
+      provider: plan,
+      context: 16_000,
+      free: provider.isLocal,
+    },
+  ];
 }
 
 function persistSettings(): void {
@@ -1736,8 +1798,14 @@ function aiSuggestedAction(mode: AiMode, verdict: AiVerdict): string {
   }
 }
 
-function aiAnswerFor(node: NodeInfo | null, question: string | null, mode: AiMode): AiAnswer {
-  const model = aiConfig.model ?? 'deepseek-v4.1-flash';
+function aiAnswerFor(
+  node: NodeInfo | null,
+  question: string | null,
+  mode: AiMode,
+  providerName: string,
+  providerModel: string | null,
+): AiAnswer {
+  const model = providerModel ?? DEMO_AI_MODELS[0]?.id ?? 'deepseek-v4.1-flash';
 
   if (!node) {
     return {
@@ -1749,6 +1817,7 @@ function aiAnswerFor(node: NodeInfo | null, question: string | null, mode: AiMod
       evidence: ['Node id not present in the demo scan.'],
       suggestedAction: 'Rescan before taking any action.',
       model,
+      providerName,
       cached: false,
       localRisk: 'unknown',
     };
@@ -1784,6 +1853,7 @@ function aiAnswerFor(node: NodeInfo | null, question: string | null, mode: AiMod
     ],
     suggestedAction: aiSuggestedAction(mode, localRisk),
     model,
+    providerName,
     cached: false,
     localRisk,
   };
@@ -1794,37 +1864,86 @@ export async function getAiConfig(): Promise<AiConfigPublic> {
 }
 
 export async function saveAiConfig(input: AiConfigInput): Promise<AiConfigPublic> {
-  const apiKey = typeof input.apiKey === 'string' ? input.apiKey.trim() : '';
   aiConfig = {
+    ...aiConfig,
     enabled: Boolean(input.enabled),
     consent: Boolean(input.consent),
-    model: input.model,
-    modelProvider: input.modelProvider,
     redactPaths: Boolean(input.redactPaths),
-    models: [...AI_MODELS],
-    hasKey: apiKey ? true : aiConfig.hasKey,
-    keyHint: apiKey ? 'oc_sk_…demo' : aiConfig.keyHint,
+    activeProvider: input.activeProvider,
   };
   return aiConfigSnapshot();
 }
 
-export async function clearAiKey(): Promise<AiConfigPublic> {
-  aiConfig = { ...aiConfig, hasKey: false, keyHint: null };
+export async function saveAiProvider(input: AiProviderInput): Promise<AiConfigPublic> {
+  const requestedId = typeof input.id === 'string' ? input.id.trim() : '';
+  const id = requestedId || `custom-${Date.now()}`;
+  const existing = findAiProvider(id);
+  const apiKey = typeof input.apiKey === 'string' ? input.apiKey.trim() : '';
+  const provider: AiProvider = {
+    id,
+    name: input.name,
+    kind: input.kind,
+    baseUrl: input.baseUrl,
+    auth: input.auth,
+    model: input.model ?? null,
+    modelPlan: input.modelPlan ?? null,
+    models: existing ? existing.models.map((model) => ({ ...model })) : [],
+    isLocal: Boolean(input.isLocal),
+    hasKey: apiKey ? true : (existing?.hasKey ?? false),
+    keyHint: apiKey ? 'oc_sk_…demo' : (existing?.keyHint ?? null),
+  };
+  aiConfig = {
+    ...aiConfig,
+    providers: existing
+      ? aiConfig.providers.map((entry) => (entry.id === id ? provider : entry))
+      : [...aiConfig.providers, provider],
+  };
   return aiConfigSnapshot();
 }
 
-export async function listAiModels(): Promise<AiModel[]> {
-  return aiConfig.models.map((model) => ({ ...model }));
+export async function deleteAiProvider(providerId: string): Promise<AiConfigPublic> {
+  if (aiConfig.providers.length <= 1) return aiConfigSnapshot();
+  const providers = aiConfig.providers.filter((provider) => provider.id !== providerId);
+  if (providers.length === aiConfig.providers.length) return aiConfigSnapshot();
+  const activeProvider =
+    aiConfig.activeProvider === providerId
+      ? (providers[0]?.id ?? aiConfig.activeProvider)
+      : aiConfig.activeProvider;
+  aiConfig = { ...aiConfig, providers, activeProvider };
+  return aiConfigSnapshot();
 }
 
-export async function testAiConnection(): Promise<AiTestResult> {
+export async function clearAiKey(providerId: string): Promise<AiConfigPublic> {
+  const providers = aiConfig.providers.map((provider) =>
+    provider.id === providerId
+      ? { ...provider, hasKey: false, keyHint: null, model: null, models: [] }
+      : provider,
+  );
+  aiConfig = {
+    ...aiConfig,
+    enabled: aiConfig.activeProvider === providerId ? false : aiConfig.enabled,
+    providers,
+  };
+  return aiConfigSnapshot();
+}
+
+export async function listAiModels(providerId?: string | null): Promise<AiModel[]> {
+  const provider = selectedAiProvider(providerId);
+  if (!provider) return [];
+  const models = provider.models.length > 0 ? provider.models : generatedAiModels(provider);
+  return models.map((model) => ({ ...model }));
+}
+
+export async function testAiConnection(providerId?: string | null): Promise<AiTestResult> {
   const started = performance.now();
-  await delay(480);
+  await delay(450);
+  const provider = selectedAiProvider(providerId);
   return {
     ok: true,
-    model: aiConfig.model ?? 'deepseek-v4.1-flash',
+    providerName: provider?.name ?? 'OpenCode',
+    model: provider?.model ?? DEMO_AI_MODELS[0]?.id ?? 'deepseek-v4.1-flash',
     latencyMs: Math.max(1, Math.round(performance.now() - started)),
-    message: 'Connection healthy. Demo responses are generated locally.',
+    message: 'Connected',
   };
 }
 
@@ -1836,7 +1955,14 @@ export async function askAi(options: {
   await delay(500);
   const node = await getNode(options.nodeId);
   const question = options.question?.trim() || null;
-  return aiAnswerFor(node, question, options.mode);
+  const provider = activeAiProvider();
+  return aiAnswerFor(
+    node,
+    question,
+    options.mode,
+    provider?.name ?? 'OpenCode',
+    provider?.model ?? null,
+  );
 }
 
 export async function exportSvg(options: {

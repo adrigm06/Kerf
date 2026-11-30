@@ -1,6 +1,7 @@
 import { CATEGORIES } from './catalog';
 import type {
   AiConfigPublic,
+  AiProvider,
   Category,
   DriveInfo,
   FileItem,
@@ -79,6 +80,15 @@ export const VIEW_TITLES: Record<ViewName, string> = {
   map: 'Map',
   settings: 'Settings',
 };
+
+export function activeAiProvider(config: AiConfigPublic | null): AiProvider | null {
+  if (!config) return null;
+  return (
+    config.providers.find((provider) => provider.id === config.activeProvider) ??
+    config.providers[0] ??
+    null
+  );
+}
 
 export function defaultScanPath(): string {
   if (state.overview) return state.overview.summary.root;

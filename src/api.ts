@@ -5,6 +5,7 @@ import type {
   AiConfigPublic,
   AiModel,
   AiMode,
+  AiProviderInput,
   AiTestResult,
   Category,
   DeleteResult,
@@ -185,19 +186,29 @@ export async function saveAiConfig(input: AiConfigInput): Promise<AiConfigPublic
   return invokeCommand<AiConfigPublic>('save_ai_config', { input });
 }
 
-export async function clearAiKey(): Promise<AiConfigPublic> {
-  if (isDemoMode()) return mock.clearAiKey();
-  return invokeCommand<AiConfigPublic>('clear_ai_key');
+export async function saveAiProvider(input: AiProviderInput): Promise<AiConfigPublic> {
+  if (isDemoMode()) return mock.saveAiProvider(input);
+  return invokeCommand<AiConfigPublic>('save_ai_provider', { input });
 }
 
-export async function listAiModels(): Promise<AiModel[]> {
-  if (isDemoMode()) return mock.listAiModels();
-  return invokeCommand<AiModel[]>('list_ai_models');
+export async function deleteAiProvider(providerId: string): Promise<AiConfigPublic> {
+  if (isDemoMode()) return mock.deleteAiProvider(providerId);
+  return invokeCommand<AiConfigPublic>('delete_ai_provider', { providerId });
 }
 
-export async function testAiConnection(): Promise<AiTestResult> {
-  if (isDemoMode()) return mock.testAiConnection();
-  return invokeCommand<AiTestResult>('test_ai_connection');
+export async function clearAiKey(providerId: string): Promise<AiConfigPublic> {
+  if (isDemoMode()) return mock.clearAiKey(providerId);
+  return invokeCommand<AiConfigPublic>('clear_ai_key', { providerId });
+}
+
+export async function listAiModels(providerId?: string | null): Promise<AiModel[]> {
+  if (isDemoMode()) return mock.listAiModels(providerId);
+  return invokeCommand<AiModel[]>('list_ai_models', { providerId: providerId ?? null });
+}
+
+export async function testAiConnection(providerId?: string | null): Promise<AiTestResult> {
+  if (isDemoMode()) return mock.testAiConnection(providerId);
+  return invokeCommand<AiTestResult>('test_ai_connection', { providerId: providerId ?? null });
 }
 
 export async function askAi(options: {
