@@ -25,9 +25,10 @@ $settingsFile = Join-Path $env:APPDATA "DiskManager\settings.json"
 if (Test-Path $settingsFile) {
     try {
         $settings = Get-Content $settingsFile -Raw | ConvertFrom-Json
-        if ($settings.lastRoot -and $settings.lastRoot.StartsWith($fixture, [System.StringComparison]::OrdinalIgnoreCase)) {
+        if ($settings.lastRoot) {
             $settings.lastRoot = $null
-            $settings | ConvertTo-Json -Depth 4 | Set-Content $settingsFile -Encoding utf8
+            $json = $settings | ConvertTo-Json -Depth 4
+            [IO.File]::WriteAllText($settingsFile, $json, [Text.UTF8Encoding]::new($false))
         }
     } catch {}
 }
@@ -71,6 +72,7 @@ if (-not (Test-Path $exe)) { throw "Missing $exe" }
 $before = (Get-ChildItem $fixture -Recurse -File).Count
 $port = 9333
 $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=$port"
+$env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $env:TEMP "diskmanager-e2e-webview"
 $app = $null
 try {
     Write-Host "Launching app (remote debugging :$port)..." -ForegroundColor Yellow
@@ -95,6 +97,7 @@ try {
 } finally {
     if ($app -and -not $app.HasExited) { Stop-Process -Id $app.Id -Force -ErrorAction SilentlyContinue }
     Remove-Item Env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS -ErrorAction SilentlyContinue
+    Remove-Item Env:WEBVIEW2_USER_DATA_FOLDER -ErrorAction SilentlyContinue
     # Do not leave a stale lastRoot pointing at the disposable fixture.
     $settingsFile = Join-Path $env:APPDATA "DiskManager\settings.json"
     if (Test-Path $settingsFile) {
@@ -102,7 +105,8 @@ try {
             $settings = Get-Content $settingsFile -Raw | ConvertFrom-Json
             if ($settings.lastRoot -and $settings.lastRoot.StartsWith($fixture, [System.StringComparison]::OrdinalIgnoreCase)) {
                 $settings.lastRoot = $null
-                $settings | ConvertTo-Json -Depth 4 | Set-Content $settingsFile -Encoding utf8
+                $json = $settings | ConvertTo-Json -Depth 4
+                [IO.File]::WriteAllText($settingsFile, $json, [Text.UTF8Encoding]::new($false))
             }
         } catch {
             # Settings cleanup is best-effort.

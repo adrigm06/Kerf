@@ -37,8 +37,15 @@ if (-not (Test-Path $exe)) { throw "Expected executable not found: $exe" }
 
 $release = Join-Path $root "release"
 New-Item -ItemType Directory -Force $release | Out-Null
-Copy-Item $exe (Join-Path $release "DiskManager.exe") -Force
+$destination = Join-Path $release "DiskManager.exe"
+try {
+    Copy-Item $exe $destination -Force -ErrorAction Stop
+} catch {
+    $destination = Join-Path $release "DiskManager-new.exe"
+    Copy-Item $exe $destination -Force
+    Write-Warning "release\DiskManager.exe is in use; the new build was written to $destination"
+}
 
 $size = [math]::Round((Get-Item $exe).Length / 1MB, 2)
 Write-Host ""
-Write-Host "Done: $release\DiskManager.exe ($size MB)" -ForegroundColor Green
+Write-Host "Done: $destination ($size MB)" -ForegroundColor Green
