@@ -34,6 +34,8 @@ telemetry, no background service.
 - **Optional AI assistant** - off by default; pick OpenCode, an OpenAI-compatible provider,
   the OpenAI Responses API or a local Ollama/LM Studio server to explain an item or assess
   removal, using file metadata only.
+- **Disk health** - real NVMe/SATA SMART status, temperature, life remaining, power-on hours,
+  media errors and a full attribute table, with clear "unknown" states.
 - **Safe actions** - protected paths, dry-run mode and an append-only actions log.
 - **Real sizes** — logical or allocated/compressed bytes, hard-link deduplication and
   cloud placeholders counted as zero local bytes.
@@ -67,7 +69,7 @@ A real 110k-file Steam library restored from a 1.98 MB snapshot (no rescan):
 
 ## Verified
 
-- **93** core tests and **38** backend tests pass (`cargo test --workspace`).
+- **100** core tests and **38** backend tests pass (`cargo test --workspace`).
 - The release executable was driven end-to-end through WebView2 DevTools: UI scan, custom
   group add/remove, two-file multi-select (8 MB to free), delete confirmation, Recycle Bin
   move, file count 7 → 5, plus cleanup/apps views and a live Spanish/English switch. See
@@ -77,7 +79,7 @@ A real 110k-file Steam library restored from a 1.98 MB snapshot (no rescan):
   collapsed into 4 project tiles.
 - A 110k-file / 675 GB tree is a **1.98 MB** snapshot and restores on startup without a
   rescan (`docs/screenshots/snapshot-overview.png`).
-- Release size: **7.46 MB** (plus the system WebView2 runtime).
+- Release size: **8.94 MB** (plus the system WebView2 runtime).
 - `cargo fmt --check` and `cargo clippy --workspace --all-targets` are clean.
 
 ## Requirements

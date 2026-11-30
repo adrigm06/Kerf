@@ -86,7 +86,8 @@ instance).
 - v1.1: fast Win32 enumeration, Steam ACF names, snapshots/auto-restore, Choose folder,
   Recycle Bin cleanup.
 - v2 complete: user rules, allocated size/hardlinks, protected paths/dry-run/log/permanent
-  delete, Cleanup tab, Apps tab, Spanish/English UI. 69 core + 8 backend tests.
+  delete, Cleanup tab, Apps tab, Spanish/English UI, optional AI assistant, real disk health.
+  100 core + 38 backend tests.
 
 ## Useful conventions
 

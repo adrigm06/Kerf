@@ -8,6 +8,7 @@ Running CDP end-to-end flow...
 [e2e] custom group added true 2
 [e2e] custom group removed true 1
 [e2e] screenshot docs\screenshots\overview.png
+[e2e] screenshot docs\screenshots\disk-health.png
 [e2e] screenshot docs\screenshots\files.png
 [e2e] selected {"id":"3","label":"Select holiday.mp4"}
 [e2e] selected second {"id":"1","label":"Select bundle.zip"}
@@ -22,6 +23,7 @@ Running CDP end-to-end flow...
 [e2e] screenshot docs\screenshots\apps.png
 [e2e] screenshot docs\screenshots\settings.png
 [e2e] screenshot docs\screenshots\settings-es.png
+[e2e] screenshot docs\screenshots\disk-health-es.png
 [e2e] screenshot docs\screenshots\delete-confirm-es.png
 [e2e] done
 Files before=7 after=5 (two moved to Recycle Bin)

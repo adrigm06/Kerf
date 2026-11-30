@@ -206,6 +206,18 @@ Commit: `feat(ui): add Spanish and English localization`.
 - Build `release\Kerf.exe` (or `Kerf-new.exe` if locked).
 - Commit: `docs: verify v2 release` (or split docs/verification).
 
+## Phase 8 — Disk health (post-v2)
+
+**Status:** complete (2026-11-30)
+
+- `kerf-core::disk_health` parses NVMe SMART/Health logs and ATA SMART attributes.
+- `disk_health_win` maps a scan root to its physical disk and reads identity, NVMe health
+  and ATA SMART; `SMART_RCV_DRIVE_DATA_EX` avoids elevation on Windows 10 2004+.
+- `get_disk_health` feeds a real status card in the Overview rail and a SMART attribute
+  modal with Spanish/English copy.
+- Unknown/denied/Storage Spaces devices are reported as `unknown`, never as `good`.
+- Commit: `feat: add real disk health and SMART details`.
+
 ## Commit log expected
 
 ```

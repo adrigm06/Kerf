@@ -25,6 +25,8 @@
 │  rules.rs      user TOML overrides (categories/groups/protected)     │
 │  cleanup.rs    conservative cleanup suggestions from rules            │
 │  apps.rs       installed apps from the uninstall registry             │
+│  disk_health.rs NVMe/ATA SMART parsing and health evaluation         │
+│  disk_health_win.rs volume mapping and SMART IOCTLs                  │
 │  groups.rs     game libraries, project markers, custom groups        │
 │  actions.rs    protected paths, trash/permanent delete, dry-run, log │
 │  vdf.rs        Steam library/appmanifest parser                      │
@@ -250,7 +252,29 @@ The Apps tab is read-only until the user confirms an uninstall. The confirmation
 exact registry command and `uninstall_app` runs it with `cmd /C`; the app never invents an
 uninstall command. Registry failures are skipped rather than aborting the list.
 
-## 10. Snapshots
+## 10. Disk health
+
+`kerf-core::disk_health` parses SMART data and evaluates health; `disk_health_win`
+resolves the volume and performs the IOCTLs. Everything is read-only.
+
+- **Volume → disk**: `IOCTL_VOLUME_GET_VOLUME_DISK_EXTENTS` on `\\.\C:` with a zero-access
+  handle, with `IOCTL_STORAGE_GET_DEVICE_NUMBER` as a fallback. Multi-disk volumes are
+  reported as a list.
+- **Identity**: `StorageDeviceProperty` supplies model, firmware, serial and bus type.
+- **NVMe**: `IOCTL_STORAGE_QUERY_PROPERTY` with `StorageAdapterProtocolSpecificProperty`,
+  protocol NVMe and log page `0x02`. The 512-byte health log yields critical warning,
+  temperature, spare, percentage used, data units, power cycles/hours, unsafe shutdowns,
+  media errors and error-log entries.
+- **SATA**: `SMART_RCV_DRIVE_DATA_EX` (`FILE_ANY_ACCESS`, Windows 10 2004+) reads SMART data
+  and thresholds without elevation. The legacy `SMART_RCV_DRIVE_DATA` is a fallback for
+  older systems and may require administrator rights.
+- **Status**: critical warning/spare/life/media errors/temperature for NVMe; threshold,
+  reallocated/pending/uncorrectable sectors, CRC, life and temperature for ATA.
+
+The command runs in `spawn_blocking` and is cached by the frontend per scan root. A denied
+or unsupported device becomes `unknown` with an explanatory note, never a fake `good`.
+
+## 11. Snapshots
 
 A completed scan is serialized with bincode, compressed with zstd and written atomically to
 `%LOCALAPPDATA%\Kerf\snapshots\<root>-<hash>.bin`. Deletions and custom-group changes
@@ -264,7 +288,7 @@ a 1.98 MB snapshot and restores in well under a second.
 The Overview disk card includes **Choose folder** next to **Scan again**, so a restored
 snapshot does not trap the user on the previous root.
 
-## 11. Tauri state and commands
+## 12. Tauri state and commands
 
 ```rust
 Inner {
@@ -302,7 +326,7 @@ Inner {
 
 `threads: 0` means auto (half the logical CPUs). Settings are sanitized on load/save.
 
-## 12. Frontend
+## 13. Frontend
 
 - Vanilla TypeScript + Vite, no framework runtime.
 - `api.ts` is the only module that talks to Tauri. When `window.__TAURI_INTERNALS__` is
@@ -316,7 +340,7 @@ Inner {
   active view without a reload. `format.ts` uses the active locale for numbers, percentages
   and relative dates.
 
-## 13. AI assistant
+## 14. AI assistant
 
 Optional and off by default. With it disabled the scanning, grouping and deletion paths are
 unchanged and no automatic network calls are made. All HTTP is performed by Rust
@@ -350,7 +374,7 @@ The final verdict is never more optimistic than the local assessment: local `ris
 advisory; it never deletes anything and cannot bypass the Recycle Bin flow. See
 [AI.md](AI.md) for setup, payload details and the answer schema.
 
-## 14. Security and safety
+## 15. Security and safety
 
 - No network calls, telemetry, elevation or background services by default. The optional AI
   assistant contacts only the selected provider, only on explicit user actions.
@@ -366,7 +390,7 @@ advisory; it never deletes anything and cannot bypass the Recycle Bin flow. See
   the selected root.
 - Asset protocol is enabled for local image previews; no remote origins.
 
-## 15. Performance budget
+## 16. Performance budget
 
 | Operation | Budget | Notes |
 | --- | --- | --- |
@@ -377,7 +401,7 @@ advisory; it never deletes anything and cannot bypass the Recycle Bin flow. See
 | Search 1M names | < 200 ms | Rust substring scan, debounced in UI |
 | Idle CPU | 0% | no polling when not scanning |
 
-## 16. Known limitations
+## 17. Known limitations
 
 - Logical sizes, not allocated/compressed sizes (allocated size is on the roadmap).
 - Reparse points are skipped (no double counting, but junction targets are not scanned).

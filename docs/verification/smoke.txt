@@ -1,6 +1,6 @@
-== Disk Manager smoke test ==
+== Kerf smoke test ==
 Building CLI...
-Fixture: D:\Temp\TEMP\diskmanager-smoke-582744a669b74c169f9467ec1b8ac035
+Fixture: D:\Temp\TEMP\kerf-smoke-edf135055ca54a5f9d2b011caa1e0b9d
   bytes      6819840
   files      5
   categories 12

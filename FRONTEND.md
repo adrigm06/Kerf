@@ -50,6 +50,8 @@ demo snapshot. The status overlay polls at 250 ms, as the real integration will.
   actions, and the shared deletion modal.
 - Apps: registry-backed installed apps with scan-matched sizes, search, publisher/version/
   install date, open-folder and a confirmation modal showing the exact uninstall command.
+- Disk health: real NVMe/SATA SMART card in the Overview rail (status, life, temperature,
+  hours, media errors) and a modal with the full attribute table.
 - Language: Spanish by default with an English switch in Settings; the shell and the current
   view re-render immediately and the choice persists in the settings file.
 - Map: HiDPI Canvas treemap, squarified deterministic layout, containers/labels, hover
@@ -115,7 +117,7 @@ group add/remove, selection, Recycle Bin deletion). See `docs/VERIFICATION.md` a
   `demo-files.png`, `demo-folders.png`, `demo-map.png`, `demo-settings.png`) at a
   1440×900 CSS viewport, plus real release-app captures (`welcome.png`, `overview.png`,
   `files-selection.png`, `delete-confirm.png`, `after-delete.png`, `folders.png`,
-  `map.png`, `settings.png`, `snapshot-overview.png`). Spanish captures (`es-overview.png`,
+  `map.png`, `disk-health.png`, `settings.png`, `snapshot-overview.png`). Spanish captures (`es-overview.png`,
   `es-files.png`, `es-folders.png`, `es-map.png`, `es-cleanup.png`, `es-apps.png`,
   `es-settings.png`, `delete-confirm-es.png`) document the localized UI. Chrome/WebView2
   reported a 1.33× device pixel ratio, so the PNG pixel dimensions are larger; the CSS

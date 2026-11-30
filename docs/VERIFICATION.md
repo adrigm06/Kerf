@@ -27,8 +27,8 @@ RAM   32 GB
 npm run build
 ```
 
-Result: `tsc --noEmit` clean, Vite built 38 modules. Bundle: 205.00 kB JS (58.97 kB
-gzip), 79.55 kB CSS (14.56 kB gzip), local Inter fonts. Raw output:
+Result: `tsc --noEmit` clean, Vite built 43 modules. Bundle: 265.58 kB JS (75.49 kB
+gzip), 92.46 kB CSS (16.70 kB gzip), local Inter fonts. Raw output:
 [verification/frontend-build.txt](verification/frontend-build.txt)
 
 ### Release executable
@@ -37,7 +37,7 @@ gzip), 79.55 kB CSS (14.56 kB gzip), local Inter fonts. Raw output:
 npx tauri build --no-bundle
 ```
 
-Result: `target\release\kerf.exe`, **7.46 MB**, built from the final source.
+Result: `target\release\kerf.exe`, **8.94 MB**, built from the final source.
 The documented build script (which runs the same `npx tauri build --no-bundle` plus the
 frontend build and copy step) is recorded in
 [verification/build-script.txt](verification/build-script.txt).
@@ -48,7 +48,7 @@ The documented build script was also run end-to-end:
 .\scripts\build.ps1 -SkipInstall
 ```
 
-It produced `release\Kerf.exe` (7.46 MB) or `release\Kerf-new.exe` when the
+It produced `release\Kerf.exe` (8.94 MB) or `release\Kerf-new.exe` when the
 previous executable is running. Raw: [verification/build-script.txt](verification/build-script.txt)
 
 A portable copy is in `release\Kerf.exe` (requires the WebView2 runtime, which is
@@ -62,7 +62,7 @@ preinstalled on current Windows 10/11).
 cargo test -p kerf-core
 ```
 
-**93 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
+**100 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
 reconstruction, deletion/root protection, protected paths, dry-run, permanent file/dir
 delete, read-only clearing, junction safety, cleanup suggestions (fixed paths, old
 installers, stale node_modules, age filters), installed-app install-date formatting and
@@ -227,6 +227,23 @@ Allocated mode reported **8,421,327,978 bytes in 217 ms** (logical mode: 8,781,5
 file with a second hard link and verifies that the scan counts the bytes once. Cloud
 placeholders are counted as 0 local bytes by the Win32 layer.
 
+### 5.7 Disk health / SMART
+
+A standalone Win32 probe (outside the repository) validated the exact IOCTLs used by
+`kerf-core::disk_health_win` on this machine:
+
+- **C: NVMe** (WD Blue SN550, disk 3): 47 °C, 100 % spare, 6 % used, 0 media errors,
+  10,715 power-on hours.
+- **D: SATA** (ST1000LM048, disk 0): SMART read with `SMART_RCV_DRIVE_DATA_EX` without
+  elevation; 27-28 °C, 9,891 hours, 3,281 power cycles, 0 reallocated/pending sectors.
+- **Storage Space (E:)**: identified correctly, but the device does not expose SMART; the UI
+  reports `Unknown` instead of inventing a health value.
+
+The release app renders the real card in the Overview details rail and the full attribute
+table in a modal:
+
+![Disk health](screenshots/disk-health.png)
+
 ## 6. Release end-to-end test (real app)
 
 ```powershell
@@ -240,12 +257,13 @@ the Chrome DevTools protocol:
 1. welcome screen with real drives;
 2. scan started through the actual UI (`scan-drive` action, overlay, polling);
 3. **custom group** added and removed through the backend;
-4. overview, files, folders, map, cleanup and apps screenshots;
-5. select `holiday.mp4` (5 MB) and `bundle.zip` (3 MB) → selection bar shows
+4. overview screenshot, then the real **disk health** card and SMART modal;
+5. files, folders, map, cleanup and apps screenshots;
+6. select `holiday.mp4` (5 MB) and `bundle.zip` (3 MB) → selection bar shows
    **2 items selected · 8 MB to free**;
-6. delete confirmation → Recycle Bin;
-7. verify the file count dropped 7 → 5 and both files are gone;
-8. switch the interface to Spanish, verify the nav reads **Resumen**, capture the
+7. delete confirmation → Recycle Bin;
+8. verify the file count dropped 7 → 5 and both files are gone;
+9. switch the interface to Spanish, verify the nav reads **Resumen**, capture the
    Spanish delete confirmation, then switch back to English.
 
 Result:
@@ -256,6 +274,8 @@ Result:
 [e2e] starting scan through the UI
 [e2e] custom group added true 2
 [e2e] custom group removed true 1
+[e2e] screenshot docs\screenshots\overview.png
+[e2e] screenshot docs\screenshots\disk-health.png
 [e2e] selected {"id":"3","label":"Select holiday.mp4"}
 [e2e] selected second {"id":"1","label":"Select bundle.zip"}
 [e2e] selection bar "2 items selected\n-\n8 MB to free\nClear\nMove to Recycle Bin"
@@ -363,7 +383,7 @@ collapses each project into a single labeled tile.
   spinning disk is slower; worker count and gentle mode are configurable.
 - Treemap payloads are capped at 12,000 tiles / 6 px² minimum area; the UI never receives
   the full tree.
-- The release executable is **7.46 MB** plus the system WebView2 runtime.
+- The release executable is **8.94 MB** plus the system WebView2 runtime.
 - Idle CPU is zero: the UI only polls during a scan.
 
 ## 10. Known limitations

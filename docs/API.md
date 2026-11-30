@@ -173,6 +173,53 @@ interface CleanupSuggestion {
   modified: number | null;
 }
 
+type HealthStatus = 'unknown' | 'good' | 'caution' | 'bad';
+type HealthProtocol = 'nvme' | 'ata' | 'none';
+
+interface SmartAttribute {
+  id: string;              // "05" for ATA, "0x00" for NVMe
+  name: string;
+  value: number | null;
+  worst: number | null;
+  threshold: number | null;
+  raw: number | null;
+  unit: 'none' | 'count' | 'percent' | 'celsius' | 'hours' |
+        'minutes' | 'bytes' | 'bitfield';
+  status: HealthStatus;
+}
+
+interface DiskHealth {
+  diskNumber: number;
+  model: string;
+  firmware: string;
+  serial: string;
+  bus: string;             // NVMe, SATA, USB, RAID, Storage Space
+  protocol: HealthProtocol;
+  status: HealthStatus;
+  temperatureC: number | null;
+  temperatureMaxC: number | null;
+  lifePercent: number | null;
+  powerOnHours: number | null;
+  powerCycles: number | null;
+  unsafeShutdowns: number | null;
+  mediaErrors: number | null;
+  errorLogEntries: number | null;
+  dataReadBytes: number | null;
+  dataWrittenBytes: number | null;
+  availableSpare: number | null;
+  spareThreshold: number | null;
+  percentageUsed: number | null;
+  criticalWarning: number | null;
+  attributes: SmartAttribute[];
+  note: string | null;
+}
+
+interface DiskHealthReport {
+  volume: string;
+  disks: DiskHealth[];
+  note: string | null;
+}
+
 interface Settings {
   threads: number;         // 0 = auto (half the logical CPUs)
   gentle: boolean;
@@ -287,7 +334,8 @@ interface AiTestResult {
 | `start_scan` | `{ path }` | `ScanStatus` |
 | `get_scan_status` | — | `ScanStatus` |
 | `cancel_scan` | — | `void` |
-| `get_overview` | — | `Overview \| null` |
+| `get_overview` | - | `Overview \| null` |
+| `get_disk_health` | - | `DiskHealthReport \| null` |
 | `get_largest_files` | `{ limit, category?, query? }` | `FileItem[]` |
 | `get_groups` | `{ kind? }` | `GroupItem[]` |
 | `get_cleanup` | - | `CleanupSuggestion[]` |
