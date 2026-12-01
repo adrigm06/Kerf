@@ -6,6 +6,7 @@ pub mod actions;
 #[cfg(windows)]
 pub mod apps;
 pub mod category;
+pub mod changes;
 pub mod cleanup;
 pub mod disk_health;
 #[cfg(windows)]

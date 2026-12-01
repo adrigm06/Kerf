@@ -33,11 +33,40 @@ pub fn snapshot_path(root: &str) -> PathBuf {
         .join(format!("{safe}-{hash:016x}.bin"))
 }
 
-/// Save a tree to its stable path.
+/// Stable path for the snapshot taken before the last scan.
+pub fn previous_path(root: &str) -> PathBuf {
+    snapshot_path(root).with_extension("prev.bin")
+}
+
+/// Save a tree to its stable path, keeping the previous scan for comparison.
 pub fn save(tree: &Tree) -> Result<PathBuf, String> {
     let path = snapshot_path(tree.root_path());
-    save_to(tree, &path)?;
+    save_rotating(tree, &path)?;
     Ok(path)
+}
+
+/// Save to an explicit path, rotating the existing file into `<name>.prev.bin`.
+pub fn save_rotating(tree: &Tree, path: &Path) -> Result<(), String> {
+    let next = path.with_extension("next.bin");
+    save_to(tree, &next)?;
+
+    if path.exists() {
+        let previous = path.with_extension("prev.bin");
+        let temp = path.with_extension("prev.tmp");
+        let rotated = std::fs::copy(path, &temp)
+            .and_then(|_| {
+                let _ = std::fs::remove_file(&previous);
+                std::fs::rename(&temp, &previous)
+            })
+            .is_ok();
+        if !rotated {
+            // Never leave a half-written previous snapshot behind.
+            let _ = std::fs::remove_file(&previous);
+            let _ = std::fs::remove_file(&temp);
+        }
+    }
+
+    std::fs::rename(&next, path).map_err(|e| e.to_string())
 }
 
 /// Save a tree to an explicit path.
@@ -85,10 +114,26 @@ pub fn load_for(root: &str) -> Option<Tree> {
     }
 }
 
+/// Load the snapshot taken before the last scan, if it exists and is valid.
+pub fn load_previous(root: &str) -> Option<Tree> {
+    let path = previous_path(root);
+    if !path.exists() {
+        return None;
+    }
+    match load_from(&path) {
+        Ok(tree) => Some(tree),
+        Err(_) => {
+            let _ = std::fs::remove_file(&path);
+            None
+        }
+    }
+}
+
 /// Remove the snapshot for a root (used when a write fails).
 pub fn invalidate(root: &str) {
-    let path = snapshot_path(root);
-    let _ = std::fs::remove_file(path);
+    let _ = std::fs::remove_file(snapshot_path(root));
+    let _ = std::fs::remove_file(previous_path(root));
+    let _ = std::fs::remove_file(snapshot_path(root).with_extension("next.bin"));
 }
 
 #[cfg(test)]
@@ -125,5 +170,38 @@ mod tests {
         assert_eq!(loaded.total_files(), 1);
         assert_eq!(loaded.root_path(), "C:\\root");
         assert_eq!(loaded.node(loaded.root()).unwrap().children.len(), 1);
+    }
+
+    #[test]
+    fn saving_twice_keeps_the_previous_tree() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("snapshot.bin");
+        save_rotating(&tree(), &path).unwrap();
+        assert!(!dir.path().join("snapshot.prev.bin").exists());
+
+        let mut second = Tree::new("root", "C:\\root");
+        let a = second.push_dir(0, "a", "C:\\root\\a", None).unwrap();
+        second
+            .push_file(a, "file.bin", 1234, None, Category::Other)
+            .unwrap();
+        second
+            .push_file(a, "second.bin", 10, None, Category::Other)
+            .unwrap();
+        second.finalize();
+        assert_eq!(second.total_bytes(), 1244);
+
+        save_rotating(&second, &path).unwrap();
+        let previous = load_from(&dir.path().join("snapshot.prev.bin")).unwrap();
+        assert_eq!(previous.total_bytes(), 1234);
+        let current = load_from(&path).unwrap();
+        assert_eq!(current.total_bytes(), 1244);
+    }
+
+    #[test]
+    fn previous_path_is_stable() {
+        let a = previous_path("C:\\Users\\Adri");
+        let b = previous_path("c:\\users\\adri");
+        assert_eq!(a, b);
+        assert!(a.to_string_lossy().ends_with(".prev.bin"));
     }
 }
