@@ -143,11 +143,11 @@ export function groupIcon(_kind: GroupKind, size = 16): string {
 
 /** 22px treemap mark — four category-coloured rectangles. */
 export function logoMark(size = 22): string {
-  return `<svg class="logo-mark-svg" width="${size}" height="${size}" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-    <rect x="1" y="1" width="9" height="7" rx="1.8" fill="#4ADE80"/>
-    <rect x="12" y="1" width="9" height="12" rx="1.8" fill="#F59E0B"/>
-    <rect x="1" y="10" width="9" height="11" rx="1.8" fill="#D96BF0"/>
-    <rect x="12" y="15" width="9" height="6" rx="1.8" fill="#60A5FA"/>
+  return `<svg class="logo-mark-svg" width="${size}" height="${size}" viewBox="5 5 22 22" fill="none" aria-hidden="true">
+    <rect x="6" y="6" width="11" height="8" rx="2" fill="#4ADE80"/>
+    <rect x="19" y="6" width="7" height="13" rx="2" fill="#F59E0B"/>
+    <rect x="6" y="16" width="7" height="10" rx="2" fill="#D96BF0"/>
+    <rect x="15" y="16" width="11" height="10" rx="2" fill="#60A5FA"/>
   </svg>`;
 }
 
