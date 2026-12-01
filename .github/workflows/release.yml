@@ -1,0 +1,87 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish
+    runs-on: windows-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Require release notes
+        shell: pwsh
+        run: |
+          $notes = "docs/releases/${{ github.ref_name }}.md"
+          if (-not (Test-Path $notes)) {
+            throw "Missing release notes: $notes"
+          }
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Build portable executable
+        run: npx tauri build --no-bundle
+
+      - name: Package and checksum
+        id: package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force release-assets | Out-Null
+          Copy-Item target/release/kerf.exe release-assets/Kerf.exe
+          $hash = (Get-FileHash release-assets/Kerf.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  Kerf.exe" | Set-Content release-assets/Kerf.exe.sha256 -Encoding ascii
+          $size = (Get-Item release-assets/Kerf.exe).Length
+          Write-Host "SHA-256: $hash ($size bytes)"
+          "hash=$hash" >> $env:GITHUB_OUTPUT
+
+      - name: Create or update the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $notes = "docs/releases/$tag.md"
+          gh release view $tag --json tagName 2>$null | Out-Null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $tag --title "Kerf $tag" --notes-file $notes --verify-tag
+          }
+          gh release upload $tag release-assets/Kerf.exe release-assets/Kerf.exe.sha256 --clobber
+
+      - name: Verify the uploaded checksum
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "${{ github.ref_name }}"
+          New-Item -ItemType Directory -Force verify | Out-Null
+          gh release download $tag --pattern Kerf.exe --dir verify --clobber
+          $actual = (Get-FileHash verify/Kerf.exe -Algorithm SHA256).Hash.ToLower()
+          $expected = "${{ steps.package.outputs.hash }}"
+          if ($actual -ne $expected) {
+            throw "Checksum mismatch: uploaded $actual, expected $expected"
+          }
+          Write-Host "Uploaded checksum matches: $actual"
