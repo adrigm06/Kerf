@@ -87,6 +87,19 @@ function row(item: CleanupSuggestion): string {
   </div>`;
 }
 
+function duplicatesCard(): string {
+  return `<section class="dup-cta">
+    <span class="dup-cta-icon">${icon('copy', { size: 18 })}</span>
+    <div class="dup-cta-copy">
+      <h2>${escapeHtml(t('Duplicate files'))}</h2>
+      <p>${escapeHtml(t('Find identical copies of the same file. Kerf reads only files that share a size, so most of the disk is untouched.'))}</p>
+    </div>
+    <button type="button" class="btn btn-secondary" data-action="open-duplicates">
+      ${icon('search', { size: 14 })}<span>${escapeHtml(t('Find duplicates'))}</span>
+    </button>
+  </section>`;
+}
+
 export function renderCleanup(): string {
   const items = filtered();
   const lowRisk = state.cleanup.filter((item) => item.risk === 'low');
@@ -101,6 +114,8 @@ export function renderCleanup(): string {
         ${icon('shield-check', { size: 14 })}<span>${escapeHtml(t('Select all low risk'))}</span>
       </button>
     </div>
+
+    ${duplicatesCard()}
 
     ${state.cleanup.length > 0 ? summaryCards() : ''}
 

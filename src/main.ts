@@ -7,6 +7,7 @@ import './styles/cleanup.css';
 import './styles/apps.css';
 import './styles/health.css';
 import './styles/changes.css';
+import './styles/duplicates.css';
 import './styles/map.css';
 import './styles/settings.css';
 import './styles/ai.css';
@@ -52,7 +53,9 @@ import { openConfirmModal, openDeleteModal, openUninstallModal } from './ui/moda
 import { openHealthModal } from './ui/health-modal';
 import { openChangesModal } from './ui/changes-modal';
 import { openDriveModal } from './ui/drive-modal';
+import { openDuplicatesModal } from './ui/duplicates-modal';
 import { installDropZone } from './ui/drop-zone';
+import { installScanRequests } from './ui/scan-requests';
 import { openProviderModal } from './ui/provider-modal';
 import { showToast } from './ui/toast';
 import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
@@ -1109,6 +1112,33 @@ async function removeCustomGroupFlow(path: string): Promise<void> {
 /* Deletion                                                            */
 /* ------------------------------------------------------------------ */
 
+async function toggleShellIntegration(): Promise<void> {
+  if (state.demo || state.contextMenuBusy) return;
+  const enabled = state.contextMenu?.state === 'enabled';
+  state.contextMenuBusy = true;
+  renderCurrentView();
+  try {
+    state.contextMenu = await api.setContextMenu(!enabled);
+    showToast({
+      title: t(enabled ? 'Explorer integration disabled' : 'Explorer integration enabled'),
+      message: t(
+        enabled
+          ? 'The context menu entry was removed from your user account.'
+          : 'Right-click a folder or drive to analyze it with Kerf.',
+      ),
+    });
+  } catch (error) {
+    showToast({
+      kind: 'error',
+      title: t('Could not update the Explorer integration'),
+      message: api.errorMessage(error),
+    });
+  } finally {
+    state.contextMenuBusy = false;
+    renderCurrentView();
+  }
+}
+
 async function refreshAfterMutation(): Promise<void> {
   state.filesLoaded = false;
   state.files = [];
@@ -1787,6 +1817,14 @@ function handleAction(action: string, element: HTMLElement): void {
       openDriveModal((path) => void startScanFlow(path));
       break;
     }
+    case 'toggle-shell': {
+      void toggleShellIntegration();
+      break;
+    }
+    case 'open-duplicates': {
+      openDuplicatesModal({ onDelete: () => requestDeleteSelection() });
+      break;
+    }
     case 'reload-health': {
       state.diskHealth = null;
       state.diskHealthLoaded = false;
@@ -2217,14 +2255,16 @@ async function init(): Promise<void> {
 
   try {
     if (wantsDemo && demoEnvironment) api.seedDemoData();
-    const [drives, settings, ai] = await Promise.all([
+    const [drives, settings, ai, contextMenu] = await Promise.all([
       api.listDrives(),
       api.getSettings(),
       api.getAiConfig().catch(() => null),
+      api.getContextMenuStatus().catch(() => null),
     ]);
     state.drives = drives;
     state.settings = settings;
     state.ai = ai;
+    state.contextMenu = contextMenu;
     const language = settings.language === 'en' ? 'en' : 'es';
     if (getLanguage() !== language) {
       setLanguage(language);
@@ -2259,6 +2299,22 @@ async function init(): Promise<void> {
     });
   }
   void installDropZone((path) => void startScanFlow(path));
+  void installScanRequests((path) => {
+    if (state.scanning) {
+      showToast({
+        title: t('A scan is already running'),
+        message: t('Wait for it to finish or cancel it before starting another one.'),
+      });
+      return;
+    }
+    void startScanFlow(path);
+  });
+  void api
+    .takeStartupScan()
+    .then((path) => {
+      if (path && !state.scanning) void startScanFlow(path);
+    })
+    .catch(() => null);
 }
 
 void init();

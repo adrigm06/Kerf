@@ -272,6 +272,38 @@ function aiCard(): string {
   </section>`;
 }
 
+function explorerCard(): string {
+  if (state.demo) return '';
+  const status = state.contextMenu;
+  const enabled = status?.state === 'enabled';
+  const stale = status?.state === 'stale';
+  const description =
+    status === null
+      ? t('Checking the current registration…')
+      : enabled
+        ? t('Registered for {exe}.', { exe: status.exe ?? '' })
+        : stale
+          ? t('The registered path no longer matches this executable. Toggle it to repair it.')
+          : t('Not registered. It only writes to your user account.');
+  return `<section class="settings-card" aria-labelledby="explorer-title">
+    <div class="settings-card-head">
+      <span class="settings-card-icon">${icon('folder-open', { size: 16 })}</span>
+      <div>
+        <h2 class="settings-card-title" id="explorer-title">${escapeHtml(t('Explorer integration'))}</h2>
+        <p class="settings-card-sub">${escapeHtml(t('Right-click a folder or a drive to analyze it with Kerf.'))}</p>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-copy">
+        <div class="setting-title">${escapeHtml(t('Add "Analyze with Kerf"'))}</div>
+        <div class="setting-desc">${escapeHtml(description)}</div>
+      </div>
+      <button type="button" class="switch${enabled ? ' is-on' : ''}" role="switch" aria-checked="${enabled}" aria-label="${escapeHtml(t('Explorer integration'))}" data-action="toggle-shell" ${state.contextMenuBusy || status === null ? 'disabled' : ''}><span class="switch-knob"></span></button>
+    </div>
+    <p class="setting-desc setting-footnote">${escapeHtml(t('No administrator rights: the entry lives in your user account and the current executable path is used.'))}</p>
+  </section>`;
+}
+
 export function renderSettings(): string {
   const cfg = state.settings;
   const auto = cfg.threads === 0;
@@ -350,6 +382,8 @@ export function renderSettings(): string {
               ${switchMarkup('dedupeHardlinks', t('Deduplicate hard links'))}
             </div>
           </section>
+
+          ${explorerCard()}
 
           <section class="settings-card" aria-labelledby="custom-groups-title">
             <div class="settings-card-head">
