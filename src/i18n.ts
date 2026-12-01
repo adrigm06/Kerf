@@ -886,6 +886,12 @@ const ES: Record<string, string> = {
   'Pick another drive or folder. The current snapshot stays until the new scan finishes.':
     'Elige otro disco o carpeta. El análisis actual se mantiene hasta que termine el nuevo.',
   'No drives found.': 'No se encontraron discos.',
+  'Drop a folder to scan it': 'Suelta una carpeta para analizarla',
+  'Release to start a new scan. Nothing leaves this device.':
+    'Al soltarla empieza un análisis nuevo. Nada sale de este equipo.',
+  'A scan is already running': 'Ya hay un análisis en curso',
+  'Wait for it to finish or cancel it before starting another one.':
+    'Espera a que termine o cancélalo antes de empezar otro.',
 };
 
 let language: Language = 'es';

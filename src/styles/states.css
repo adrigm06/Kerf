@@ -374,3 +374,50 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ---- drag and drop ---- */
+
+.drop-zone {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  background: rgba(8, 9, 11, 0.74);
+  backdrop-filter: blur(6px);
+}
+
+.drop-zone.is-visible {
+  display: flex;
+}
+
+.drop-zone-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  max-width: 520px;
+  padding: 46px 56px;
+  border: 2px dashed rgba(201, 247, 111, 0.55);
+  border-radius: 20px;
+  background: rgba(14, 16, 20, 0.92);
+  text-align: center;
+}
+
+.drop-zone-icon {
+  display: flex;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.drop-zone-card strong {
+  font-size: 18px;
+  font-weight: 620;
+}
+
+.drop-zone-card span {
+  font-size: 13px;
+  color: var(--text-2);
+}

@@ -52,6 +52,7 @@ import { openConfirmModal, openDeleteModal, openUninstallModal } from './ui/moda
 import { openHealthModal } from './ui/health-modal';
 import { openChangesModal } from './ui/changes-modal';
 import { openDriveModal } from './ui/drive-modal';
+import { installDropZone } from './ui/drop-zone';
 import { openProviderModal } from './ui/provider-modal';
 import { showToast } from './ui/toast';
 import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
@@ -2257,6 +2258,7 @@ async function init(): Promise<void> {
       message: api.errorMessage(error),
     });
   }
+  void installDropZone((path) => void startScanFlow(path));
 }
 
 void init();
