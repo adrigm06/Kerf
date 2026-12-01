@@ -62,7 +62,7 @@ preinstalled on current Windows 10/11).
 cargo test -p kerf-core
 ```
 
-**100 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
+**111 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
 reconstruction, deletion/root protection, protected paths, dry-run, permanent file/dir
 delete, read-only clearing, junction safety, cleanup suggestions (fixed paths, old
 installers, stale node_modules, age filters), installed-app install-date formatting and
@@ -70,7 +70,10 @@ registry reads, the local file-risk engine (24 tests), Steam detection and ACF d
 groups, user category/group/protected rules, allocated cluster rounding, hard-link
 deduplication, nested group collapsing, project markers, empty-group cleanup, squarified
 treemap containment/area/overlap/determinism/tile cap/group collapsing, VDF parsing,
-snapshot roundtrip/path stability, Win32 enumeration and formatting/SVG escaping.
+snapshot roundtrip/path stability and previous-snapshot rotation, scan changes
+(added/removed/growth, root and measure mismatches, drill-down, bounded lists), duplicate
+detection (size buckets, identical and different content, hard links, minimum size,
+cancellation), Win32 enumeration and formatting/SVG escaping.
 
 Raw: [verification/core-tests.txt](verification/core-tests.txt)
 
@@ -80,13 +83,14 @@ Raw: [verification/core-tests.txt](verification/core-tests.txt)
 cargo test -p kerf --lib
 ```
 
-**44 passed, 0 failed.** Covers the deletion planner (root protection, descendant
+**48 passed, 0 failed.** Covers the deletion planner (root protection, descendant
 deduplication, outside-root rejection, unknown/deleted ids), the permanent-delete
 confirmation ticket (single use, selection-bound, expiry, exact phrase), DTO wire format
 (`camelCase`, category strings, group roots), drive enumeration, a real
 Recycle Bin round-trip, AI config migration and provider sanitization, URL validation,
 answer parsing and the local safety clamp, key hints, model-list parsing, endpoint
-selection, and a real local OpenAI-compatible HTTP round-trip.
+selection, a real local OpenAI-compatible HTTP round-trip, and the Explorer integration
+(command-line quoting, `--scan` parsing, registry command parsing).
 
 Raw: [verification/backend-tests.txt](verification/backend-tests.txt)
 
@@ -404,3 +408,27 @@ collapses each project into a single labeled tile.
 - Permanent delete is irreversible; use the dry-run switch to preview a batch first.
 - AI answers are metadata-only guesses, advisory and can be wrong; no streaming, history,
   tool calling or bundled model. Local models need a separate Ollama/LM Studio server.
+
+## 11. Changes, duplicates and Explorer integration
+
+Automated coverage lives in changes::tests (4), dedup::tests (5) and
+shell_integration::tests (4). Manual checks on a disposable folder:
+
+- **Changes** - run two scans with a file added, one removed and one grown between them.
+  Overview shows the net delta and the three folders that moved; the modal lists the
+  categories and the largest files, and clicking a folder drills into its children. A
+  second scan with the same tree shows   B and no folder chips.
+- **Duplicates** - copy two files with the same content into the folder, scan, then run
+  the finder from Cleanup. The group lists both paths, "Keep the oldest" selects the newer
+  copy, and the footer total matches that file size. Deleting goes through the normal
+  confirmation and the Recycle Bin; a hard link and the same size with different content
+  must not appear.
+- **Explorer integration** - Settings -> Explorer integration, enable it, right-click a
+  folder and a drive. The command opens the folder in the running instance (startup scan
+  when closed). Move the executable and reopen Settings: the status becomes stale and
+  toggling the switch repairs the path. Disabling removes both HKCU keys.
+- **Drag and drop** - drag a folder onto the window; the overlay appears on enter and the
+  scan starts on drop. Dropping while a scan runs shows the "already running" toast.
+
+CI runs the same formatting, Clippy, test and frontend build checks; see
+.github/workflows/ci.yml.

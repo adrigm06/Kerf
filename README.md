@@ -10,7 +10,7 @@
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2021-DEA584?logo=rust&logoColor=white">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-144%20passing-3FB950">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-159%20passing-3FB950">
   <img alt="Binary size" src="https://img.shields.io/badge/binary-8.85%20MB-58A6FF">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-3FB950">
 </p>
@@ -71,6 +71,7 @@ have: **what is this, can I delete it, and how much would I get back?**
 | **Full recursive map** | Squarified treemap of any folder with zoom, breadcrumbs, hover details, category dimming and group collapsing. |
 | **Largest files** | Searchable, filterable and sortable; reveal in Explorer or open. |
 | **Folders view** | Detected games and projects, plus custom groups. |
+| **Scan changes** | The previous snapshot is kept next to the current one: Overview shows what grew, what shrank and what disappeared since last time. |
 | **Instant reopen** | Every scan is saved as a compressed snapshot; the last one is restored on startup without touching the disk. |
 
 ### Understand
@@ -88,6 +89,7 @@ have: **what is this, can I delete it, and how much would I get back?**
 | | |
 | --- | --- |
 | **Multi-select cleanup** | Checkbox or Ctrl selection, live freed-space total, overlapping selections deduplicated. |
+| **Duplicate finder** | Size buckets, a head/tail hash and BLAKE3. Hard links are collapsed, the oldest copy is kept by choice, and deletion uses the normal Recycle Bin flow. |
 | **Cleanup suggestions** | Temp folders, shader caches, browser caches, old installers and stale development caches, each with a risk level and manual selection. |
 | **Safe actions** | Protected paths, dry-run mode and an append-only actions log. |
 | **Optional AI assistant** | Off by default. Pick OpenCode, an OpenAI-compatible provider, the OpenAI Responses API or a local Ollama/LM Studio server to explain an item or assess removal, using file metadata only. |
@@ -97,7 +99,8 @@ have: **what is this, can I delete it, and how much would I get back?**
 **Spanish and English** — Spanish by default, with an immediate language switch in Settings
 that persists across launches. **Fast and quiet** — `FindFirstFileExW` enumeration, parallel
 workers at below-normal priority, cancellable, no idle CPU, compact IPC payloads and a
-12k-tile cap.
+12k-tile cap. **Change drive at any time** from the Overview card, drop a folder on the
+window, or enable the optional "Analyze with Kerf" entry in the Explorer context menu.
 
 ## Screenshots
 
@@ -108,6 +111,10 @@ workers at below-normal priority, cancellable, no idle CPU, compact IPC payloads
 | Cleanup | Apps |
 | --- | --- |
 | ![Cleanup suggestions](docs/screenshots/demo-cleanup.png) | ![Installed apps](docs/screenshots/demo-apps.png) |
+
+| Scan changes | Duplicate finder |
+| --- | --- |
+| ![Scan changes](docs/screenshots/demo-changes.png) | ![Duplicate finder](docs/screenshots/demo-duplicates.png) |
 
 | Settings | Disk health |
 | --- | --- |
@@ -163,6 +170,8 @@ Get-Content .\Kerf.exe.sha256
    would be freed.
 5. **Move to Recycle Bin** after confirmation. Successful items disappear and totals update
    immediately; failures are reported per item.
+6. To analyze something else, use **Change drive** in the Overview card, drag a folder onto
+   the window, or right-click a folder in Explorer when the integration is enabled.
 
 ### Keyboard
 
@@ -293,10 +302,10 @@ npm run build
 .\scripts\e2e.ps1 -Release
 ```
 
-**144 tests pass** (100 core + 44 backend), covering classification, aggregation, rules,
-grouping, snapshots, the deletion planner, protection rules and the local risk engine. The
-release executable is also driven end-to-end through WebView2 DevTools. Evidence:
-[docs/VERIFICATION.md](docs/VERIFICATION.md).
+**159 tests pass** (111 core + 48 backend), covering classification, aggregation, rules,
+grouping, snapshots, scan changes, duplicate detection, the deletion planner, protection
+rules and the local risk engine. The release executable is also driven end-to-end through
+WebView2 DevTools. Evidence: [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ### Continuous integration
 

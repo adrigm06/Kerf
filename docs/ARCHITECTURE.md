@@ -420,3 +420,30 @@ advisory; it never deletes anything and cannot bypass the Recycle Bin flow. See
 - Recycle Bin availability depends on the volume; network/removable volumes may reject it.
 - The tree is held in memory; multi-million-entry scans use more RAM.
 - The SVG export uses a single label line per container (no text wrapping).
+
+## 18. Scan changes
+
+Every successful scan rotates the previous snapshot to <name>.prev.bin before writing the
+new one, so a canceled scan never loses the comparison point. changes::diff walks both
+trees matching children by lowercased name, reports added and removed subtrees, sums file
+growth, and exposes the largest folders and file changes. The net figure comes from the tree
+totals (hard links already deduplicated); per-entry deltas are path-based. Comparing a
+logical scan with an allocated one, or two different roots, is refused with a reason.
+
+## 19. Duplicate detection
+
+Candidates come from the finished scan, are grouped by size, and only buckets with more than
+one file are read. Windows file identity (GetFileInformationByHandle) removes hard-link
+aliases first; then a head/tail BLAKE3 hash filters the rest and a full BLAKE3 hash confirms
+the groups. Hashing runs on a small Rayon pool, checks cancellation between chunks, and never
+deletes anything: the UI only fills the normal selection and the deletion planner still
+applies protection, the Recycle Bin default and the permanent-delete ticket. Any new scan or
+deletion cancels and drops the current duplicate job.
+
+## 20. Explorer integration
+
+The optional context menu lives in HKCU\Software\Classes\{Directory,Drive}\shell\Kerf and
+points at the current executable with --scan "%1". The registry is the only source of
+truth; the status is enabled, disabled or stale when the path no longer matches. A
+second launch forwards the path to the running instance with the single-instance plugin and
+the scan-request event, so snapshots and settings are never written by two processes.
