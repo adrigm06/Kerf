@@ -6,6 +6,7 @@ import './styles/folders.css';
 import './styles/cleanup.css';
 import './styles/apps.css';
 import './styles/health.css';
+import './styles/changes.css';
 import './styles/map.css';
 import './styles/settings.css';
 import './styles/ai.css';
@@ -49,6 +50,7 @@ import { getLanguage, setLanguage, t } from './i18n';
 import { failAiModal, openAiModal, resolveAiModal } from './ui/ai-modal';
 import { openConfirmModal, openDeleteModal, openUninstallModal } from './ui/modal';
 import { openHealthModal } from './ui/health-modal';
+import { openChangesModal } from './ui/changes-modal';
 import { openProviderModal } from './ui/provider-modal';
 import { showToast } from './ui/toast';
 import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
@@ -1120,12 +1122,14 @@ async function refreshAfterMutation(): Promise<void> {
   state.diskHealthLoading = false;
   state.diskHealthError = null;
   diskHealthSeq += 1;
-  const [overview, groups, drives] = await Promise.all([
+  const [overview, groups, drives, changes] = await Promise.all([
     api.getOverview(),
     api.getGroups(),
     api.listDrives(),
+    api.getChanges().catch(() => null),
   ]);
   state.overview = overview;
+  state.changes = changes;
   state.groups = groups;
   state.drives = drives;
   if (overview) {
@@ -1367,12 +1371,14 @@ async function finishScanFlow(status: ScanStatus): Promise<void> {
   closeScanOverlay();
   updateChrome();
   try {
-    const [overview, groups, drives] = await Promise.all([
+    const [overview, groups, drives, changes] = await Promise.all([
       api.getOverview(),
       api.getGroups(),
       api.listDrives(),
+      api.getChanges().catch(() => null),
     ]);
     state.overview = overview;
+    state.changes = changes;
     state.groups = groups;
     state.drives = drives;
     state.files = [];
@@ -1769,6 +1775,10 @@ function handleAction(action: string, element: HTMLElement): void {
     }
     case 'open-health': {
       openHealthModal();
+      break;
+    }
+    case 'open-changes': {
+      openChangesModal();
       break;
     }
     case 'reload-health': {
@@ -2218,6 +2228,7 @@ async function init(): Promise<void> {
 
     const overview = await api.getOverview();
     state.overview = overview;
+    state.changes = overview ? await api.getChanges().catch(() => null) : null;
     if (overview) {
       state.groups = await api.getGroups();
       selection.setRoot(overview.summary.root);

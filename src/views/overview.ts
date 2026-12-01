@@ -8,7 +8,7 @@ import {
   relativeTime,
 } from '../format';
 import { categoryIcon, icon } from '../icons';
-import { t } from '../i18n';
+import { locale, t } from '../i18n';
 import { selection } from '../store';
 import { state } from '../state';
 import type { Category, FileItem, GroupItem, Overview, OverviewCategory } from '../types';
@@ -153,6 +153,49 @@ function diskCard(overview: Overview): string {
   </div>`;
 }
 
+function signedSize(bytes: number): string {
+  if (bytes === 0) return '0 B';
+  return `${bytes > 0 ? '+' : '−'}${formatBytes(Math.abs(bytes))}`;
+}
+
+function changesBand(): string {
+  const report = state.changes;
+  const changes = report?.changes;
+  if (!report?.available || !changes) return '';
+  const date = report.previousScannedAt
+    ? new Date(report.previousScannedAt).toLocaleDateString(locale(), {
+        day: 'numeric',
+        month: 'short',
+      })
+    : '';
+  const growing = changes.netBytes > 0;
+  const same = changes.netBytes === 0;
+  const chips = changes.topDirs
+    .filter((entry) => entry.delta !== 0)
+    .slice(0, 3)
+    .map(
+      (entry) => `<span class="changes-chip ${entry.delta > 0 ? 'is-up' : 'is-down'}">
+        <span class="changes-chip-name">${escapeHtml(entry.name)}</span>
+        <span class="changes-chip-delta">${signedSize(entry.delta)}</span>
+      </span>`,
+    )
+    .join('');
+  return `<section class="changes-band" aria-labelledby="changes-band-title">
+    <div class="changes-copy">
+      <div class="changes-label" id="changes-band-title">${escapeHtml(t('Since the last scan'))}</div>
+      <div class="changes-net ${same ? '' : growing ? 'is-up' : 'is-down'}">
+        <strong>${signedSize(changes.netBytes)}</strong>
+        <span>${escapeHtml(t(same ? 'no change' : growing ? 'more than last time' : 'less than last time'))}</span>
+      </div>
+      <div class="changes-date">${escapeHtml(t('Compared with {date}', { date }))}</div>
+    </div>
+    ${chips ? `<div class="changes-chips">${chips}</div>` : '<div class="changes-chips"></div>'}
+    <button type="button" class="text-link" data-action="open-changes">
+      <span>${escapeHtml(t('See what changed'))}</span>${icon('arrow-right', { size: 13 })}
+    </button>
+  </section>`;
+}
+
 export function renderOverview(overview: Overview): string {
   const summary = overview.summary;
   const total = overview.categories.reduce((sum, category) => sum + category.bytes, 0);
@@ -197,6 +240,8 @@ export function renderOverview(overview: Overview): string {
         <button type="button" class="legend-clear" data-action="clear-category" ${state.overviewFilter ? '' : 'hidden'}>${icon('x', { size: 12 })}<span>${escapeHtml(t('Clear filter'))}</span></button>
       </div>
     </div>
+
+    ${changesBand()}
 
     <div class="overview-grid">
       <div class="overview-left">

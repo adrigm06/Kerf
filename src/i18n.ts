@@ -860,6 +860,25 @@ const ES: Record<string, string> = {
     'Modelos locales servidos por LM Studio. Sin clave API y sin que los metadatos salgan del equipo.',
   'Any endpoint that implements GET /models and POST /chat/completions. Enter the base URL including /v1 if the provider needs it.':
     'Cualquier endpoint que implemente GET /models y POST /chat/completions. Incluye /v1 en la URL base si el proveedor lo necesita.',
+  'Since the last scan': 'Desde el último análisis',
+  'more than last time': 'más que la última vez',
+  'less than last time': 'menos que la última vez',
+  'no change': 'sin cambios',
+  'Compared with {date}': 'Comparado con el {date}',
+  'See what changed': 'Ver qué cambió',
+  'What changed': 'Qué ha cambiado',
+  'Added': 'Añadido',
+  'Removed': 'Eliminado',
+  'Net change': 'Cambio neto',
+  'Files changed': 'Archivos cambiados',
+  'Every folder': 'Todas las carpetas',
+  'No folder changed more than 1 MB.': 'Ninguna carpeta cambió más de 1 MB.',
+  'Largest file changes': 'Mayores cambios en archivos',
+  'No file changed more than 1 MB.': 'Ningún archivo cambió más de 1 MB.',
+  'Nothing changed in this folder.': 'No cambió nada en esta carpeta.',
+  'Loading…': 'Cargando…',
+  'Sizes are compared with the previous scan of the same folder. Removed items cannot be opened.':
+    'Los tamaños se comparan con el análisis anterior de la misma carpeta. Los elementos eliminados no se pueden abrir.',
 };
 
 let language: Language = 'es';

@@ -9,6 +9,8 @@ import type {
   AiProviderInput,
   AiTestResult,
   Category,
+  ChangeEntry,
+  ChangeReport,
   CleanupSuggestion,
   DeleteMode,
   DeleteResult,
@@ -114,6 +116,16 @@ export async function cancelScan(): Promise<void> {
 export async function getOverview(): Promise<Overview | null> {
   if (isDemoMode()) return mock.getOverview();
   return invokeCommand<Overview | null>('get_overview');
+}
+
+export async function getChanges(): Promise<ChangeReport> {
+  if (isDemoMode()) return mock.getChanges();
+  return invokeCommand<ChangeReport>('get_changes');
+}
+
+export async function getChangesAt(node: number): Promise<ChangeEntry[]> {
+  if (isDemoMode()) return mock.getChangesAt(node);
+  return invokeCommand<ChangeEntry[]>('get_changes_at', { node });
 }
 
 export async function getLargestFiles(options: {

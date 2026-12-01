@@ -17,6 +17,8 @@ import type {
   AiTestResult,
   AiVerdict,
   Category,
+  ChangeEntry,
+  ChangeReport,
   CleanupSuggestion,
   DiskHealthReport,
   AppItem,
@@ -1444,6 +1446,111 @@ export async function getOverview(): Promise<Overview | null> {
   const ds = ensureDatasetIfSeeded();
   if (!ds) return null;
   return buildOverview(ds);
+}
+
+export async function getChanges(): Promise<ChangeReport> {
+  const ds = ensureDatasetIfSeeded();
+  if (!ds) {
+    return {
+      available: false,
+      reason: 'no_scan',
+      previousScannedAt: null,
+      currentScannedAt: 0,
+      changes: null,
+    };
+  }
+  const now = Date.now();
+  const dirs = ds.groups
+    .map((group) => ds.nodes.get(group.id))
+    .filter((node): node is MockNode => !!node)
+    .slice(0, 3);
+  const dirDeltas = [4_200_000_000, -1_800_000_000, 760_000_000];
+  const topDirs: ChangeEntry[] = dirs.map((node, index) => {
+    const delta = dirDeltas[index] ?? 0;
+    return {
+      name: node.name,
+      path: node.path,
+      isDir: true,
+      delta,
+      kind: delta >= 0 ? 'grew' : 'shrunk',
+      node: node.id,
+      fileCount: 0,
+    };
+  });
+  const leaves = collectLeaves(ds, ds.rootId)
+    .sort((a, b) => b.size - a.size)
+    .slice(0, 3);
+  const fileDeltas = [1_250_000_000, -640_000_000, 310_000_000];
+  const topFiles: ChangeEntry[] = leaves.map((node, index) => {
+    const delta = fileDeltas[index] ?? 0;
+    return {
+      name: node.name,
+      path: node.path,
+      isDir: false,
+      delta,
+      kind: delta >= 0 ? 'grew' : 'shrunk',
+      node: node.id,
+      fileCount: 1,
+    };
+  });
+  const positive = [...topDirs, ...topFiles]
+    .filter((entry) => entry.delta > 0)
+    .reduce((sum, entry) => sum + entry.delta, 0);
+  const negative = [...topDirs, ...topFiles]
+    .filter((entry) => entry.delta < 0)
+    .reduce((sum, entry) => sum + Math.abs(entry.delta), 0);
+  const categories = computeCategories(ds)
+    .slice(0, 4)
+    .map((category, index) => ({
+      category: category.category,
+      delta: [2_800_000_000, -1_400_000_000, 4_200_000_000, -320_000_000][index] ?? 0,
+    }))
+    .filter((entry) => entry.delta !== 0);
+
+  return {
+    available: true,
+    reason: null,
+    previousScannedAt: now - 6 * 24 * 60 * 60 * 1000,
+    currentScannedAt: now,
+    changes: {
+      addedBytes: positive,
+      removedBytes: negative,
+      netBytes: positive - negative,
+      addedFiles: 124,
+      removedFiles: 48,
+      changedFiles: 312,
+      oldTotalBytes: (ds.nodes.get(ds.rootId)?.size ?? 0) - (positive - negative),
+      newTotalBytes: ds.nodes.get(ds.rootId)?.size ?? 0,
+      oldFiles: SCAN_FILES + 48,
+      newFiles: SCAN_FILES - 124,
+      categories,
+      topDirs,
+      topFiles,
+      truncated: false,
+    },
+  };
+}
+
+export async function getChangesAt(node: number): Promise<ChangeEntry[]> {
+  const ds = ensureDatasetIfSeeded();
+  const current = ds?.nodes.get(node);
+  if (!ds || !current || current.kind !== 'dir') return [];
+  return current.children
+    .map((childId) => ds.nodes.get(childId))
+    .filter((child): child is MockNode => !!child)
+    .slice(0, 8)
+    .map((child, index) => {
+      const delta = Math.round(child.size * (index % 2 === 0 ? 0.05 : -0.03));
+      return {
+        name: child.name,
+        path: child.path,
+        isDir: child.kind === 'dir',
+        delta,
+        kind: delta >= 0 ? 'grew' : 'shrunk',
+        node: child.id,
+        fileCount: 0,
+      };
+    });
 }
 
 function ensureDatasetIfSeeded(): Dataset | null {

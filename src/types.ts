@@ -64,6 +64,48 @@ export interface ScanSummary {
   measure: 'logical' | 'allocated';
 }
 
+export type ChangeKind = 'added' | 'removed' | 'grew' | 'shrunk';
+
+export interface ChangeEntry {
+  name: string;
+  path: string;
+  isDir: boolean;
+  delta: number;
+  kind: ChangeKind;
+  node: number | null;
+  fileCount: number;
+}
+
+export interface CategoryDelta {
+  category: Category;
+  delta: number;
+}
+
+export interface ScanChanges {
+  addedBytes: number;
+  removedBytes: number;
+  netBytes: number;
+  addedFiles: number;
+  removedFiles: number;
+  changedFiles: number;
+  oldTotalBytes: number;
+  newTotalBytes: number;
+  oldFiles: number;
+  newFiles: number;
+  categories: CategoryDelta[];
+  topDirs: ChangeEntry[];
+  topFiles: ChangeEntry[];
+  truncated: boolean;
+}
+
+export interface ChangeReport {
+  available: boolean;
+  reason: string | null;
+  previousScannedAt: number | null;
+  currentScannedAt: number;
+  changes: ScanChanges | null;
+}
+
 export interface FileItem {
   id: number;
   name: string;

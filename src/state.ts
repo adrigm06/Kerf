@@ -3,6 +3,7 @@ import type {
   AiConfigPublic,
   AiProvider,
   Category,
+  ChangeReport,
   CleanupSuggestion,
   DiskHealthReport,
   AppItem,
@@ -26,6 +27,9 @@ export interface AppState {
   previousView: ViewName;
   demo: boolean;
   overview: Overview | null;
+  changes: ChangeReport | null;
+  changesLoading: boolean;
+  changesError: string | null;
   drives: DriveInfo[];
   groups: GroupItem[];
   settings: Settings;
@@ -65,6 +69,9 @@ export const state: AppState = {
   previousView: 'overview',
   demo: false,
   overview: null,
+  changes: null,
+  changesLoading: false,
+  changesError: null,
   drives: [],
   groups: [],
   settings: {
