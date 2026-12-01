@@ -1,6 +1,7 @@
 import { escapeHtml, formatBytes } from '../format';
 import { icon } from '../icons';
 import { t } from '../i18n';
+import * as api from '../api';
 import type { AppItem, DeleteMode, SelectableItem } from '../types';
 
 interface ModalOptions {
@@ -82,6 +83,14 @@ export function openDeleteModal(items: SelectableItem[], options: ModalOptions):
           <input id="delete-confirm-input" class="delete-confirm-input" type="text" autocomplete="off" spellcheck="false" placeholder="DELETE" data-delete-confirm-input />
         </div>
         <p class="delete-note">${icon('shield-check', { size: 13 })}<span data-delete-note>${escapeHtml(t('Recoverable from the Recycle Bin. The scan root is protected.'))}</span></p>
+        <div class="delete-progress" data-delete-progress hidden>
+          <div class="delete-progress-head">
+            <span data-delete-progress-label>${escapeHtml(t('Preparing…'))}</span>
+            <span data-delete-progress-pct></span>
+          </div>
+          <div class="delete-progress-bar"><span data-delete-progress-fill style="width:0%"></span></div>
+          <p class="delete-progress-path" data-delete-progress-path></p>
+        </div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" data-modal-cancel>${escapeHtml(t('Cancel'))}</button>
@@ -105,6 +114,11 @@ export function openDeleteModal(items: SelectableItem[], options: ModalOptions):
   const note = host.querySelector<HTMLElement>('[data-delete-note]');
   const permanentBox = host.querySelector<HTMLElement>('.permanent-confirm');
   const input = host.querySelector<HTMLInputElement>('[data-delete-confirm-input]');
+  const progressHost = host.querySelector<HTMLElement>('[data-delete-progress]');
+  const progressLabel = host.querySelector<HTMLElement>('[data-delete-progress-label]');
+  const progressPct = host.querySelector<HTMLElement>('[data-delete-progress-pct]');
+  const progressFill = host.querySelector<HTMLElement>('[data-delete-progress-fill]');
+  const progressPath = host.querySelector<HTMLElement>('[data-delete-progress-path]');
   const modeButtons = [
     ...host.querySelectorAll<HTMLButtonElement>('[data-delete-mode]'),
   ];
@@ -163,6 +177,7 @@ export function openDeleteModal(items: SelectableItem[], options: ModalOptions):
 
   const close = (): void => {
     if (state.loading) return;
+    stopProgress();
     document.removeEventListener('keydown', onKeyDown, true);
     host.innerHTML = '';
     setBackgroundInert(false);
@@ -170,19 +185,62 @@ export function openDeleteModal(items: SelectableItem[], options: ModalOptions):
   };
   state.onCancel = close;
 
+  let progressTimer = 0;
+  const stopProgress = (): void => {
+    if (progressTimer) {
+      window.clearInterval(progressTimer);
+      progressTimer = 0;
+    }
+    if (progressHost) progressHost.hidden = true;
+  };
+  const pollProgress = async (): Promise<void> => {
+    if (!state.loading) return;
+    try {
+      const progress = await api.getDeleteStatus();
+      if (!progressHost || !progressLabel || !progressPct || !progressFill || !progressPath) {
+        return;
+      }
+      progressHost.hidden = false;
+      const total = progress.total;
+      const done = progress.done;
+      const current = total > 0 ? Math.min(total, done + 1) : 0;
+      progressLabel.textContent =
+        total > 0
+          ? t('Deleting {current} of {total}', { current, total })
+          : t('Preparing…');
+      progressPct.textContent = total > 0 ? `${Math.round((done / total) * 100)}%` : '';
+      progressFill.style.width = total > 0 ? `${Math.min(100, (done / total) * 100)}%` : '0%';
+      progressPath.textContent = progress.currentPath;
+      progressPath.title = progress.currentPath;
+    } catch {
+      // The delete command may not have started yet; keep the last state.
+    }
+  };
+  const startProgress = (): void => {
+    if (!progressHost) return;
+    progressHost.hidden = false;
+    void pollProgress();
+    if (!progressTimer) {
+      progressTimer = window.setInterval(() => void pollProgress(), 300);
+    }
+  };
+
   const confirm = async (): Promise<void> => {
     if (state.loading) return;
     if (state.mode === 'permanent' && input.value.trim() !== 'DELETE') return;
     state.loading = true;
     confirmButton.disabled = true;
     confirmButton.classList.add('is-loading');
-    confirmButton.innerHTML = `<span class="button-spinner" aria-hidden="true"></span><span>${escapeHtml(t('Working…'))}</span>`;
+    confirmButton.innerHTML = `<span class="button-spinner" aria-hidden="true"></span><span>${escapeHtml(t('Deleting…'))}</span>`;
+    startProgress();
     try {
       await state.onConfirm(state.mode, input.value.trim());
       state.loading = false;
+      stopProgress();
       close();
     } catch {
       state.loading = false;
+      stopProgress();
       confirmButton.disabled = false;
       confirmButton.classList.remove('is-loading');
       refresh();

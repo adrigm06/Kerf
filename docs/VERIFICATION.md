@@ -430,6 +430,9 @@ shell_integration::tests (4). Manual checks on a disposable folder:
   toggling the switch repairs the path. Disabling removes both HKCU keys.
 - **Drag and drop** - drag a folder onto the window; the overlay appears on enter and the
   scan starts on drop. Dropping while a scan runs shows the "already running" toast.
+- **Cleanup selection** - selecting a child of a selected folder keeps its tick, marked as
+  included, and explains why; selecting the parent replaces the child. Deleting several items
+  shows "Deleting X of N" and the current path inside the confirmation dialog.
 
 CI runs the same formatting, Clippy, test and frontend build checks; see
 .github/workflows/ci.yml.

@@ -414,6 +414,27 @@ function syncSelectionUI(): void {
     const id = Number(card.dataset.groupCard);
     card.classList.toggle('is-selected', selection.has(id));
   });
+
+  document.querySelectorAll<HTMLElement>('[data-cleanup-row]').forEach((row) => {
+    const id = Number(row.dataset.cleanupRow);
+    const item = resolveSelectable(id);
+    const covering = item ? selection.covering(item) : null;
+    const selected = selection.has(id) || !!covering;
+    const covered = !!covering && !selection.has(id);
+    row.classList.toggle('is-selected', selected);
+    row.classList.toggle('is-covered', covered);
+    row.setAttribute('aria-selected', String(selected));
+    const checkbox = row.querySelector<HTMLElement>('.check');
+    if (!checkbox) return;
+    checkbox.classList.toggle('is-checked', selected);
+    checkbox.classList.toggle('is-covered', covered);
+    checkbox.setAttribute('aria-checked', String(selected));
+    const label = covered
+      ? t('Included in {name}', { name: t(covering?.name ?? '') })
+      : t('Select {name}', { name: t(item?.name ?? '') });
+    checkbox.setAttribute('aria-label', label);
+    checkbox.title = label;
+  });
 }
 
 function updateDetails(): void {
@@ -1742,7 +1763,20 @@ function handleAction(action: string, element: HTMLElement): void {
       break;
     case 'toggle-select': {
       const item = resolveSelectable(Number(element.dataset.id));
-      if (item) selection.toggle(item);
+      if (!item) break;
+      const covering = selection.covering(item);
+      if (covering && !selection.has(item.id)) {
+        showToast({
+          kind: 'info',
+          title: t('Already included'),
+          message: t(
+            '{name} is inside {folder}, which is already selected. Uncheck the folder to select it separately.',
+            { name: t(item.name), folder: t(covering.name) },
+          ),
+        });
+        break;
+      }
+      selection.toggle(item);
       break;
     }
     case 'select-item': {

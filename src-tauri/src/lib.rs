@@ -53,6 +53,7 @@ pub fn run() {
             commands::get_treemap,
             commands::request_permanent_delete,
             commands::delete_items,
+            commands::get_delete_status,
             commands::reveal_item,
             commands::open_item,
             commands::add_custom_group,

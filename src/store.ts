@@ -75,10 +75,21 @@ export class SelectionStore {
     if (this.isProtected(item)) return false;
     if (this.items.has(item.id)) return false;
     for (const selected of this.items.values()) {
+      // A selected ancestor already covers this item. Adding a parent of an
+      // existing selection is allowed: `add` replaces the descendants.
       if (pathIsInside(item.path, selected.path)) return false;
-      if (pathIsInside(selected.path, item.path)) return false;
     }
     return true;
+  }
+
+  /** Selected ancestor that already covers this path, if any. */
+  covering(item: SelectableItem): SelectableItem | null {
+    for (const selected of this.items.values()) {
+      if (selected.id !== item.id && pathIsInside(item.path, selected.path)) {
+        return selected;
+      }
+    }
+    return null;
   }
 
   add(item: SelectableItem): boolean {

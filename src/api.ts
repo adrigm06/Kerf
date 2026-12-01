@@ -13,6 +13,7 @@ import type {
   ChangeReport,
   CleanupSuggestion,
   ContextMenuStatus,
+  DeleteProgress,
   DuplicateGroup,
   DuplicateScan,
   DeleteMode,
@@ -164,6 +165,13 @@ export async function getDuplicateGroups(): Promise<DuplicateGroup[]> {
 export async function cancelDuplicateScan(): Promise<void> {
   if (isDemoMode()) return mock.cancelDuplicateScan();
   return invokeCommand<void>('cancel_duplicate_scan');
+}
+
+export async function getDeleteStatus(): Promise<DeleteProgress> {
+  if (isDemoMode()) {
+    return { running: false, total: 0, done: 0, currentPath: '' };
+  }
+  return invokeCommand<DeleteProgress>('get_delete_status');
 }
 
 export async function getLargestFiles(options: {

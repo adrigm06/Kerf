@@ -1018,6 +1018,17 @@ fn issue_permanent_ticket(
 }
 
 #[tauri::command]
+pub fn get_delete_status(state: State<'_, AppState>) -> dto::DeleteProgressDto {
+    let (running, total, done, current_path) = state.inner.delete_progress.snapshot();
+    dto::DeleteProgressDto {
+        running,
+        total,
+        done,
+        current_path,
+    }
+}
+
+#[tauri::command]
 pub async fn delete_items(
     state: State<'_, AppState>,
     ids: Vec<NodeId>,
@@ -1092,7 +1103,8 @@ fn delete_inner(
             .collect()
     };
 
-    let outcomes = actions::delete_paths(
+    inner.delete_progress.start(targets.len());
+    let outcomes = actions::delete_paths_with_progress(
         &targets,
         &protected,
         &ActionOptions {
@@ -1100,7 +1112,9 @@ fn delete_inner(
             dry_run,
             log_path: None,
         },
+        |index, total, path| inner.delete_progress.item(index, total, path),
     );
+    inner.delete_progress.finish();
 
     let mut successes: Vec<NodeId> = Vec::new();
     for outcome in outcomes {
@@ -1223,6 +1237,7 @@ impl Drop for DeletingGuard<'_> {
         self.inner
             .deleting
             .store(false, std::sync::atomic::Ordering::SeqCst);
+        self.inner.delete_progress.finish();
     }
 }
 

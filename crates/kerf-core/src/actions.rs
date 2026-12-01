@@ -147,9 +147,25 @@ pub fn delete_paths(
     protected: &ProtectedPaths,
     options: &ActionOptions,
 ) -> Vec<ActionResult> {
+    delete_paths_with_progress(targets, protected, options, |_, _, _| {})
+}
+
+/// Same as [`delete_paths`], calling `on_progress(index, total, path)` before
+/// each target so a caller can report which item is being processed.
+pub fn delete_paths_with_progress<F>(
+    targets: &[DeleteTarget],
+    protected: &ProtectedPaths,
+    options: &ActionOptions,
+    mut on_progress: F,
+) -> Vec<ActionResult>
+where
+    F: FnMut(usize, usize, &Path),
+{
     let log_path = options.log_path.clone().unwrap_or_else(actions_log_path);
     let mut results = Vec::with_capacity(targets.len());
-    for target in targets {
+    let total = targets.len();
+    for (index, target) in targets.iter().enumerate() {
+        on_progress(index, total, &target.path);
         let result = delete_one(target, protected, options.mode, options.dry_run);
         log_action(&log_path, &result, options.mode, options.dry_run);
         results.push(result);

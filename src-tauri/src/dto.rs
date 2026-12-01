@@ -380,6 +380,15 @@ pub struct DuplicateScanDto {
     pub elapsed_ms: u64,
 }
 
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DeleteProgressDto {
+    pub running: bool,
+    pub total: usize,
+    pub done: usize,
+    pub current_path: String,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

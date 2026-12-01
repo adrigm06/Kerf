@@ -146,6 +146,13 @@ export interface DuplicateScan {
   elapsedMs: number;
 }
 
+export interface DeleteProgress {
+  running: boolean;
+  total: number;
+  done: number;
+  currentPath: string;
+}
+
 export interface FileItem {
   id: number;
   name: string;

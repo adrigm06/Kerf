@@ -88,7 +88,7 @@ have: **what is this, can I delete it, and how much would I get back?**
 
 | | |
 | --- | --- |
-| **Multi-select cleanup** | Checkbox or Ctrl selection, live freed-space total, overlapping selections deduplicated. |
+| **Multi-select cleanup** | Checkbox or Ctrl selection, live freed-space total, per-item delete progress, overlapping selections deduplicated. |
 | **Duplicate finder** | Size buckets, a head/tail hash and BLAKE3. Hard links are collapsed, the oldest copy is kept by choice, and deletion uses the normal Recycle Bin flow. |
 | **Cleanup suggestions** | Temp folders, shader caches, browser caches, old installers and stale development caches, each with a risk level and manual selection. |
 | **Safe actions** | Protected paths, dry-run mode and an append-only actions log. |

@@ -1,5 +1,5 @@
-use std::path::PathBuf;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
 use std::time::Instant;
 
@@ -45,6 +45,53 @@ pub struct Inner {
     /// Folder passed with `--scan` on startup, consumed once by the UI.
     pub startup_scan: Mutex<Option<String>>,
     pub duplicates: Mutex<Option<Arc<DedupJob>>>,
+    pub delete_progress: DeleteProgress,
+}
+
+#[derive(Default)]
+pub struct DeleteProgress {
+    running: AtomicBool,
+    total: AtomicUsize,
+    done: AtomicUsize,
+    current: Mutex<String>,
+}
+
+impl DeleteProgress {
+    pub fn start(&self, total: usize) {
+        self.running.store(true, Ordering::SeqCst);
+        self.total.store(total, Ordering::SeqCst);
+        self.done.store(0, Ordering::SeqCst);
+        if let Ok(mut current) = self.current.lock() {
+            current.clear();
+        }
+    }
+
+    pub fn item(&self, index: usize, total: usize, path: &Path) {
+        self.total.store(total, Ordering::SeqCst);
+        self.done.store(index, Ordering::SeqCst);
+        if let Ok(mut current) = self.current.lock() {
+            *current = path.to_string_lossy().into_owned();
+        }
+    }
+
+    pub fn finish(&self) {
+        self.running.store(false, Ordering::SeqCst);
+        if let Ok(mut current) = self.current.lock() {
+            current.clear();
+        }
+    }
+
+    pub fn snapshot(&self) -> (bool, usize, usize, String) {
+        (
+            self.running.load(Ordering::SeqCst),
+            self.total.load(Ordering::SeqCst),
+            self.done.load(Ordering::SeqCst),
+            self.current
+                .lock()
+                .map(|current| current.clone())
+                .unwrap_or_default(),
+        )
+    }
 }
 
 pub struct ScanJob {
@@ -130,6 +177,7 @@ impl Inner {
             ai: AiState::new(data_dir),
             startup_scan: Mutex::new(startup_scan),
             duplicates: Mutex::new(None),
+            delete_progress: DeleteProgress::default(),
         })
     }
 
@@ -258,4 +306,25 @@ fn load_settings(path: &PathBuf) -> Settings {
         .unwrap_or_default();
     settings.sanitize();
     settings
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn delete_progress_tracks_the_current_item() {
+        let progress = DeleteProgress::default();
+        progress.start(2);
+        progress.item(0, 2, Path::new(r"C:\a"));
+        let (running, total, done, current) = progress.snapshot();
+        assert!(running);
+        assert_eq!(total, 2);
+        assert_eq!(done, 0);
+        assert_eq!(current, r"C:\a");
+        progress.finish();
+        let (running, _, _, current) = progress.snapshot();
+        assert!(!running);
+        assert!(current.is_empty());
+    }
 }

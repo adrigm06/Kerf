@@ -884,6 +884,13 @@ const ES: Record<string, string> = {
   'It may have been removed by another change.': 'Puede que otro cambio lo haya eliminado.',
   'It may be the scan root or already selected.': 'Puede ser la raíz del análisis o estar ya seleccionado.',
   'Move {name} to the Recycle Bin': 'Mover {name} a la papelera de reciclaje',
+  'Included in {name}': 'Incluido en {name}',
+  'Already included': 'Ya está incluido',
+  '{name} is inside {folder}, which is already selected. Uncheck the folder to select it separately.':
+    '{name} está dentro de {folder}, que ya está seleccionado. Desmarca la carpeta para seleccionarlo por separado.',
+  'Deleting…': 'Eliminando…',
+  'Deleting {current} of {total}': 'Eliminando {current} de {total}',
+  'Preparing…': 'Preparando…',
   'Change drive': 'Cambiar de disco',
   'Choose a drive': 'Elegir un disco',
   'Current': 'Actual',

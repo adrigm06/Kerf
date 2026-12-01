@@ -62,9 +62,23 @@ function summaryCards(): string {
 }
 
 function row(item: CleanupSuggestion): string {
-  const selected = selection.has(item.id);
-  return `<div class="cleanup-row${selected ? ' is-selected' : ''}" data-cleanup-row="${item.id}" data-action="toggle-select" data-id="${item.id}">
-    <button type="button" class="check${selected ? ' is-checked' : ''}" role="checkbox" aria-checked="${selected}" aria-label="${escapeHtml(t('Select {name}', { name: t(item.name) }))}" data-action="toggle-select" data-id="${item.id}">${selected ? icon('check', { size: 11 }) : ''}</button>
+  const selectable = {
+    id: item.id,
+    name: item.name,
+    path: item.path,
+    size: item.size,
+    category: item.category,
+    kind: item.kind,
+    modified: item.modified,
+  };
+  const covering = selection.covering(selectable);
+  const selected = selection.has(item.id) || !!covering;
+  const covered = !!covering && !selection.has(item.id);
+  const label = covered
+    ? t('Included in {name}', { name: t(covering.name) })
+    : t('Select {name}', { name: t(item.name) });
+  return `<div class="cleanup-row${selected ? ' is-selected' : ''}${covered ? ' is-covered' : ''}" data-cleanup-row="${item.id}" data-action="toggle-select" data-id="${item.id}">
+    <button type="button" class="check${selected ? ' is-checked' : ''}" role="checkbox" aria-checked="${selected}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}" data-action="toggle-select" data-id="${item.id}">${icon('check', { size: 11 })}</button>
     <span class="cleanup-icon" style="--cat:${categoryColor(item.category)}">${categoryIcon(item.category, 16)}</span>
     <span class="cleanup-main">
       <span class="cleanup-title">

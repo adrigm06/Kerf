@@ -281,3 +281,22 @@
     grid-template-columns: 22px 30px minmax(0, 1fr) 64px;
   }
 }
+
+.cleanup-row .check svg {
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.12s ease, transform 0.12s ease;
+}
+
+.cleanup-row .check.is-checked svg {
+  opacity: 1;
+  transform: none;
+}
+
+.cleanup-row.is-covered {
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.cleanup-row.is-covered .check {
+  opacity: 0.7;
+}
