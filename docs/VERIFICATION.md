@@ -37,7 +37,7 @@ gzip), 92.46 kB CSS (16.70 kB gzip), local Inter fonts. Raw output:
 npx tauri build --no-bundle
 ```
 
-Result: `target\release\kerf.exe`, **9.02 MB**, built from the final source.
+Result: `target\release\kerf.exe`, **9.03 MB**, built from the final source.
 The documented build script (which runs the same `npx tauri build --no-bundle` plus the
 frontend build and copy step) is recorded in
 [verification/build-script.txt](verification/build-script.txt).
@@ -48,7 +48,7 @@ The documented build script was also run end-to-end:
 .\scripts\build.ps1 -SkipInstall
 ```
 
-It produced `release\Kerf.exe` (9.02 MB) or `release\Kerf-new.exe` when the
+It produced `release\Kerf.exe` (9.03 MB) or `release\Kerf-new.exe` when the
 previous executable is running. Raw: [verification/build-script.txt](verification/build-script.txt)
 
 A portable copy is in `release\Kerf.exe` (requires the WebView2 runtime, which is
@@ -393,7 +393,7 @@ collapses each project into a single labeled tile.
   spinning disk is slower; worker count and gentle mode are configurable.
 - Treemap payloads are capped at 12,000 tiles / 6 px² minimum area; the UI never receives
   the full tree.
-- The release executable is **9.02 MB** plus the system WebView2 runtime.
+- The release executable is **9.03 MB** plus the system WebView2 runtime.
 - Idle CPU is zero: the UI only polls during a scan.
 
 ## 10. Known limitations

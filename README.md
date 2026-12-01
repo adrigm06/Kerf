@@ -11,7 +11,7 @@
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2021-DEA584?logo=rust&logoColor=white">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white">
   <img alt="Tests" src="https://img.shields.io/badge/tests-173%20passing-3FB950">
-  <img alt="Binary size" src="https://img.shields.io/badge/binary-9.02%20MB-58A6FF">
+  <img alt="Binary size" src="https://img.shields.io/badge/binary-9.03%20MB-58A6FF">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-3FB950">
 </p>
 
@@ -256,7 +256,7 @@ Measured on real folders, release build, warm cache:
 | Real Steam library | 110,052 files / 675 GB in **273 ms**, 27 games detected |
 | Projects folder | 20 GB collapsed into 4 project tiles |
 | Snapshot | 110k files / 675 GB â†’ **1.98 MB**, restored without rescan |
-| Release binary | **9.02 MB** (plus the system WebView2 runtime) |
+| Release binary | **9.03 MB** (plus the system WebView2 runtime) |
 
 Scanning uses `FindFirstFileExW` (no per-file metadata syscall), parallel workers at
 below-normal priority, and a bounded UI payload capped at 12k treemap tiles.
