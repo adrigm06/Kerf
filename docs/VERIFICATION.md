@@ -80,8 +80,9 @@ Raw: [verification/core-tests.txt](verification/core-tests.txt)
 cargo test -p kerf --lib
 ```
 
-**38 passed, 0 failed.** Covers the deletion planner (root protection, descendant
-deduplication, outside-root rejection, unknown/deleted ids), DTO wire format
+**44 passed, 0 failed.** Covers the deletion planner (root protection, descendant
+deduplication, outside-root rejection, unknown/deleted ids), the permanent-delete
+confirmation ticket (single use, selection-bound, expiry, exact phrase), DTO wire format
 (`camelCase`, category strings, group roots), drive enumeration, a real
 Recycle Bin round-trip, AI config migration and provider sanitization, URL validation,
 answer parsing and the local safety clamp, key hints, model-list parsing, endpoint

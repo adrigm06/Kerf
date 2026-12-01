@@ -10,7 +10,7 @@
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2021-DEA584?logo=rust&logoColor=white">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-138%20passing-3FB950">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-144%20passing-3FB950">
   <img alt="Binary size" src="https://img.shields.io/badge/binary-8.94%20MB-58A6FF">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-3FB950">
 </p>
@@ -124,20 +124,29 @@ A real 110k-file Steam library restored from a 1.98 MB snapshot, no rescan:
 
 Kerf is a portable Windows executable — no installer, no admin rights, no services.
 
-```powershell
-# build the portable executable (see Development for the toolchain)
-.\scripts\build.ps1
+1. Download `Kerf.exe` from the [latest release](https://github.com/adrigm06/Kerf/releases/latest).
+2. Run it — no install step — and pick a drive or **Choose a folder**.
 
+Prefer to build it yourself? See [Development](#development), then:
+
+```powershell
+.\scripts\build.ps1
 .\release\Kerf.exe
 ```
-
-Portable builds will be published under [Releases](https://github.com/adrigm06/Kerf/releases)
-when tagged.
 
 **Requirements:** Windows 10/11 x64 and the WebView2 runtime (preinstalled on current
 Windows).
 
-> The executable is unsigned, so Windows SmartScreen may warn on first run.
+Each release ships with a `Kerf.exe.sha256` file. To verify the download:
+
+```powershell
+Get-FileHash .\Kerf.exe -Algorithm SHA256
+Get-Content .\Kerf.exe.sha256
+```
+
+> The executable is unsigned, so Windows SmartScreen may show *"Windows protected your PC"*
+> on first run. Choose **More info → Run anyway**, or unblock the file with
+> `Unblock-File .\Kerf.exe`. The checksum above confirms the binary was not altered.
 
 ## Usage
 
@@ -244,7 +253,7 @@ below-normal priority, and a bounded UI payload capped at 12k treemap tiles.
 
 ## Development
 
-**Requirements:** Rust 1.82+, Node.js 20+, Visual Studio Build Tools (C++), WebView2.
+**Requirements:** Rust 1.92+, Node.js 20+, Visual Studio Build Tools (C++), WebView2.
 
 ```powershell
 npm install
