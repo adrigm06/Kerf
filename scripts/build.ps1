@@ -15,7 +15,7 @@ if (-not (Get-Command npm -ErrorAction SilentlyContinue)) {
     throw "npm was not found on PATH. Install Node.js 20+."
 }
 if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
-    throw "cargo was not found on PATH. Install Rust 1.82+."
+    throw "cargo was not found on PATH. Install Rust 1.92+."
 }
 
 if (-not $SkipInstall -and -not (Test-Path "node_modules")) {

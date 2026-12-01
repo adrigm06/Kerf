@@ -114,7 +114,7 @@ function shellMarkup(): string {
         <span class="hint-sep">·</span>
         <span><kbd>Del</kbd> ${escapeHtml(t('delete'))}</span>
       </div>
-      <div class="footer-version">v0.1.0 <span class="hint-sep">·</span> ${escapeHtml(t('local only'))}</div>
+      <div class="footer-version">v${__APP_VERSION__} <span class="hint-sep">·</span> ${escapeHtml(t('local only'))}</div>
     </div>
   </footer>
 </div>
