@@ -3,7 +3,13 @@
 /* ------------------------------------------------------------------ */
 
 .ai-card {
-  margin-top: 16px;
+  /* Full-width card: the sections below bring their own 20px inset. */
+  padding: 0;
+  margin-top: 13px;
+}
+
+.ai-card .settings-card-head {
+  padding: 19px 20px 15px;
 }
 
 .ai-icon {

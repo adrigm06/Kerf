@@ -448,7 +448,6 @@ export function renderSettings(): string {
 
         <div class="settings-col">
           ${languageCard()}
-          ${aiCard()}
           ${updateCard()}
 
           <section class="info-card privacy-card" aria-labelledby="privacy-title">
@@ -511,6 +510,8 @@ export function renderSettings(): string {
           </section>
         </div>
       </div>
+
+      ${aiCard()}
     </div>
   </section>`;
 }
