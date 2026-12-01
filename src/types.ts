@@ -355,6 +355,16 @@ export interface Settings {
   dryRun: boolean;
   protectedPaths: string[];
   language: 'en' | 'es';
+  checkUpdates: boolean;
+  lastUpdateCheck: string | null;
+  dismissedVersion: string | null;
+}
+
+export interface UpdateInfo {
+  current: string;
+  latest: string;
+  notes: string;
+  publishedAt: string | null;
 }
 
 export interface RulesInfo {

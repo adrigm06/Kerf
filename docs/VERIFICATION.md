@@ -62,7 +62,7 @@ preinstalled on current Windows 10/11).
 cargo test -p kerf-core
 ```
 
-**111 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
+**119 passed, 0 failed.** Covers classification, scan aggregation, category totals, path
 reconstruction, deletion/root protection, protected paths, dry-run, permanent file/dir
 delete, read-only clearing, junction safety, cleanup suggestions (fixed paths, old
 installers, stale node_modules, age filters), installed-app install-date formatting and
@@ -83,14 +83,15 @@ Raw: [verification/core-tests.txt](verification/core-tests.txt)
 cargo test -p kerf --lib
 ```
 
-**48 passed, 0 failed.** Covers the deletion planner (root protection, descendant
+**54 passed, 0 failed.** Covers the deletion planner (root protection, descendant
 deduplication, outside-root rejection, unknown/deleted ids), the permanent-delete
 confirmation ticket (single use, selection-bound, expiry, exact phrase), DTO wire format
 (`camelCase`, category strings, group roots), drive enumeration, a real
 Recycle Bin round-trip, AI config migration and provider sanitization, URL validation,
 answer parsing and the local safety clamp, key hints, model-list parsing, endpoint
-selection, a real local OpenAI-compatible HTTP round-trip, and the Explorer integration
-(command-line quoting, `--scan` parsing, registry command parsing).
+selection, a real local OpenAI-compatible HTTP round-trip, the Explorer integration
+(command-line quoting, `--scan` parsing, registry command parsing) and the update check
+(release payload mapping, drafts and prereleases, missing fields, the daily interval).
 
 Raw: [verification/backend-tests.txt](verification/backend-tests.txt)
 
@@ -436,3 +437,28 @@ shell_integration::tests (4). Manual checks on a disposable folder:
 
 CI runs the same formatting, Clippy, test and frontend build checks; see
 .github/workflows/ci.yml.
+
+## 12. Update notification
+
+Automated coverage lives in `kerf_core::update::tests` (7) and `update::tests` (5). Manual
+checks with the released build:
+
+- **No update** - run Settings -> Updates -> Check now on the latest version. The toast says
+  the build is current and no dialog appears.
+- **Newer release** - publish a release with a higher tag, or point the endpoint at a
+  fixture. The dialog shows both versions, the release notes and the date, "Remind me
+  later" closes it, and the next startup stays quiet until the daily interval elapses.
+- **Skip** - "Skip this version" closes the dialog and Settings shows the skipped version.
+  Check now forces it back, so skipping is reversible.
+- **Offline** - disable the network and press Check now: an error toast, no dialog and no
+  crash. The startup path shows nothing at all.
+- **Off switch** - turn "Check for updates" off, confirm `settings.json` has
+  `checkUpdates: false` and start the app with the network monitor open: no request leaves
+  the machine.
+- **Download** - the primary button opens the release page in the default browser; the
+  dialog copy states that `Kerf.exe` must be replaced manually.
+- **No interruption** - start a scan while a release is pending: the dialog waits for the
+  scan and the delete confirmation instead of covering them.
+
+The tag comparison is numeric, so `2.10.0` is correctly newer than `2.9.9`, and
+prerelease or unparsable tags are ignored.

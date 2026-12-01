@@ -5,6 +5,7 @@ mod confirm;
 mod dto;
 mod shell_integration;
 mod state;
+mod update;
 
 use state::AppState;
 use tauri::Emitter;
@@ -59,6 +60,8 @@ pub fn run() {
             commands::add_custom_group,
             commands::remove_custom_group,
             commands::export_svg,
+            update::check_update,
+            update::open_release_page,
             ai_commands::get_ai_config,
             ai_commands::save_ai_config,
             ai_commands::save_ai_provider,

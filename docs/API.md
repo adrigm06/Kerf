@@ -350,6 +350,8 @@ interface AiTestResult {
 | `add_custom_group` | `{ path }` | `GroupItem[]` |
 | `remove_custom_group` | `{ path }` | `GroupItem[]` |
 | `export_svg` | `{ focus, width, height, grouping }` | `string \| null` |
+| `check_update` | `{ force }` | `UpdateInfo \| null` |
+| `open_release_page` | - | `void` (opens the GitHub release page) |
 | `get_ai_config` | — | `AiConfigPublic` |
 | `save_ai_config` | `{ input: AiConfigInput }` | `AiConfigPublic` |
 | `save_ai_provider` | `{ input: AiProviderInput }` | `AiConfigPublic` |
@@ -361,6 +363,12 @@ interface AiTestResult {
 
 `providerId` defaults to the active profile. `AiProviderInput.apiKey` is write-only: the UI
 only receives `hasKey` and a masked `keyHint`. Deleting a profile deletes its credential.
+
+`check_update` returns `null` when there is nothing to announce: no newer stable release, a
+dismissed version, the daily interval has not elapsed, or `checkUpdates` is off. `force: true`
+is the manual "check now" button and ignores the interval, the dismissal and the setting.
+`UpdateInfo` is `{ current, latest, notes, publishedAt }`; the release URL is a constant and
+is never taken from the response.
 
 ## Frontend behaviour
 

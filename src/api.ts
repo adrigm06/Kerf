@@ -30,6 +30,7 @@ import type {
   ScanStatus,
   Settings,
   TreemapResult,
+  UpdateInfo,
 } from './types';
 
 declare global {
@@ -279,6 +280,16 @@ export async function addCustomGroup(path: string): Promise<GroupItem[]> {
 export async function removeCustomGroup(path: string): Promise<GroupItem[]> {
   if (isDemoMode()) return mock.removeCustomGroup(path);
   return invokeCommand<GroupItem[]>('remove_custom_group', { path });
+}
+
+export async function checkUpdate(force = false): Promise<UpdateInfo | null> {
+  if (isDemoMode()) return mock.checkUpdate(force);
+  return invokeCommand<UpdateInfo | null>('check_update', { force });
+}
+
+export async function openReleasePage(): Promise<void> {
+  if (isDemoMode()) return mock.openReleasePage();
+  return invokeCommand<void>('open_release_page');
 }
 
 export async function exportSvg(options: {

@@ -24,6 +24,7 @@ pub mod scan;
 pub mod scan_win;
 pub mod snapshot;
 pub mod treemap;
+pub mod update;
 pub mod vdf;
 
 pub use category::{Category, PathContext};

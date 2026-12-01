@@ -56,7 +56,7 @@ export function renderWelcome(): string {
           ${icon('folder-open', { size: 15 })}<span>${escapeHtml(t('or choose a folder'))}</span>
         </button>
       </div>
-      <p class="welcome-note">${icon('lock', { size: 12 })}<span>${escapeHtml(t('Everything stays on this device. No telemetry, no network requests.'))}</span></p>
+      <p class="welcome-note">${icon('lock', { size: 12 })}<span>${escapeHtml(t('Everything stays on this device. Your files are never uploaded.'))}</span></p>
     </div>
   </section>`;
 }

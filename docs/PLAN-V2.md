@@ -247,3 +247,15 @@ docs: verify v2 release
 
 - MFT/USN scanner, duplicate finder, scheduled scans, multi-drive compare, installer bundle.
 - Replacing Tauri or the arena.
+
+## Post-v2: update notice (2026-12-01)
+
+Kerf stays a portable executable, so it announces releases instead of installing them.
+
+- `kerf_core::update` compares stable `MAJOR.MINOR.PATCH` tags; prerelease and unparsable
+  tags never trigger a notice.
+- One anonymous request to the GitHub releases endpoint, at most once per day, switchable
+  off in Settings.
+- The dialog links to the release page. The URL is a constant, never read from the response.
+- No installer, no silent download and no file replacement: updating stays a manual step.
+

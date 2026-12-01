@@ -10,7 +10,7 @@
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2021-DEA584?logo=rust&logoColor=white">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-159%20passing-3FB950">
+  <img alt="Tests" src="https://img.shields.io/badge/tests-173%20passing-3FB950">
   <img alt="Binary size" src="https://img.shields.io/badge/binary-8.98%20MB-58A6FF">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-3FB950">
 </p>
@@ -25,7 +25,8 @@ you multi-select files with a live **space to free** total before moving them to
 Bin.
 
 Built with **Rust + Tauri 2** and a hand-written **TypeScript/Canvas** frontend. No Electron,
-no telemetry, no background service.
+no telemetry, no background service. The only request Kerf makes on its own is an optional,
+once-a-day check for a newer release on GitHub.
 
 ---
 
@@ -302,10 +303,11 @@ npm run build
 .\scripts\e2e.ps1 -Release
 ```
 
-**159 tests pass** (111 core + 48 backend), covering classification, aggregation, rules,
+**173 tests pass** (119 core + 54 backend), covering classification, aggregation, rules,
 grouping, snapshots, scan changes, duplicate detection, the deletion planner, protection
-rules and the local risk engine. The release executable is also driven end-to-end through
-WebView2 DevTools. Evidence: [docs/VERIFICATION.md](docs/VERIFICATION.md).
+rules, release version comparison and the local risk engine. The release executable is also
+driven end-to-end through WebView2 DevTools. Evidence:
+[docs/VERIFICATION.md](docs/VERIFICATION.md).
 
 ### Continuous integration
 

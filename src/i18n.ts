@@ -172,8 +172,8 @@ const ES: Record<string, string> = {
     'Elige una unidad o carpeta. Kerf asigna cada byte a una categoría, muestra los archivos más grandes y te permite recuperar espacio sin renunciar a la Papelera de reciclaje.',
   'Available drives': 'Unidades disponibles',
   'or choose a folder': 'o elige una carpeta',
-  'Everything stays on this device. No telemetry, no network requests.':
-    'Todo permanece en este equipo. Sin telemetría ni solicitudes de red.',
+  'Everything stays on this device. Your files are never uploaded.':
+    'Todo permanece en este equipo. Tus archivos nunca se suben.',
   'Local disk': 'Disco local',
   'Scan {mount} {label}': 'Analizar {mount} {label}',
   '{size} total': '{size} en total',
@@ -420,9 +420,34 @@ const ES: Record<string, string> = {
   '{categories} category rules · {groups} group rules · {protected} protected · {cleanup} cleanup':
     '{categories} reglas de categoría · {groups} de grupo · {protected} protegidas · {cleanup} de limpieza',
   'Everything stays local.': 'Todo permanece local.',
-  'Kerf reads the filesystem directly on this machine. There is no cloud sync, no account and no telemetry.':
-    'Kerf lee el sistema de archivos directamente en este equipo. Sin sincronización en la nube, sin cuenta y sin telemetría.',
+  'Kerf reads the filesystem directly on this machine. There is no cloud sync, no account and no telemetry. The update check is the only outbound request, and it can be turned off.':
+    'Kerf lee el sistema de archivos directamente en este equipo. No hay sincronización en la nube, ni cuenta, ni telemetría. La comprobación de actualizaciones es la única petición saliente y se puede desactivar.',
   'Network access': 'Acceso a la red',
+  'Update check only': 'Solo comprobación de actualizaciones',
+  'Updates': 'Actualizaciones',
+  'Update available': 'Actualización disponible',
+  'Kerf {version} is out': 'Kerf {version} ya está disponible',
+  'Release notes': 'Notas de la versión',
+  'Kerf is portable: download Kerf.exe, close it and replace your copy. Nothing on disk is touched for you.':
+    'Kerf es portable: descarga Kerf.exe, ciérralo y sustituye tu copia. Nada del disco se modifica por ti.',
+  'Skip this version': 'Omitir esta versión',
+  'Remind me later': 'Recordármelo más tarde',
+  'Download Kerf.exe': 'Descargar Kerf.exe',
+  'Kerf is portable: it never installs anything silently. The check only reads the latest GitHub release.':
+    'Kerf es portable: nunca instala nada en silencio. La comprobación solo lee la última versión publicada en GitHub.',
+  'Check for updates': 'Buscar actualizaciones',
+  'One request to GitHub at most once a day. Turn it off and Kerf makes no network calls on its own.':
+    'Una petición a GitHub como máximo una vez al día. Si lo desactivas, Kerf no hace ninguna llamada de red por su cuenta.',
+  'Last check: {date}': 'Última comprobación: {date}',
+  'Not checked yet': 'Sin comprobar todavía',
+  'Skipped v{version}': 'Omitida la v{version}',
+  'Checking…': 'Comprobando…',
+  'The check only reads the public release: no account, no identifiers and nothing about your files.':
+    'La comprobación solo lee la versión pública: sin cuenta, sin identificadores y sin nada sobre tus archivos.',
+  'The browser demo cannot check for updates.': 'La demo del navegador no puede buscar actualizaciones.',
+  'You are up to date': 'Estás al día',
+  'v{version} is the latest release.': 'La v{version} es la última versión publicada.',
+  'Could not check for updates': 'No se pudieron buscar actualizaciones',
   'None': 'Ninguno',
   'Telemetry': 'Telemetría',
   'Off': 'Desactivada',
@@ -455,8 +480,8 @@ const ES: Record<string, string> = {
   'Spanish': 'Español',
   'Choose the language used across the interface. It applies immediately.':
     'Elige el idioma de toda la interfaz. Se aplica de inmediato.',
-  'v0.1.0 · local-only Windows disk explorer':
-    'v0.1.0 · explorador de disco local para Windows',
+  'v{version} · local-only Windows disk explorer':
+    'v{version} · explorador de disco para Windows, solo local',
 
   /* Details panel */
   'Selected item': 'Elemento seleccionado',

@@ -1,6 +1,6 @@
 import { escapeHtml, formatBytes } from '../format';
 import { icon } from '../icons';
-import { getLanguage, t } from '../i18n';
+import { getLanguage, locale, t } from '../i18n';
 import { activeAiProvider, state } from '../state';
 import type { AiAuthKind, AiConfigPublic, AiProvider, AiProviderKind, Settings } from '../types';
 
@@ -10,7 +10,10 @@ function autoThreads(): number {
 }
 
 function switchMarkup(
-  setting: keyof Pick<Settings, 'gentle' | 'grouping' | 'dedupeHardlinks' | 'dryRun'>,
+  setting: keyof Pick<
+    Settings,
+    'gentle' | 'grouping' | 'dedupeHardlinks' | 'dryRun' | 'checkUpdates'
+  >,
   label: string,
 ): string {
   const on = Boolean(state.settings[setting]);
@@ -304,6 +307,49 @@ function explorerCard(): string {
   </section>`;
 }
 
+function updateCard(): string {
+  const cfg = state.settings;
+  const last = cfg.lastUpdateCheck ? new Date(cfg.lastUpdateCheck) : null;
+  const checked =
+    last && !Number.isNaN(last.getTime())
+      ? t('Last check: {date}', {
+          date: last.toLocaleString(locale(), {
+            day: 'numeric',
+            month: 'short',
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
+        })
+      : t('Not checked yet');
+  const skipped = cfg.dismissedVersion ? ` · ${t('Skipped v{version}', { version: cfg.dismissedVersion })}` : '';
+  return `<section class="settings-card" aria-labelledby="updates-title">
+    <div class="settings-card-head">
+      <span class="settings-card-icon">${icon('download', { size: 16 })}</span>
+      <div>
+        <h2 class="settings-card-title" id="updates-title">${escapeHtml(t('Updates'))}</h2>
+        <p class="settings-card-sub">${escapeHtml(t('Kerf is portable: it never installs anything silently. The check only reads the latest GitHub release.'))}</p>
+      </div>
+    </div>
+    <div class="setting-row">
+      <div class="setting-copy">
+        <div class="setting-title">${escapeHtml(t('Check for updates'))}</div>
+        <div class="setting-desc">${escapeHtml(t('One request to GitHub at most once a day. Turn it off and Kerf makes no network calls on its own.'))}</div>
+      </div>
+      ${switchMarkup('checkUpdates', t('Check for updates'))}
+    </div>
+    <div class="update-settings-footer">
+      <span class="update-current">
+        <strong class="mono-small">v${__APP_VERSION__}</strong>
+        <span class="update-current-meta">${escapeHtml(checked)}${escapeHtml(skipped)}</span>
+      </span>
+      <button type="button" class="btn btn-sm btn-secondary" data-action="check-updates" ${state.updateChecking ? 'disabled' : ''}>
+        ${icon('rotate-cw', { size: 13 })}<span>${escapeHtml(t(state.updateChecking ? 'Checking…' : 'Check now'))}</span>
+      </button>
+    </div>
+    <p class="setting-desc setting-footnote">${escapeHtml(t('The check only reads the public release: no account, no identifiers and nothing about your files.'))}</p>
+  </section>`;
+}
+
 export function renderSettings(): string {
   const cfg = state.settings;
   const auto = cfg.threads === 0;
@@ -403,13 +449,14 @@ export function renderSettings(): string {
         <div class="settings-col">
           ${languageCard()}
           ${aiCard()}
+          ${updateCard()}
 
           <section class="info-card privacy-card" aria-labelledby="privacy-title">
             <span class="info-card-icon">${icon('shield-check', { size: 18 })}</span>
             <h2 class="info-card-title" id="privacy-title">${escapeHtml(t('Everything stays local.'))}</h2>
-            <p class="info-card-copy">${escapeHtml(t('Kerf reads the filesystem directly on this machine. There is no cloud sync, no account and no telemetry.'))}</p>
+            <p class="info-card-copy">${escapeHtml(t('Kerf reads the filesystem directly on this machine. There is no cloud sync, no account and no telemetry. The update check is the only outbound request, and it can be turned off.'))}</p>
             <div class="info-rows">
-              <div class="info-row"><span>${escapeHtml(t('Network access'))}</span><strong>${escapeHtml(t('None'))}</strong></div>
+              <div class="info-row"><span>${escapeHtml(t('Network access'))}</span><strong>${escapeHtml(t('Update check only'))}</strong></div>
               <div class="info-row"><span>${escapeHtml(t('Telemetry'))}</span><strong>${escapeHtml(t('Off'))}</strong></div>
               <div class="info-row"><span>${escapeHtml(t('Settings file'))}</span><strong class="mono-small">%APPDATA%\\Kerf</strong></div>
             </div>
@@ -456,7 +503,7 @@ export function renderSettings(): string {
           <section class="info-card about-card">
             <div class="info-card-icon">${icon('hard-drive', { size: 18 })}</div>
             <h2 class="info-card-title">Kerf</h2>
-            <p class="info-card-copy">${escapeHtml(t('v0.1.0 · local-only Windows disk explorer'))}</p>
+            <p class="info-card-copy">${escapeHtml(t('v{version} · local-only Windows disk explorer', { version: __APP_VERSION__ }))}</p>
             <div class="info-rows">
               <div class="info-row"><span>${escapeHtml(t('Runtime'))}</span><strong>${escapeHtml(state.demo ? t('Browser demo') : 'Tauri 2')}</strong></div>
               <div class="info-row"><span>${escapeHtml(t('Last root'))}</span><strong class="mono-small" title="${escapeHtml(cfg.lastRoot ?? '')}">${escapeHtml(cfg.lastRoot ?? '—')}</strong></div>

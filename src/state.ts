@@ -64,6 +64,7 @@ export interface AppState {
   ai: AiConfigPublic | null;
   aiBusy: boolean;
   aiStatus: string | null;
+  updateChecking: boolean;
 }
 
 export const state: AppState = {
@@ -90,6 +91,9 @@ export const state: AppState = {
     dryRun: false,
     protectedPaths: [],
     language: 'es',
+    checkUpdates: true,
+    lastUpdateCheck: null,
+    dismissedVersion: null,
   },
   rulesInfo: null,
   files: [],
@@ -119,6 +123,7 @@ export const state: AppState = {
   ai: null,
   aiBusy: false,
   aiStatus: null,
+  updateChecking: false,
 };
 
 export const VIEW_TITLES: Record<ViewName, string> = {

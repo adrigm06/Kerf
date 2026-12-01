@@ -11,6 +11,7 @@ import './styles/duplicates.css';
 import './styles/map.css';
 import './styles/settings.css';
 import './styles/ai.css';
+import './styles/update.css';
 import './styles/states.css';
 
 import * as api from './api';
@@ -45,6 +46,7 @@ import type {
   ScanStatus,
   SelectableItem,
   SortKey,
+  UpdateInfo,
   ViewName,
 } from './types';
 import { getLanguage, setLanguage, t } from './i18n';
@@ -57,6 +59,7 @@ import { openDuplicatesModal } from './ui/duplicates-modal';
 import { installDropZone } from './ui/drop-zone';
 import { installScanRequests } from './ui/scan-requests';
 import { openProviderModal } from './ui/provider-modal';
+import { openUpdateModal } from './ui/update-modal';
 import { showToast } from './ui/toast';
 import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
 import { categoryTooltip, renderOverview } from './views/overview';
@@ -709,6 +712,76 @@ function scheduleSettingsSave(delay = 220): void {
       showToast({ kind: 'error', title: t('Settings not saved'), message: api.errorMessage(error) });
     }
   }, delay);
+}
+
+/* ------------------------------------------------------------------ */
+/* Update check                                                        */
+/* ------------------------------------------------------------------ */
+
+let updateRetryTimer = 0;
+let updateRetryCount = 0;
+
+function updateNoticeBlocked(): boolean {
+  if (state.scanning) return true;
+  const root = document.getElementById('modal-root');
+  return Boolean(root && root.childElementCount > 0);
+}
+
+function showUpdate(info: UpdateInfo): void {
+  if (updateNoticeBlocked()) {
+    if (updateRetryCount >= 16) return;
+    updateRetryCount += 1;
+    if (updateRetryTimer) window.clearTimeout(updateRetryTimer);
+    updateRetryTimer = window.setTimeout(() => showUpdate(info), 15_000);
+    return;
+  }
+  updateRetryCount = 0;
+  openUpdateModal(info, {
+    onDownload: () => api.openReleasePage(),
+    onSkip: () => {
+      state.settings.dismissedVersion = info.latest;
+      scheduleSettingsSave(0);
+    },
+  });
+}
+
+async function checkForUpdates(force = false): Promise<void> {
+  if (state.demo) {
+    if (force) {
+      showToast({
+        kind: 'info',
+        title: t('Updates'),
+        message: t('The browser demo cannot check for updates.'),
+      });
+    }
+    return;
+  }
+  if (state.updateChecking) return;
+  state.updateChecking = true;
+  if (state.view === 'settings') renderCurrentView();
+  try {
+    const info = await api.checkUpdate(force);
+    if (force) state.settings.lastUpdateCheck = new Date().toISOString();
+    if (info) {
+      showUpdate(info);
+    } else if (force) {
+      showToast({
+        title: t('You are up to date'),
+        message: t('v{version} is the latest release.', { version: __APP_VERSION__ }),
+      });
+    }
+  } catch (error) {
+    if (force) {
+      showToast({
+        kind: 'error',
+        title: t('Could not check for updates'),
+        message: api.errorMessage(error),
+      });
+    }
+  } finally {
+    state.updateChecking = false;
+    if (state.view === 'settings') renderCurrentView();
+  }
 }
 
 /* ------------------------------------------------------------------ */
@@ -1959,7 +2032,8 @@ function handleAction(action: string, element: HTMLElement): void {
         setting !== 'gentle' &&
         setting !== 'grouping' &&
         setting !== 'dedupeHardlinks' &&
-        setting !== 'dryRun'
+        setting !== 'dryRun' &&
+        setting !== 'checkUpdates'
       ) {
         break;
       }
@@ -1970,6 +2044,9 @@ function handleAction(action: string, element: HTMLElement): void {
       scheduleSettingsSave(120);
       break;
     }
+    case 'check-updates':
+      void checkForUpdates(true);
+      break;
     case 'toggle-measure': {
       const allocated = state.settings.measure === 'allocated';
       state.settings.measure = allocated ? 'logical' : 'allocated';
@@ -2332,6 +2409,8 @@ async function init(): Promise<void> {
       message: api.errorMessage(error),
     });
   }
+  // Wait for the first paint: the check must never compete with the initial view.
+  window.setTimeout(() => void checkForUpdates(false), 3000);
   void installDropZone((path) => void startScanFlow(path));
   void installScanRequests((path) => {
     if (state.scanning) {

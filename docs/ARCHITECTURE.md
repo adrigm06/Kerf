@@ -34,6 +34,7 @@
 │  treemap.rs    squarified recursive layout                           │
 │  export.rs     self-contained SVG                                    │
 │  format.rs     bytes / counts / durations / dates                    │
+│  update.rs     release tag parsing and version comparison            │
 └─────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -447,3 +448,29 @@ points at the current executable with --scan "%1". The registry is the only sour
 truth; the status is enabled, disabled or stale when the path no longer matches. A
 second launch forwards the path to the running instance with the single-instance plugin and
 the scan-request event, so snapshots and settings are never written by two processes.
+
+## 21. Update notification
+
+Kerf is distributed as a portable executable from GitHub Releases, so there is no installer
+to run and no file to replace behind the user's back. The app only *announces* a newer
+release.
+
+- `kerf_core::update` parses `MAJOR.MINOR.PATCH` tags (`v` prefix allowed) and compares them
+  numerically. Pre-release, build and unparsable tags never count as an update, so a
+  `nightly` or `2.3.0-rc1` tag can never be announced over a stable build.
+- `src-tauri/src/update.rs` performs one HTTPS request to
+  `api.github.com/repos/adrigm06/Kerf/releases/latest` with a `User-Agent` (GitHub rejects
+  requests without one), a 10 second timeout and the proxy settings reqwest inherits from
+  the system.
+- The check runs at most once per day (`Settings::last_update_check`) and can be disabled
+  with `Settings::check_updates`. A dismissed release (`dismissed_version`) stays silent
+  until the user asks again from the Updates card, which forces the check.
+- Drafts, prereleases, the running version and older tags produce no dialog. Network
+  failures are silent on the startup path; only the manual check reports an error.
+- The dialog opens `https://github.com/adrigm06/Kerf/releases/latest`, a constant compiled
+  into the binary. The URL in the HTTP response is never used, so a tampered payload cannot
+  make the app open an arbitrary address.
+- The notice waits while a scan or another modal is open instead of interrupting it.
+
+This is the only request the app makes on its own; it carries no identifiers and nothing
+about the scanned files.

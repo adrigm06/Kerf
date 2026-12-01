@@ -41,6 +41,7 @@ import type {
   Settings,
   Tile,
   TreemapResult,
+  UpdateInfo,
 } from './types';
 
 const GB = 1_000_000_000;
@@ -376,6 +377,9 @@ const DEFAULT_SETTINGS: Settings = {
   dryRun: false,
   protectedPaths: [],
   language: 'es',
+  checkUpdates: true,
+  lastUpdateCheck: null,
+  dismissedVersion: null,
 };
 
 const FILLER_POOLS: Record<Category, { prefixes: string[]; extensions: string[] }> = {
@@ -672,6 +676,14 @@ function loadSettings(): Settings {
         ? parsed.protectedPaths.filter((entry): entry is string => typeof entry === 'string')
         : fallback.protectedPaths,
       language: parsed.language === 'en' ? 'en' : fallback.language,
+      checkUpdates:
+        typeof parsed.checkUpdates === 'boolean' ? parsed.checkUpdates : fallback.checkUpdates,
+      lastUpdateCheck:
+        typeof parsed.lastUpdateCheck === 'string' ? parsed.lastUpdateCheck : fallback.lastUpdateCheck,
+      dismissedVersion:
+        typeof parsed.dismissedVersion === 'string'
+          ? parsed.dismissedVersion
+          : fallback.dismissedVersion,
     };
   } catch {
     return fallback;
@@ -1372,6 +1384,15 @@ export async function openRulesFolder(): Promise<void> {
   // Demo mode: there is no filesystem to open.
 }
 
+export async function checkUpdate(_force: boolean): Promise<UpdateInfo | null> {
+  // The browser demo never contacts GitHub.
+  return null;
+}
+
+export async function openReleasePage(): Promise<void> {
+  // Demo mode: there is no browser tab to own.
+}
+
 export async function addProtectedPath(path: string): Promise<Settings> {
   const normalized = path.trim();
   if (
@@ -1411,6 +1432,9 @@ export async function saveSettings(next: Settings): Promise<Settings> {
     dryRun: Boolean(next.dryRun),
     protectedPaths: [...new Set(next.protectedPaths.map((entry) => entry.trim()).filter(Boolean))],
     language: next.language === 'en' ? 'en' : 'es',
+    checkUpdates: Boolean(next.checkUpdates),
+    lastUpdateCheck: next.lastUpdateCheck,
+    dismissedVersion: next.dismissedVersion,
   };
   persistSettings();
   return { ...settings, customGroups: [...settings.customGroups] };

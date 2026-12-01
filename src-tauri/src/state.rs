@@ -230,6 +230,12 @@ pub struct Settings {
     pub protected_paths: Vec<String>,
     /// UI language: "en" or "es".
     pub language: String,
+    /// Ask GitHub for a newer release at most once a day.
+    pub check_updates: bool,
+    /// RFC 3339 timestamp of the last update check, successful or not.
+    pub last_update_check: Option<String>,
+    /// Release the user asked to be reminded about later.
+    pub dismissed_version: Option<String>,
 }
 
 impl Default for Settings {
@@ -245,6 +251,9 @@ impl Default for Settings {
             dry_run: false,
             protected_paths: Vec::new(),
             language: "es".to_string(),
+            check_updates: true,
+            last_update_check: None,
+            dismissed_version: None,
         }
     }
 }

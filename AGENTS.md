@@ -68,7 +68,10 @@ instance).
 4. **Performance matters.** Scans must stay parallel and below-normal priority. Do not add
    per-file metadata syscalls on the hot path; use the Win32 find data. UI payloads stay
    bounded (12k treemap tiles).
-5. **No network, telemetry or background services.** Everything is local.
+5. **No network, telemetry or background services.** Everything is local. The single
+   documented exception is the optional update check: one anonymous HTTPS request to the
+   GitHub releases endpoint, at most once a day, off-switchable in Settings, never about the
+   user's files. Do not add other outbound calls.
 6. **Update documentation with behavior changes**: `docs/ARCHITECTURE.md`,
    `docs/VERIFICATION.md`, `README.md`, and the relevant plan. Add or refresh screenshots
    when the UI changes.
@@ -86,8 +89,8 @@ instance).
 - v1.1: fast Win32 enumeration, Steam ACF names, snapshots/auto-restore, Choose folder,
   Recycle Bin cleanup.
 - v2 complete: user rules, allocated size/hardlinks, protected paths/dry-run/log/permanent
-  delete, Cleanup tab, Apps tab, Spanish/English UI, optional AI assistant, real disk health.
-  100 core + 44 backend tests.
+  delete, Cleanup tab, Apps tab, Spanish/English UI, optional AI assistant, real disk health,
+  update notification. 119 core + 54 backend tests.
 
 ## Useful conventions
 
