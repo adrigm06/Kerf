@@ -1810,7 +1810,7 @@ function handleAction(action: string, element: HTMLElement): void {
       break;
     }
     case 'open-changes': {
-      openChangesModal();
+      openChangesModal({ onDelete: () => requestDeleteSelection() });
       break;
     }
     case 'open-drives': {

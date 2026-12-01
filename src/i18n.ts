@@ -879,6 +879,11 @@ const ES: Record<string, string> = {
   'Loading…': 'Cargando…',
   'Sizes are compared with the previous scan of the same folder. Removed items cannot be opened.':
     'Los tamaños se comparan con el análisis anterior de la misma carpeta. Los elementos eliminados no se pueden abrir.',
+  'Could not open Explorer': 'No se pudo abrir el Explorador',
+  'Could not select that file': 'No se pudo seleccionar ese archivo',
+  'It may have been removed by another change.': 'Puede que otro cambio lo haya eliminado.',
+  'It may be the scan root or already selected.': 'Puede ser la raíz del análisis o estar ya seleccionado.',
+  'Move {name} to the Recycle Bin': 'Mover {name} a la papelera de reciclaje',
   'Change drive': 'Cambiar de disco',
   'Choose a drive': 'Elegir un disco',
   'Current': 'Actual',

@@ -4,7 +4,9 @@ import { escapeHtml, formatBytes, formatCount } from '../format';
 import { icon } from '../icons';
 import { locale, t } from '../i18n';
 import { state } from '../state';
+import { selection } from '../store';
 import type { ChangeEntry, ScanChanges } from '../types';
+import { showToast } from './toast';
 
 function signedBytes(bytes: number): string {
   if (bytes === 0) return '0 B';
@@ -23,12 +25,20 @@ function scanDate(ms: number | null): string {
 
 function row(entry: ChangeEntry, browsable: boolean): string {
   const positive = entry.delta > 0;
+  const actions =
+    entry.isDir || !entry.node
+      ? ''
+      : `<span class="changes-row-actions">
+          <button type="button" class="icon-btn changes-action" data-change-reveal="${entry.node}" title="${escapeHtml(t('Reveal in Explorer'))}" aria-label="${escapeHtml(t('Reveal {name} in Explorer', { name: entry.name }))}">${icon('folder-open', { size: 13 })}</button>
+          <button type="button" class="icon-btn changes-action is-danger" data-change-trash="${entry.node}" title="${escapeHtml(t('Move to Recycle Bin'))}" aria-label="${escapeHtml(t('Move {name} to the Recycle Bin', { name: entry.name }))}">${icon('trash', { size: 13 })}</button>
+        </span>`;
   const body = `<span class="changes-row-icon">${icon(entry.isDir ? 'folder' : 'file', { size: 15 })}</span>
     <span class="changes-row-main">
       <span class="changes-row-name">${escapeHtml(entry.name)}</span>
       <span class="changes-row-path">${escapeHtml(entry.path)}</span>
     </span>
-    <span class="changes-row-delta ${positive ? 'is-up' : 'is-down'}">${signedBytes(entry.delta)}</span>`;
+    <span class="changes-row-delta ${positive ? 'is-up' : 'is-down'}">${signedBytes(entry.delta)}</span>
+    ${actions}`;
   if (!entry.isDir || !entry.node || !browsable) {
     return `<div class="changes-row is-static">${body}</div>`;
   }
@@ -64,7 +74,7 @@ function categories(changes: ScanChanges): string {
     .join('')}</div>`;
 }
 
-export function openChangesModal(): void {
+export function openChangesModal(options: { onDelete: () => void }): void {
   const host = document.getElementById('modal-root');
   const report = state.changes;
   if (!host || !report?.available || !report.changes) return;
@@ -207,11 +217,75 @@ export function openChangesModal(): void {
     if (event.target === overlay) close();
   });
 
+  const revealEntry = async (node: number): Promise<void> => {
+    try {
+      await api.revealItem(node);
+    } catch (error) {
+      showToast({
+        kind: 'error',
+        title: t('Could not open Explorer'),
+        message: api.errorMessage(error),
+      });
+    }
+  };
+
+  const trashEntry = async (node: number): Promise<void> => {
+    try {
+      const info = await api.getNode(node);
+      if (!info) {
+        showToast({
+          kind: 'error',
+          title: t('Could not select that file'),
+          message: t('It may have been removed by another change.'),
+        });
+        return;
+      }
+      selection.clear();
+      const added = selection.add({
+        id: info.id,
+        name: info.name,
+        path: info.path,
+        size: info.size,
+        category: info.category,
+        kind: info.kind,
+        modified: info.modified,
+      });
+      if (!added) {
+        showToast({
+          kind: 'error',
+          title: t('Could not select that file'),
+          message: t('It may be the scan root or already selected.'),
+        });
+        return;
+      }
+      close();
+      options.onDelete();
+    } catch (error) {
+      showToast({
+        kind: 'error',
+        title: t('Could not select that file'),
+        message: api.errorMessage(error),
+      });
+    }
+  };
+
   host.addEventListener('click', (event) => {
     const target = event.target;
     if (!(target instanceof Element)) return;
     if (target.closest('[data-changes-close]')) {
       close();
+      return;
+    }
+    const reveal = target.closest<HTMLElement>('[data-change-reveal]');
+    if (reveal) {
+      const node = Number(reveal.dataset.changeReveal);
+      if (Number.isFinite(node)) void revealEntry(node);
+      return;
+    }
+    const trash = target.closest<HTMLElement>('[data-change-trash]');
+    if (trash) {
+      const node = Number(trash.dataset.changeTrash);
+      if (Number.isFinite(node)) void trashEntry(node);
       return;
     }
     const back = target.closest('[data-changes-back]');

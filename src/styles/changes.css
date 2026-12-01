@@ -109,6 +109,21 @@
 
 .changes-modal {
   width: min(860px, calc(100vw - 48px));
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 48px);
+}
+
+.changes-modal .modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.changes-modal .modal-head,
+.changes-modal .modal-actions {
+  flex: 0 0 auto;
 }
 
 .changes-icon {
@@ -308,6 +323,43 @@ button.changes-row:hover {
 
 .changes-row-delta.is-down {
   color: var(--accent);
+}
+
+.changes-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: none;
+  opacity: 0.55;
+  transition: opacity 0.12s ease;
+}
+
+.changes-row:hover .changes-row-actions,
+.changes-row:focus-within .changes-row-actions {
+  opacity: 1;
+}
+
+.changes-action {
+  width: 26px !important;
+  height: 26px !important;
+  border-radius: 8px;
+  color: var(--text-3);
+}
+
+.changes-action:hover {
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.changes-action.is-danger:hover {
+  color: var(--danger-soft);
+  background: rgba(248, 113, 113, 0.1);
+}
+
+@media (hover: none) {
+  .changes-row-actions {
+    opacity: 1;
+  }
 }
 
 .changes-empty {
