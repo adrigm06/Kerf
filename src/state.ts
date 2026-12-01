@@ -5,6 +5,7 @@ import type {
   Category,
   ChangeReport,
   CleanupSuggestion,
+  ContextMenuStatus,
   DiskHealthReport,
   AppItem,
   DriveInfo,
@@ -30,6 +31,8 @@ export interface AppState {
   changes: ChangeReport | null;
   changesLoading: boolean;
   changesError: string | null;
+  contextMenu: ContextMenuStatus | null;
+  contextMenuBusy: boolean;
   drives: DriveInfo[];
   groups: GroupItem[];
   settings: Settings;
@@ -72,6 +75,8 @@ export const state: AppState = {
   changes: null,
   changesLoading: false,
   changesError: null,
+  contextMenu: null,
+  contextMenuBusy: false,
   drives: [],
   groups: [],
   settings: {

@@ -18,7 +18,29 @@ use crate::dto::{
     GroupItem, MapContainerDto, MapLabelDto, NodeInfo, Overview, OverviewCategory, RulesInfo,
     ScanStatus, TreemapResult,
 };
-use crate::state::{AppState, Inner, ScanJob, Settings};
+use crate::state::{AppState, DedupJob, Inner, ScanJob, Settings};
+
+#[tauri::command]
+pub fn take_startup_scan(state: State<'_, AppState>) -> Option<String> {
+    state.inner.take_startup_scan()
+}
+
+#[tauri::command]
+pub fn get_context_menu_status() -> crate::shell_integration::ContextMenuStatus {
+    crate::shell_integration::status()
+}
+
+#[tauri::command]
+pub fn set_context_menu(
+    enabled: bool,
+) -> Result<crate::shell_integration::ContextMenuStatus, String> {
+    if enabled {
+        crate::shell_integration::install()?;
+    } else {
+        crate::shell_integration::remove()?;
+    }
+    Ok(crate::shell_integration::status())
+}
 
 #[tauri::command]
 pub async fn list_drives() -> Result<Vec<DriveInfo>, String> {
@@ -248,6 +270,7 @@ pub fn start_scan(state: State<'_, AppState>, path: String) -> Result<ScanStatus
     if inner.deleting.load(std::sync::atomic::Ordering::SeqCst) {
         return Err("A deletion is in progress".to_string());
     }
+    clear_duplicates(&inner);
     let path = path.trim().trim_matches('"').to_string();
     let p = PathBuf::from(&path);
     if !p.exists() {
@@ -541,6 +564,162 @@ fn epoch_millis(time: std::time::SystemTime) -> u64 {
     time.duration_since(std::time::UNIX_EPOCH)
         .map(|duration| duration.as_millis() as u64)
         .unwrap_or(0)
+}
+
+#[tauri::command]
+pub fn start_duplicate_scan(
+    state: State<'_, AppState>,
+    min_size: u64,
+) -> Result<dto::DuplicateScanDto, String> {
+    let inner = state.inner.clone();
+    if inner.has_running_scan() {
+        return Err("A scan is already running".to_string());
+    }
+    if inner.deleting.load(std::sync::atomic::Ordering::SeqCst) {
+        return Err("A deletion is in progress".to_string());
+    }
+    if let Ok(guard) = inner.duplicates.lock() {
+        if guard.as_ref().is_some_and(|job| !job.is_finished()) {
+            return Err("A duplicate search is already running".to_string());
+        }
+    }
+
+    ensure_tree_loaded(&inner);
+    let settings = inner.settings();
+    let min_size = min_size.clamp(64 * 1024, 1 << 40);
+    let (compiled, _) = Rules::load().rules.compile();
+    let mut protected = ProtectedPaths::new(&compiled.protected);
+    for path in &settings.protected_paths {
+        protected.protect(Path::new(path));
+    }
+
+    let candidates = {
+        let guard = inner.tree.read().map_err(|e| e.to_string())?;
+        let tree = guard
+            .as_ref()
+            .ok_or_else(|| "Run a scan first".to_string())?;
+        kerf_core::dedup::collect_candidates(tree, min_size, &|path| protected.is_protected(path))
+    };
+
+    let job = Arc::new(DedupJob::new(min_size));
+    {
+        let mut guard = inner.duplicates.lock().map_err(|e| e.to_string())?;
+        *guard = Some(job.clone());
+    }
+
+    let threads = if settings.threads == 0 {
+        4
+    } else {
+        settings.threads.min(8)
+    };
+    let job_worker = job.clone();
+    let spawn = std::thread::Builder::new()
+        .name("duplicate-scan".into())
+        .spawn(move || {
+            let groups =
+                kerf_core::dedup::find_duplicates(candidates, threads, &job_worker.progress);
+            if job_worker.progress.is_cancelled() {
+                job_worker
+                    .cancelled
+                    .store(true, std::sync::atomic::Ordering::SeqCst);
+            } else if let Ok(mut slot) = job_worker.results.lock() {
+                *slot = Some(groups);
+            }
+            job_worker.finish();
+        });
+    if let Err(error) = spawn {
+        if let Ok(mut guard) = inner.duplicates.lock() {
+            *guard = None;
+        }
+        return Err(format!("Could not start the duplicate search: {error}"));
+    }
+
+    Ok(duplicate_status(&inner))
+}
+
+#[tauri::command]
+pub fn get_duplicate_scan(state: State<'_, AppState>) -> dto::DuplicateScanDto {
+    duplicate_status(&state.inner)
+}
+
+#[tauri::command]
+pub fn get_duplicate_groups(state: State<'_, AppState>) -> Vec<kerf_core::dedup::DuplicateGroup> {
+    state
+        .inner
+        .duplicates
+        .lock()
+        .ok()
+        .and_then(|guard| guard.clone())
+        .and_then(|job| job.results.lock().ok().and_then(|results| results.clone()))
+        .unwrap_or_default()
+}
+
+#[tauri::command]
+pub fn cancel_duplicate_scan(state: State<'_, AppState>) -> Result<(), String> {
+    let job = state
+        .inner
+        .duplicates
+        .lock()
+        .map_err(|e| e.to_string())?
+        .clone();
+    if let Some(job) = job {
+        job.cancel();
+    }
+    Ok(())
+}
+
+fn clear_duplicates(inner: &Inner) {
+    if let Ok(mut guard) = inner.duplicates.lock() {
+        if let Some(job) = guard.take() {
+            job.cancel();
+        }
+    }
+}
+
+fn duplicate_status(inner: &Inner) -> dto::DuplicateScanDto {
+    let job = inner.duplicates.lock().ok().and_then(|guard| guard.clone());
+    let Some(job) = job else {
+        return dto::DuplicateScanDto {
+            state: "idle".to_string(),
+            running: false,
+            min_size: 0,
+            progress: dto::DuplicateProgressDto::default(),
+            error: None,
+            elapsed_ms: 0,
+        };
+    };
+    let progress = &job.progress;
+    let finished = job.is_finished();
+    let cancelled = job.cancelled.load(std::sync::atomic::Ordering::SeqCst);
+    let error = job.error.lock().ok().and_then(|error| error.clone());
+    let state = if !finished {
+        "running"
+    } else if cancelled {
+        "cancelled"
+    } else if error.is_some() {
+        "error"
+    } else {
+        "done"
+    };
+    dto::DuplicateScanDto {
+        state: state.to_string(),
+        running: !finished,
+        min_size: job.min_size,
+        progress: dto::DuplicateProgressDto {
+            files: progress.files.load(std::sync::atomic::Ordering::Relaxed),
+            total_files: progress
+                .total_files
+                .load(std::sync::atomic::Ordering::Relaxed),
+            bytes: progress.bytes.load(std::sync::atomic::Ordering::Relaxed),
+            total_bytes: progress
+                .total_bytes
+                .load(std::sync::atomic::Ordering::Relaxed),
+            groups: progress.groups.load(std::sync::atomic::Ordering::Relaxed),
+            errors: progress.errors.load(std::sync::atomic::Ordering::Relaxed),
+        },
+        error,
+        elapsed_ms: job.started.elapsed().as_millis() as u64,
+    }
 }
 
 #[tauri::command]
@@ -866,6 +1045,7 @@ fn delete_inner(
     }
     let _guard = inner.delete_lock.lock().map_err(|e| e.to_string())?;
     let _deleting = DeletingGuard::new(inner);
+    clear_duplicates(inner);
     let settings = inner.settings();
     let mode = mode
         .as_deref()

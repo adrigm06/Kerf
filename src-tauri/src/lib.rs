@@ -3,16 +3,27 @@ mod ai_commands;
 mod commands;
 mod confirm;
 mod dto;
+mod shell_integration;
 mod state;
 
 use state::AppState;
+use tauri::Emitter;
 
 pub fn run() {
     kerf_core::paths::migrate_legacy_dirs();
+    let startup_scan = shell_integration::parse_scan_args(std::env::args());
 
     tauri::Builder::default()
-        .manage(AppState::new())
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            if let Some(path) = shell_integration::parse_scan_args(argv) {
+                let _ = app.emit("scan-request", path);
+            }
+        }))
+        .manage(AppState::with_startup(startup_scan))
         .invoke_handler(tauri::generate_handler![
+            commands::take_startup_scan,
+            commands::get_context_menu_status,
+            commands::set_context_menu,
             commands::list_drives,
             commands::get_settings,
             commands::get_rules_info,
@@ -28,6 +39,10 @@ pub fn run() {
             commands::get_overview,
             commands::get_changes,
             commands::get_changes_at,
+            commands::start_duplicate_scan,
+            commands::get_duplicate_scan,
+            commands::get_duplicate_groups,
+            commands::cancel_duplicate_scan,
             commands::get_disk_health,
             commands::get_largest_files,
             commands::get_groups,

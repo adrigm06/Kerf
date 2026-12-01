@@ -25,6 +25,9 @@ import type {
   DeleteMode,
   DeleteResult,
   DriveInfo,
+  DuplicateGroup,
+  DuplicateScan,
+  DuplicateState,
   FileItem,
   GroupItem,
   GroupKind,
@@ -639,6 +642,11 @@ interface Dataset {
 
 let dataset: Dataset | null = null;
 let scanRuntime: ScanRuntime | null = null;
+let demoDedup: { state: DuplicateState; minSize: number; groups: DuplicateGroup[] } = {
+  state: 'idle',
+  minSize: 1 << 20,
+  groups: [],
+};
 
 function loadSettings(): Settings {
   const fallback: Settings = { ...DEFAULT_SETTINGS, customGroups: [...DEFAULT_SETTINGS.customGroups] };
@@ -1549,8 +1557,62 @@ export async function getChangesAt(node: number): Promise<ChangeEntry[]> {
         kind: delta >= 0 ? 'grew' : 'shrunk',
         node: child.id,
         fileCount: 0,
-      };
+      } satisfies ChangeEntry;
     });
+}
+
+export async function startDuplicateScan(minSize: number): Promise<DuplicateScan> {
+  const ds = ensureDatasetIfSeeded();
+  const leaves = ds
+    ? collectLeaves(ds, ds.rootId)
+        .filter((node) => node.size >= minSize)
+        .sort((a, b) => b.size - a.size)
+    : [];
+  const groups: DuplicateGroup[] = [];
+  for (let index = 0; index + 1 < leaves.length && groups.length < 3; index += 2) {
+    const a = leaves[index];
+    const b = leaves[index + 1];
+    if (!a || !b) break;
+    const size = Math.min(a.size, b.size);
+    groups.push({
+      size,
+      wasted: size,
+      files: [
+        { node: a.id, path: a.path, size, modified: a.modified },
+        { node: b.id, path: b.path, size, modified: b.modified },
+      ],
+    });
+  }
+  demoDedup = { state: 'done', minSize, groups };
+  return getDuplicateScan();
+}
+
+export async function getDuplicateScan(): Promise<DuplicateScan> {
+  const groups = demoDedup.groups;
+  const bytes = groups.reduce((sum, group) => sum + group.size * group.files.length, 0);
+  return {
+    state: demoDedup.state,
+    running: demoDedup.state === 'running',
+    minSize: demoDedup.minSize,
+    progress: {
+      files: groups.length * 2,
+      totalFiles: groups.length * 2,
+      bytes,
+      totalBytes: bytes,
+      groups: groups.length,
+      errors: 0,
+    },
+    error: null,
+    elapsedMs: 1200,
+  };
+}
+
+export async function getDuplicateGroups(): Promise<DuplicateGroup[]> {
+  return demoDedup.groups;
+}
+
+export async function cancelDuplicateScan(): Promise<void> {
+  if (demoDedup.state === 'running') demoDedup = { ...demoDedup, state: 'cancelled' };
 }
 
 function ensureDatasetIfSeeded(): Dataset | null {

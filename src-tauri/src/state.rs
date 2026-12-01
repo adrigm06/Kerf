@@ -1,7 +1,9 @@
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, RwLock};
+use std::time::Instant;
 
+use kerf_core::dedup::{DedupProgress, DuplicateGroup};
 use kerf_core::{ScanProgress, SizeMeasure, Tree};
 use serde::{Deserialize, Serialize};
 
@@ -14,8 +16,12 @@ pub struct AppState {
 
 impl AppState {
     pub fn new() -> Self {
+        Self::with_startup(None)
+    }
+
+    pub fn with_startup(startup: Option<String>) -> Self {
         Self {
-            inner: Inner::new(),
+            inner: Inner::new(startup),
         }
     }
 }
@@ -36,6 +42,9 @@ pub struct Inner {
     /// Pending ticket for a permanent delete, issued after the typed phrase.
     pub permanent: Confirmations,
     pub ai: AiState,
+    /// Folder passed with `--scan` on startup, consumed once by the UI.
+    pub startup_scan: Mutex<Option<String>>,
+    pub duplicates: Mutex<Option<Arc<DedupJob>>>,
 }
 
 pub struct ScanJob {
@@ -44,6 +53,42 @@ pub struct ScanJob {
     pub cancelled: AtomicBool,
     pub error: Mutex<Option<String>>,
     pub root: String,
+}
+
+pub struct DedupJob {
+    pub progress: Arc<DedupProgress>,
+    pub finished: AtomicBool,
+    pub cancelled: AtomicBool,
+    pub error: Mutex<Option<String>>,
+    pub results: Mutex<Option<Vec<DuplicateGroup>>>,
+    pub min_size: u64,
+    pub started: Instant,
+}
+
+impl DedupJob {
+    pub fn new(min_size: u64) -> Self {
+        Self {
+            progress: Arc::new(DedupProgress::default()),
+            finished: AtomicBool::new(false),
+            cancelled: AtomicBool::new(false),
+            error: Mutex::new(None),
+            results: Mutex::new(None),
+            min_size,
+            started: Instant::now(),
+        }
+    }
+
+    pub fn finish(&self) {
+        self.finished.store(true, Ordering::SeqCst);
+    }
+
+    pub fn is_finished(&self) -> bool {
+        self.finished.load(Ordering::SeqCst)
+    }
+
+    pub fn cancel(&self) {
+        self.progress.cancel();
+    }
 }
 
 impl ScanJob {
@@ -67,7 +112,7 @@ impl ScanJob {
 }
 
 impl Inner {
-    pub fn new() -> Arc<Self> {
+    pub fn new(startup_scan: Option<String>) -> Arc<Self> {
         let settings_path = settings_path();
         let data_dir = settings_path
             .parent()
@@ -83,7 +128,17 @@ impl Inner {
             deleting: AtomicBool::new(false),
             permanent: Confirmations::default(),
             ai: AiState::new(data_dir),
+            startup_scan: Mutex::new(startup_scan),
+            duplicates: Mutex::new(None),
         })
+    }
+
+    /// Returns the startup folder once, so a reload does not scan it again.
+    pub fn take_startup_scan(&self) -> Option<String> {
+        self.startup_scan
+            .lock()
+            .ok()
+            .and_then(|mut guard| guard.take())
     }
 
     pub fn settings(&self) -> Settings {

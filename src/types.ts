@@ -106,6 +106,46 @@ export interface ChangeReport {
   changes: ScanChanges | null;
 }
 
+export type ContextMenuState = 'enabled' | 'disabled' | 'stale';
+
+export interface ContextMenuStatus {
+  state: ContextMenuState;
+  exe: string | null;
+}
+
+export type DuplicateState = 'idle' | 'running' | 'done' | 'cancelled' | 'error';
+
+export interface DuplicateFile {
+  node: number;
+  path: string;
+  size: number;
+  modified: number | null;
+}
+
+export interface DuplicateGroup {
+  size: number;
+  wasted: number;
+  files: DuplicateFile[];
+}
+
+export interface DuplicateProgress {
+  files: number;
+  totalFiles: number;
+  bytes: number;
+  totalBytes: number;
+  groups: number;
+  errors: number;
+}
+
+export interface DuplicateScan {
+  state: DuplicateState;
+  running: boolean;
+  minSize: number;
+  progress: DuplicateProgress;
+  error: string | null;
+  elapsedMs: number;
+}
+
 export interface FileItem {
   id: number;
   name: string;

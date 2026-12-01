@@ -892,6 +892,55 @@ const ES: Record<string, string> = {
   'A scan is already running': 'Ya hay un análisis en curso',
   'Wait for it to finish or cancel it before starting another one.':
     'Espera a que termine o cancélalo antes de empezar otro.',
+  'Explorer integration': 'Integración con el Explorador',
+  'Right-click a folder or a drive to analyze it with Kerf.':
+    'Haz clic derecho en una carpeta o una unidad para analizarla con Kerf.',
+  'Add "Analyze with Kerf"': 'Añadir «Analizar con Kerf»',
+  'Checking the current registration…': 'Comprobando el registro actual…',
+  'Registered for {exe}.': 'Registrado para {exe}.',
+  'The registered path no longer matches this executable. Toggle it to repair it.':
+    'La ruta registrada ya no coincide con este ejecutable. Desactívalo y actívalo para repararlo.',
+  'Not registered. It only writes to your user account.':
+    'No registrado. Solo escribe en tu cuenta de usuario.',
+  'No administrator rights: the entry lives in your user account and the current executable path is used.':
+    'Sin permisos de administrador: la entrada vive en tu cuenta y se usa la ruta del ejecutable actual.',
+  'Explorer integration enabled': 'Integración con el Explorador activada',
+  'Explorer integration disabled': 'Integración con el Explorador desactivada',
+  'The context menu entry was removed from your user account.':
+    'La entrada del menú contextual se ha quitado de tu cuenta.',
+  'Right-click a folder or drive to analyze it with Kerf.':
+    'Haz clic derecho en una carpeta o unidad para analizarla con Kerf.',
+  'Could not update the Explorer integration':
+    'No se pudo actualizar la integración con el Explorador',
+  'Duplicate files': 'Archivos duplicados',
+  'Find identical copies of the same file. Kerf reads only files that share a size, so most of the disk is untouched.':
+    'Encuentra copias idénticas del mismo archivo. Kerf solo lee los que comparten tamaño, así que casi todo el disco queda intacto.',
+  'Find duplicates': 'Buscar duplicados',
+  'Same size and same content, in two or more places.':
+    'Mismo tamaño y mismo contenido, en dos o más sitios.',
+  'Kerf compares files by size and content. Only files that appear more than once are listed.':
+    'Kerf compara por tamaño y contenido. Solo se listan los que aparecen más de una vez.',
+  'Minimum file size': 'Tamaño mínimo',
+  '1 MB': '1 MB',
+  '10 MB': '10 MB',
+  '100 MB': '100 MB',
+  'Reading many large files can take a while. You can cancel at any time.':
+    'Leer muchos archivos grandes puede tardar. Puedes cancelar cuando quieras.',
+  'Reading files…': 'Leyendo archivos…',
+  '{files} of {total} files checked.': '{files} de {total} archivos revisados.',
+  'The search failed.': 'La búsqueda falló.',
+  'Search cancelled. Results were discarded.': 'Búsqueda cancelada. Los resultados se han descartado.',
+  'No duplicates found above the selected size.':
+    'No se encontraron duplicados por encima del tamaño elegido.',
+  '{groups} groups': '{groups} grupos',
+  '{size} recoverable': '{size} recuperables',
+  '{n} copies · {size} recoverable': '{n} copias · {size} recuperables',
+  'Keep the oldest': 'Conservar el más antiguo',
+  'kept': 'se conserva',
+  'Showing the {n} largest groups.': 'Mostrando los {n} grupos más grandes.',
+  '{n} selected · {size}': '{n} seleccionados · {size}',
+  'Cancel search': 'Cancelar búsqueda',
+  'Could not start the duplicate search.': 'No se pudo iniciar la búsqueda de duplicados.',
 };
 
 let language: Language = 'es';

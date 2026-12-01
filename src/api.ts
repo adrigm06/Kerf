@@ -12,6 +12,9 @@ import type {
   ChangeEntry,
   ChangeReport,
   CleanupSuggestion,
+  ContextMenuStatus,
+  DuplicateGroup,
+  DuplicateScan,
   DeleteMode,
   DeleteResult,
   DiskHealthReport,
@@ -126,6 +129,41 @@ export async function getChanges(): Promise<ChangeReport> {
 export async function getChangesAt(node: number): Promise<ChangeEntry[]> {
   if (isDemoMode()) return mock.getChangesAt(node);
   return invokeCommand<ChangeEntry[]>('get_changes_at', { node });
+}
+
+export async function takeStartupScan(): Promise<string | null> {
+  if (isDemoMode()) return null;
+  return invokeCommand<string | null>('take_startup_scan');
+}
+
+export async function getContextMenuStatus(): Promise<ContextMenuStatus> {
+  if (isDemoMode()) return { state: 'disabled', exe: null };
+  return invokeCommand<ContextMenuStatus>('get_context_menu_status');
+}
+
+export async function setContextMenu(enabled: boolean): Promise<ContextMenuStatus> {
+  if (isDemoMode()) return { state: enabled ? 'enabled' : 'disabled', exe: null };
+  return invokeCommand<ContextMenuStatus>('set_context_menu', { enabled });
+}
+
+export async function startDuplicateScan(minSize: number): Promise<DuplicateScan> {
+  if (isDemoMode()) return mock.startDuplicateScan(minSize);
+  return invokeCommand<DuplicateScan>('start_duplicate_scan', { minSize });
+}
+
+export async function getDuplicateScan(): Promise<DuplicateScan> {
+  if (isDemoMode()) return mock.getDuplicateScan();
+  return invokeCommand<DuplicateScan>('get_duplicate_scan');
+}
+
+export async function getDuplicateGroups(): Promise<DuplicateGroup[]> {
+  if (isDemoMode()) return mock.getDuplicateGroups();
+  return invokeCommand<DuplicateGroup[]>('get_duplicate_groups');
+}
+
+export async function cancelDuplicateScan(): Promise<void> {
+  if (isDemoMode()) return mock.cancelDuplicateScan();
+  return invokeCommand<void>('cancel_duplicate_scan');
 }
 
 export async function getLargestFiles(options: {

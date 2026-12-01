@@ -357,6 +357,29 @@ pub fn category_items(tree: &Tree, category: Category, limit: usize) -> Vec<File
     items
 }
 
+#[derive(Debug, Clone, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DuplicateProgressDto {
+    pub files: u64,
+    pub total_files: u64,
+    pub bytes: u64,
+    pub total_bytes: u64,
+    pub groups: u64,
+    pub errors: u64,
+}
+
+#[derive(Debug, Clone, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct DuplicateScanDto {
+    /// "idle", "running", "done", "cancelled" or "error".
+    pub state: String,
+    pub running: bool,
+    pub min_size: u64,
+    pub progress: DuplicateProgressDto,
+    pub error: Option<String>,
+    pub elapsed_ms: u64,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
