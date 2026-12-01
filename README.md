@@ -4,14 +4,14 @@
 
 <h1 align="center">Kerf</h1>
 
-<p align="center"><strong>See where your space went — and get it back.</strong></p>
+<p align="center"><strong>See where your space went â€” and get it back.</strong></p>
 
 <p align="center">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white">
   <img alt="Rust" src="https://img.shields.io/badge/Rust-2021-DEA584?logo=rust&logoColor=white">
   <img alt="Tauri" src="https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white">
   <img alt="Tests" src="https://img.shields.io/badge/tests-173%20passing-3FB950">
-  <img alt="Binary size" src="https://img.shields.io/badge/binary-8.98%20MB-58A6FF">
+  <img alt="Binary size" src="https://img.shields.io/badge/binary-9.08%20MB-58A6FF">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-3FB950">
 </p>
 
@@ -53,7 +53,7 @@ once-a-day check for a newer release on GitHub.
 Most disk analyzers tell you *what* is big. Kerf tries to answer the question you actually
 have: **what is this, can I delete it, and how much would I get back?**
 
-- **Category-aware.** Video, Images, Development, App Data, AI Models, Games, Applications —
+- **Category-aware.** Video, Images, Development, App Data, AI Models, Games, Applications â€”
   the map is colored by meaning, not just by folder.
 - **Group-aware.** A Steam library is not 90,000 loose files; it is 27 named games. A
   `node_modules` graveyard is not a mystery; it is a project you can recognize.
@@ -80,7 +80,7 @@ have: **what is this, can I delete it, and how much would I get back?**
 | | |
 | --- | --- |
 | **Smart groups** | Steam, Epic, GOG, EA, Ubisoft, Xbox and Battle.net libraries; Rust, Node, Unity, Unreal, Gradle, Maven, Python and Go projects. Mark any folder as a group. |
-| **Real Steam names** | `appmanifest_*.acf` supplies names like `R.E.P.O.` or `HELLDIVERS™ 2` instead of folder names. |
+| **Real Steam names** | `appmanifest_*.acf` supplies names like `R.E.P.O.` or `HELLDIVERSâ„¢ 2` instead of folder names. |
 | **User rules** | Optional TOML overrides for categories, groups, protected paths and cleanup, editable in `%APPDATA%\Kerf\rules`. |
 | **Disk health** | Real NVMe/SATA SMART status, temperature, life remaining, power-on hours, media errors and a full attribute table, with clear "unknown" states. |
 | **Installed apps** | Uninstall-registry entries matched to the scan, with real sizes and a confirmed vendor uninstall command. |
@@ -97,8 +97,8 @@ have: **what is this, can I delete it, and how much would I get back?**
 
 ### Everywhere
 
-**Spanish and English** — Spanish by default, with an immediate language switch in Settings
-that persists across launches. **Fast and quiet** — `FindFirstFileExW` enumeration, parallel
+**Spanish and English** â€” Spanish by default, with an immediate language switch in Settings
+that persists across launches. **Fast and quiet** â€” `FindFirstFileExW` enumeration, parallel
 workers at below-normal priority, cancellable, no idle CPU, compact IPC payloads and a
 12k-tile cap. **Change drive at any time** from the Overview card, drop a folder on the
 window, or enable the optional "Analyze with Kerf" entry in the Explorer context menu.
@@ -130,10 +130,10 @@ A real 110k-file Steam library restored from a 1.98 MB snapshot, no rescan:
 
 ## Install
 
-Kerf is a portable Windows executable — no installer, no admin rights, no services.
+Kerf is a portable Windows executable â€” no installer, no admin rights, no services.
 
 1. Download `Kerf.exe` from the [latest release](https://github.com/adrigm06/Kerf/releases/latest).
-2. Run it — no install step — and pick a drive or **Choose a folder**.
+2. Run it â€” no install step â€” and pick a drive or **Choose a folder**.
 
 Prefer to build it yourself? See [Development](#development), then:
 
@@ -153,7 +153,7 @@ Get-Content .\Kerf.exe.sha256
 ```
 
 > The executable is unsigned, so Windows SmartScreen may show *"Windows protected your PC"*
-> on first run. Choose **More info → Run anyway**, or unblock the file with
+> on first run. Choose **More info â†’ Run anyway**, or unblock the file with
 > `Unblock-File .\Kerf.exe`. The checksum above confirms the binary was not altered.
 
 ## Usage
@@ -161,12 +161,12 @@ Get-Content .\Kerf.exe.sha256
 1. Launch the app and pick a drive or **Choose a folder**.
 2. Watch live progress; cancel at any time.
 3. Explore:
-   - **Overview** — category strip, legend, largest files, details.
-   - **Files** — search and filter the largest files.
-   - **Folders** — detected games/projects; mark a custom group.
-   - **Map** — full treemap; double-click to zoom, click to select.
-   - **Cleanup** — suggestions with risk levels.
-   - **Apps** — installed applications and their real footprint.
+   - **Overview** â€” category strip, legend, largest files, details.
+   - **Files** â€” search and filter the largest files.
+   - **Folders** â€” detected games/projects; mark a custom group.
+   - **Map** â€” full treemap; double-click to zoom, click to select.
+   - **Cleanup** â€” suggestions with risk levels.
+   - **Apps** â€” installed applications and their real footprint.
 4. Select items (checkbox, click, Ctrl+click). The selection bar shows the exact bytes that
    would be freed.
 5. **Move to Recycle Bin** after confirmation. Successful items disappear and totals update
@@ -188,7 +188,7 @@ Get-Content .\Kerf.exe.sha256
 
 ## Headless CLI
 
-The same core, without the GUI — useful for verification, scripting and generating maps.
+The same core, without the GUI â€” useful for verification, scripting and generating maps.
 
 ```powershell
 cargo run -p kerf-cli -- scan "C:\Users\me" --top 30
@@ -216,21 +216,21 @@ conservative:
 ```
 WebView2 window
   index.html -> src/main.ts -> views/*.ts, map.ts
-  CSS design tokens · Canvas treemap · DOM lists
+  CSS design tokens Â· Canvas treemap Â· DOM lists
         | invoke (JSON)                  ^ poll every 250 ms
         v                                |
-src-tauri — Rust, single process
+src-tauri â€” Rust, single process
   commands.rs   DTO boundary, validation, Explorer / Recycle Bin
   state.rs      RwLock<Tree>, scan job, settings
   lib.rs        command registration
         | library calls
         v
-crates/kerf-core — no UI dependencies
-  scan · model · categories · rules · groups · treemap
-  snapshots · actions · disk health
+crates/kerf-core â€” no UI dependencies
+  scan Â· model Â· categories Â· rules Â· groups Â· treemap
+  snapshots Â· actions Â· disk health
         |
         v
-crates/kerf-cli — headless JSON report + SVG export
+crates/kerf-cli â€” headless JSON report + SVG export
 ```
 
 | Crate / path | Responsibility |
@@ -255,8 +255,8 @@ Measured on real folders, release build, warm cache:
 | Windows `System32` | 19,341 files / 8.78 GB in **70 ms** |
 | Real Steam library | 110,052 files / 675 GB in **273 ms**, 27 games detected |
 | Projects folder | 20 GB collapsed into 4 project tiles |
-| Snapshot | 110k files / 675 GB → **1.98 MB**, restored without rescan |
-| Release binary | **8.98 MB** (plus the system WebView2 runtime) |
+| Snapshot | 110k files / 675 GB â†’ **1.98 MB**, restored without rescan |
+| Release binary | **9.08 MB** (plus the system WebView2 runtime) |
 
 Scanning uses `FindFirstFileExW` (no per-file metadata syscall), parallel workers at
 below-normal priority, and a bounded UI payload capped at 12k treemap tiles.
@@ -327,7 +327,7 @@ reviewed in the repository before tagging.
 | [PLAN-V2.md](docs/PLAN-V2.md) | v2 scope and commit order, the source of truth for planned work. |
 | [ARCHITECTURE.md](docs/ARCHITECTURE.md) | Modules, data model, algorithms, safety. |
 | [GROUPING.md](docs/GROUPING.md) | Every smart-group rule and how to add one. |
-| [API.md](docs/API.md) | UI ⇄ backend contract. |
+| [API.md](docs/API.md) | UI â‡„ backend contract. |
 | [AI.md](docs/AI.md) | Providers, privacy and limits of the AI assistant. |
 | [COMPARISON.md](docs/COMPARISON.md) | DiskMap vs Kerf and adopted ideas. |
 | [VERIFICATION.md](docs/VERIFICATION.md) | Commands, raw test output and screenshots. |
@@ -340,7 +340,7 @@ reviewed in the repository before tagging.
 - Very large scans (multi-million entries) use proportional RAM.
 - Snapshots are per-root and are not pruned automatically.
 - The portable executable is unsigned; Windows SmartScreen may warn on first run.
-- Permanent delete is irreversible — use the dry-run switch to preview a batch first.
+- Permanent delete is irreversible â€” use the dry-run switch to preview a batch first.
 - AI answers are metadata-only guesses and can be wrong. They are advisory, not a safety
   guarantee. Chat history, streaming, tool calling and bundled models are not included;
   local models need a separate Ollama/LM Studio server.
