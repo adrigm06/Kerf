@@ -256,7 +256,7 @@ Measured on real folders, release build, warm cache:
 | Real Steam library | 110,052 files / 675 GB in **273 ms**, 27 games detected |
 | Projects folder | 20 GB collapsed into 4 project tiles |
 | Snapshot | 110k files / 675 GB â†’ **1.98 MB**, restored without rescan |
-| Release binary | **9.08 MB** (plus the system WebView2 runtime) |
+| Release binary | **9.02 MB** (plus the system WebView2 runtime) |
 
 Scanning uses `FindFirstFileExW` (no per-file metadata syscall), parallel workers at
 below-normal priority, and a bounded UI payload capped at 12k treemap tiles.
