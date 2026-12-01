@@ -51,6 +51,7 @@ import { failAiModal, openAiModal, resolveAiModal } from './ui/ai-modal';
 import { openConfirmModal, openDeleteModal, openUninstallModal } from './ui/modal';
 import { openHealthModal } from './ui/health-modal';
 import { openChangesModal } from './ui/changes-modal';
+import { openDriveModal } from './ui/drive-modal';
 import { openProviderModal } from './ui/provider-modal';
 import { showToast } from './ui/toast';
 import { hideTooltip, moveTooltip, showTooltip } from './ui/tooltip';
@@ -1779,6 +1780,10 @@ function handleAction(action: string, element: HTMLElement): void {
     }
     case 'open-changes': {
       openChangesModal();
+      break;
+    }
+    case 'open-drives': {
+      openDriveModal((path) => void startScanFlow(path));
       break;
     }
     case 'reload-health': {

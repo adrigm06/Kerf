@@ -146,8 +146,8 @@ function diskCard(overview: Overview): string {
       <button type="button" class="btn btn-secondary disk-scan" data-action="scan-again">
         ${icon('rotate-cw', { size: 14 })}<span>${escapeHtml(t('Scan again'))}</span>
       </button>
-      <button type="button" class="btn btn-quiet disk-change" data-action="scan-folder">
-        ${icon('folder-open', { size: 14 })}<span>${escapeHtml(t('Choose folder'))}</span>
+      <button type="button" class="btn btn-quiet disk-change" data-action="open-drives">
+        ${icon('hard-drive', { size: 14 })}<span>${escapeHtml(t('Change drive'))}</span>
       </button>
     </div>
   </div>`;

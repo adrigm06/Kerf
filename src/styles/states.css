@@ -325,3 +325,52 @@
     padding: 30px 20px;
   }
 }
+
+/* ---- drive picker ---- */
+
+.drive-overlay .drive-modal {
+  width: min(720px, calc(100vw - 48px));
+}
+
+.drive-modal .drive-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.drive-modal .drive-card {
+  position: relative;
+  min-height: 118px;
+}
+
+.drive-modal .drive-card.is-current {
+  border-color: rgba(201, 247, 111, 0.45);
+}
+
+.drive-current {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.drive-icon-modal {
+  color: var(--accent);
+  background: rgba(201, 247, 111, 0.08);
+  border-color: rgba(201, 247, 111, 0.22);
+}
+
+.drive-modal-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+@media (max-width: 640px) {
+  .drive-modal .drive-grid {
+    grid-template-columns: 1fr;
+  }
+}

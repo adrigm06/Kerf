@@ -879,6 +879,13 @@ const ES: Record<string, string> = {
   'Loading…': 'Cargando…',
   'Sizes are compared with the previous scan of the same folder. Removed items cannot be opened.':
     'Los tamaños se comparan con el análisis anterior de la misma carpeta. Los elementos eliminados no se pueden abrir.',
+  'Change drive': 'Cambiar de disco',
+  'Choose a drive': 'Elegir un disco',
+  'Current': 'Actual',
+  'New scan': 'Nuevo análisis',
+  'Pick another drive or folder. The current snapshot stays until the new scan finishes.':
+    'Elige otro disco o carpeta. El análisis actual se mantiene hasta que termine el nuevo.',
+  'No drives found.': 'No se encontraron discos.',
 };
 
 let language: Language = 'es';
