@@ -363,7 +363,7 @@ impl Tree {
             .filter(|(_, n)| n.kind == NodeKind::File && !n.deleted)
             .map(|(i, n)| (n.size, i as NodeId))
             .collect();
-        files.sort_unstable_by(|a, b| b.0.cmp(&a.0));
+        files.sort_unstable_by_key(|item| std::cmp::Reverse(item.0));
         files.truncate(1000);
         self.largest = files.into_iter().map(|(_, id)| id).collect();
     }

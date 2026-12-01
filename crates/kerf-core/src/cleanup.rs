@@ -129,7 +129,7 @@ pub fn suggestions(tree: &Tree, rules: &[CleanupRule], now: SystemTime) -> Vec<C
         }
     }
 
-    out.sort_unstable_by(|a, b| b.bytes.cmp(&a.bytes));
+    out.sort_unstable_by_key(|item| std::cmp::Reverse(item.bytes));
     out.truncate(300);
     out
 }
