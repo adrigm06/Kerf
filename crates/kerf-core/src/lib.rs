@@ -8,6 +8,7 @@ pub mod apps;
 pub mod category;
 pub mod changes;
 pub mod cleanup;
+pub mod dedup;
 pub mod disk_health;
 #[cfg(windows)]
 pub mod disk_health_win;
