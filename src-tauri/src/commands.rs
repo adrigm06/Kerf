@@ -486,6 +486,64 @@ fn overview_inner(inner: &Inner) -> Result<Option<Overview>, String> {
 }
 
 #[tauri::command]
+pub async fn get_changes(
+    state: State<'_, AppState>,
+) -> Result<kerf_core::changes::ChangeReport, String> {
+    let inner = state.inner.clone();
+    tauri::async_runtime::spawn_blocking(move || changes_inner(&inner))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn changes_inner(inner: &Inner) -> Result<kerf_core::changes::ChangeReport, String> {
+    ensure_tree_loaded(inner);
+    let guard = inner.tree.read().map_err(|e| e.to_string())?;
+    let Some(tree) = guard.as_ref() else {
+        return Ok(kerf_core::changes::ChangeReport::unavailable(0, "no_scan"));
+    };
+    let current = epoch_millis(tree.scanned_at);
+    let Some(previous) = kerf_core::snapshot::load_previous(tree.root_path()) else {
+        return Ok(kerf_core::changes::ChangeReport::unavailable(
+            current,
+            "no_previous",
+        ));
+    };
+    Ok(kerf_core::changes::diff(&previous, tree))
+}
+
+#[tauri::command]
+pub async fn get_changes_at(
+    state: State<'_, AppState>,
+    node: NodeId,
+) -> Result<Vec<kerf_core::changes::ChangeEntry>, String> {
+    let inner = state.inner.clone();
+    tauri::async_runtime::spawn_blocking(move || changes_at_inner(&inner, node))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+fn changes_at_inner(
+    inner: &Inner,
+    node: NodeId,
+) -> Result<Vec<kerf_core::changes::ChangeEntry>, String> {
+    ensure_tree_loaded(inner);
+    let guard = inner.tree.read().map_err(|e| e.to_string())?;
+    let Some(tree) = guard.as_ref() else {
+        return Ok(Vec::new());
+    };
+    let Some(previous) = kerf_core::snapshot::load_previous(tree.root_path()) else {
+        return Ok(Vec::new());
+    };
+    Ok(kerf_core::changes::diff_children(&previous, tree, node))
+}
+
+fn epoch_millis(time: std::time::SystemTime) -> u64 {
+    time.duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_millis() as u64)
+        .unwrap_or(0)
+}
+
+#[tauri::command]
 pub async fn get_largest_files(
     state: State<'_, AppState>,
     limit: Option<usize>,

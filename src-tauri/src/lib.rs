@@ -26,6 +26,8 @@ pub fn run() {
             commands::get_scan_status,
             commands::cancel_scan,
             commands::get_overview,
+            commands::get_changes,
+            commands::get_changes_at,
             commands::get_disk_health,
             commands::get_largest_files,
             commands::get_groups,
