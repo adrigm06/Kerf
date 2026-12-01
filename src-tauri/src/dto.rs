@@ -332,7 +332,7 @@ pub fn category_items(tree: &Tree, category: Category, limit: usize) -> Vec<File
     // Game and project roots are better summary blocks than their largest internal file.
     if matches!(category, Category::Games | Category::Development) {
         let mut groups: Vec<&Group> = tree.groups().filter(|g| g.category == category).collect();
-        groups.sort_unstable_by(|a, b| b.size.cmp(&a.size));
+        groups.sort_unstable_by_key(|group| std::cmp::Reverse(group.size));
         for group in groups {
             items.push(group_as_item(tree, group));
             if items.len() >= limit {

@@ -491,7 +491,7 @@ fn overview_inner(inner: &Inner) -> Result<Option<Overview>, String> {
         .collect();
 
     let mut groups: Vec<GroupItem> = tree.groups().map(dto::group_item).collect();
-    groups.sort_unstable_by(|a, b| b.size.cmp(&a.size));
+    groups.sort_unstable_by_key(|group| std::cmp::Reverse(group.size));
     groups.truncate(6);
 
     let (free_bytes, disk_total_bytes) = disk_for_path(tree.root_path())
@@ -771,7 +771,7 @@ pub async fn get_groups(
             .filter(|g| filter.is_none_or(|k| g.kind == k))
             .map(dto::group_item)
             .collect();
-        groups.sort_unstable_by(|a, b| b.size.cmp(&a.size));
+        groups.sort_unstable_by_key(|group| std::cmp::Reverse(group.size));
         Ok(groups)
     })
     .await
@@ -1322,7 +1322,7 @@ fn groups_inner(inner: &Inner) -> Result<Vec<GroupItem>, String> {
         return Ok(Vec::new());
     };
     let mut groups: Vec<GroupItem> = tree.groups().map(dto::group_item).collect();
-    groups.sort_unstable_by(|a, b| b.size.cmp(&a.size));
+    groups.sort_unstable_by_key(|group| std::cmp::Reverse(group.size));
     Ok(groups)
 }
 

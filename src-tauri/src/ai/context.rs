@@ -154,7 +154,7 @@ fn siblings(tree: &Tree, id: NodeId, redact: bool) -> Vec<Value> {
                 .map(|entry| (*child, entry))
         })
         .collect();
-    items.sort_by(|a, b| b.1.size.cmp(&a.1.size));
+    items.sort_by_key(|item| std::cmp::Reverse(item.1.size));
     items
         .into_iter()
         .take(6)
