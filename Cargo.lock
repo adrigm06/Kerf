@@ -2217,7 +2217,7 @@ dependencies = [
 
 [[package]]
 name = "kerf"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "chrono",
  "kerf-core",
@@ -2237,7 +2237,7 @@ dependencies = [
 
 [[package]]
 name = "kerf-cli"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "anyhow",
  "clap",
@@ -2248,7 +2248,7 @@ dependencies = [
 
 [[package]]
 name = "kerf-core"
-version = "2.2.0"
+version = "2.3.0"
 dependencies = [
  "bincode",
  "blake3",
