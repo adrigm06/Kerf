@@ -298,6 +298,17 @@ grouping, snapshots, the deletion planner, protection rules and the local risk e
 release executable is also driven end-to-end through WebView2 DevTools. Evidence:
 [docs/VERIFICATION.md](docs/VERIFICATION.md).
 
+### Continuous integration
+
+Every push to `main` and every pull request runs the same checks on
+`.github/workflows/ci.yml`: formatting, Clippy with warnings denied, the full test suite and
+the frontend build.
+
+Pushing a `v*` tag runs `.github/workflows/release.yml`: it builds the portable executable,
+computes the SHA-256, publishes both under Releases and downloads the uploaded asset back to
+verify the checksum. Release notes are read from `docs/releases/<tag>.md`, so they are
+reviewed in the repository before tagging.
+
 ## Documentation
 
 | Document | Contents |
