@@ -480,6 +480,7 @@ fn looks_like_project(path: &Path) -> bool {
 mod tests {
     use super::*;
     use crate::category::Category;
+    use crate::test_support::tempdir;
 
     fn game_tree() -> Tree {
         let mut tree = Tree::new("D:", "D:\\");
@@ -577,7 +578,7 @@ mod tests {
 
     #[test]
     fn steam_manifest_supplies_the_display_name() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = tempdir();
         let steam_root = dir.path().join("SteamLibrary");
         let steamapps = steam_root.join("steamapps");
         let common = steamapps.join("common");
@@ -670,7 +671,7 @@ mod tests {
 
     #[test]
     fn detects_project_from_markers() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = tempdir();
         let project = dir.path().join("myrepo");
         std::fs::create_dir_all(project.join("target")).unwrap();
         std::fs::create_dir_all(project.join(".git")).unwrap();

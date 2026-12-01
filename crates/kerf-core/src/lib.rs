@@ -32,3 +32,25 @@ pub use model::{CategoryStat, Node, NodeId, NodeKind, Removal, SizeMeasure, Tree
 pub use risk::{assess, RiskAssessment, RiskInput, RiskLevel};
 pub use scan::{scan, ProgressSnapshot, ScanError, ScanOptions, ScanProgress};
 pub use treemap::{layout, TileRect, TreemapLayout, TreemapOptions};
+
+/// Test-only temporary directory outside the system temp folder.
+///
+/// On Windows %TEMP% usually lives under AppData, which changes the
+/// path-based category of every file in a test fixture. Keeping test data under
+/// a neutral workspace folder makes the fixtures stable on every machine.
+#[cfg(test)]
+pub(crate) mod test_support {
+    use std::path::PathBuf;
+
+    pub fn tempdir() -> tempfile::TempDir {
+        let base = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("..")
+            .join("..")
+            .join(".test-tmp");
+        std::fs::create_dir_all(&base).expect("test temporary directory");
+        tempfile::Builder::new()
+            .prefix("kerf-")
+            .tempdir_in(&base)
+            .expect("temporary directory next to the workspace")
+    }
+}

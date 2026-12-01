@@ -476,10 +476,11 @@ fn is_reparse_point(meta: &fs::Metadata) -> bool {
 mod tests {
     use super::*;
     use crate::category::Category;
+    use crate::test_support::tempdir;
     use std::io::Write;
 
     fn fixture() -> tempfile::TempDir {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = tempdir();
         let root = dir.path();
         fs::create_dir_all(root.join("docs")).unwrap();
         fs::create_dir_all(root.join("media")).unwrap();
@@ -558,7 +559,7 @@ mod tests {
 
     #[test]
     fn hard_links_are_counted_once() {
-        let dir = tempfile::tempdir().unwrap();
+        let dir = tempdir();
         let original = dir.path().join("original.bin");
         let file = fs::File::create(&original).unwrap();
         file.set_len(9 * 1024 * 1024).unwrap();
