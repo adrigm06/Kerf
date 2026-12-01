@@ -1,6 +1,7 @@
 mod ai;
 mod ai_commands;
 mod commands;
+mod confirm;
 mod dto;
 mod state;
 
@@ -33,6 +34,7 @@ pub fn run() {
             commands::uninstall_app,
             commands::get_node,
             commands::get_treemap,
+            commands::request_permanent_delete,
             commands::delete_items,
             commands::reveal_item,
             commands::open_item,

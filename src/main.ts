@@ -1146,13 +1146,16 @@ function requestDeleteSelection(): void {
   if (items.length === 0) return;
   openDeleteModal(items, {
     dryRun: state.settings.dryRun,
-    onConfirm: async (mode) => {
+    onConfirm: async (mode, phrase) => {
       try {
-        const result = await api.deleteItems(
-          items.map((item) => item.id),
-          mode,
-          state.settings.dryRun,
-        );
+        const ids = items.map((item) => item.id);
+        // The backend refuses a permanent delete without a ticket bound to
+        // this selection; the typed phrase is checked there, not just here.
+        const confirmation =
+          mode === 'permanent' && !state.settings.dryRun
+            ? (await api.requestPermanentDelete(ids, phrase)).token
+            : undefined;
+        const result = await api.deleteItems(ids, mode, state.settings.dryRun, confirmation);
         if (result.dryRun) {
           showToast({
             kind: 'info',

@@ -343,7 +343,8 @@ interface AiTestResult {
 | `uninstall_app` | `{ name, version }` | `void` (launches the vendor uninstaller) |
 | `get_node` | `{ id }` | `NodeInfo \| null` |
 | `get_treemap` | `{ focus, width, height, grouping }` | `TreemapResult \| null` |
-| `delete_items` | `{ ids, mode?, dryRun? }` | `DeleteResult` |
+| `delete_items` | `{ ids, mode?, dryRun?, confirmation? }` | `DeleteResult` |
+| `request_permanent_delete` | `{ ids, phrase }` | `PermanentDeleteTicket` |
 | `reveal_item` | `{ id }` | `void` |
 | `open_item` | `{ id }` | `void` |
 | `add_custom_group` | `{ path }` | `GroupItem[]` |
@@ -370,6 +371,9 @@ only receives `hasKey` and a masked `keyHint`. Deleting a profile deletes its cr
 - Selection is a `Map<number, FileItem>`; freed bytes = sum of sizes; a selected folder
   removes selected descendants (path prefix, case-insensitive).
 - The scan root can never be selected or deleted.
-- Delete flow: confirm modal → `delete_items` → clear selection, refresh views, toast.
+- Delete flow: confirm modal → `request_permanent_delete` (permanent only) → `delete_items`
+  → clear selection, refresh views, toast.
+- A permanent delete without a valid `confirmation` is refused. The ticket covers one id
+  set, expires after 120 s and is cleared once used.
 - Treemap layout is recomputed on focus/size/grouping change only; not on every frame.
 - Use CSS pixels for `width`/`height`; the canvas scales by `devicePixelRatio`.

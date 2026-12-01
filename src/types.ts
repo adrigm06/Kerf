@@ -165,6 +165,13 @@ export interface DeleteResult {
 }
 
 export type DeleteMode = 'trash' | 'permanent';
+
+/** Single-use proof that the user typed DELETE for this exact selection. */
+export interface PermanentDeleteTicket {
+  token: string;
+  expiresInMs: number;
+  count: number;
+}
 export type Risk = 'low' | 'medium' | 'high';
 
 export interface CleanupSuggestion {

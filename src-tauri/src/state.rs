@@ -6,6 +6,7 @@ use kerf_core::{ScanProgress, SizeMeasure, Tree};
 use serde::{Deserialize, Serialize};
 
 use crate::ai::AiState;
+use crate::confirm::Confirmations;
 
 pub struct AppState {
     pub inner: Arc<Inner>,
@@ -32,6 +33,8 @@ pub struct Inner {
     pub settings_path: PathBuf,
     pub delete_lock: Mutex<()>,
     pub deleting: AtomicBool,
+    /// Pending ticket for a permanent delete, issued after the typed phrase.
+    pub permanent: Confirmations,
     pub ai: AiState,
 }
 
@@ -78,6 +81,7 @@ impl Inner {
             settings_path,
             delete_lock: Mutex::new(()),
             deleting: AtomicBool::new(false),
+            permanent: Confirmations::default(),
             ai: AiState::new(data_dir),
         })
     }

@@ -367,8 +367,8 @@ collapses each project into a single labeled tile.
 
 ## 8. Safety checks
 
-- Recycle Bin default: `trash::delete` per item; permanent delete is opt-in and requires a
-  typed `DELETE`.
+- Permanent delete needs a ticket: the typed `DELETE` is validated in Rust, the ticket is
+  bound to the exact id set, expires after 120 s and is consumed on use.
 - Protected paths (rules + user list), dry-run and the actions log are enforced in the core
   action layer.
 - Scan root protection in the UI and in `plan_deletions`.

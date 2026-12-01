@@ -87,7 +87,7 @@ instance).
   Recycle Bin cleanup.
 - v2 complete: user rules, allocated size/hardlinks, protected paths/dry-run/log/permanent
   delete, Cleanup tab, Apps tab, Spanish/English UI, optional AI assistant, real disk health.
-  100 core + 38 backend tests.
+  100 core + 44 backend tests.
 
 ## Useful conventions
 

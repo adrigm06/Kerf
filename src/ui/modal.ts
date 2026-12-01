@@ -5,14 +5,14 @@ import type { AppItem, DeleteMode, SelectableItem } from '../types';
 
 interface ModalOptions {
   dryRun: boolean;
-  onConfirm: (mode: DeleteMode) => Promise<void>;
+  onConfirm: (mode: DeleteMode, phrase: string) => Promise<void>;
 }
 
 interface ModalState {
   loading: boolean;
   mode: DeleteMode;
   onCancel: () => void;
-  onConfirm: (mode: DeleteMode) => Promise<void>;
+  onConfirm: (mode: DeleteMode, phrase: string) => Promise<void>;
 }
 
 function setBackgroundInert(inert: boolean): void {
@@ -178,7 +178,7 @@ export function openDeleteModal(items: SelectableItem[], options: ModalOptions):
     confirmButton.classList.add('is-loading');
     confirmButton.innerHTML = `<span class="button-spinner" aria-hidden="true"></span><span>${escapeHtml(t('Working…'))}</span>`;
     try {
-      await state.onConfirm(state.mode);
+      await state.onConfirm(state.mode, input.value.trim());
       state.loading = false;
       close();
     } catch {

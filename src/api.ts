@@ -19,6 +19,7 @@ import type {
   GroupKind,
   NodeInfo,
   Overview,
+  PermanentDeleteTicket,
   RulesInfo,
   ScanStatus,
   Settings,
@@ -179,13 +180,27 @@ export async function getTreemap(options: {
   });
 }
 
+export async function requestPermanentDelete(
+  ids: number[],
+  phrase: string,
+): Promise<PermanentDeleteTicket> {
+  if (isDemoMode()) {
+    if (phrase.trim() !== 'DELETE') {
+      throw new Error('Type DELETE to confirm a permanent delete.');
+    }
+    return { token: 'demo', expiresInMs: 120_000, count: ids.length };
+  }
+  return invokeCommand<PermanentDeleteTicket>('request_permanent_delete', { ids, phrase });
+}
+
 export async function deleteItems(
   ids: number[],
   mode: DeleteMode = 'trash',
   dryRun = false,
+  confirmation?: string,
 ): Promise<DeleteResult> {
   if (isDemoMode()) return mock.deleteItems(ids, mode, dryRun);
-  return invokeCommand<DeleteResult>('delete_items', { ids, mode, dryRun });
+  return invokeCommand<DeleteResult>('delete_items', { ids, mode, dryRun, confirmation });
 }
 
 export async function revealItem(id: number): Promise<void> {

@@ -12,6 +12,7 @@ use kerf_core::treemap::TreemapOptions;
 use kerf_core::{Category, GroupKind, Tree};
 use tauri::State;
 
+use crate::confirm::{self, PermanentDeleteTicket};
 use crate::dto::{
     self, AppItem, CleanupSuggestionDto, DeleteFailure, DeleteResult, DriveInfo, FileItem,
     GroupItem, MapContainerDto, MapLabelDto, NodeInfo, Overview, OverviewCategory, RulesInfo,
@@ -729,16 +730,70 @@ pub async fn get_treemap(
 }
 
 #[tauri::command]
+pub fn request_permanent_delete(
+    state: State<'_, AppState>,
+    ids: Vec<NodeId>,
+    phrase: String,
+) -> Result<PermanentDeleteTicket, String> {
+    let inner = state.inner.clone();
+    issue_permanent_ticket(&inner, ids, &phrase)
+}
+
+/// Validates the typed phrase and the selection, then issues a single-use
+/// ticket. Nothing is deleted here.
+fn issue_permanent_ticket(
+    inner: &Inner,
+    ids: Vec<NodeId>,
+    phrase: &str,
+) -> Result<PermanentDeleteTicket, String> {
+    if !confirm::phrase_matches(phrase) {
+        return Err(format!(
+            "Type {} to confirm a permanent delete.",
+            confirm::PHRASE
+        ));
+    }
+    if ids.is_empty() {
+        return Err("Nothing is selected".to_string());
+    }
+    if ids.len() > 10_000 {
+        return Err("Too many items selected (limit: 10,000)".to_string());
+    }
+    if inner.has_running_scan() {
+        return Err("Wait for the current scan to finish before deleting".to_string());
+    }
+    let remaining = {
+        let guard = inner.tree.read().map_err(|e| e.to_string())?;
+        let tree = guard.as_ref().ok_or("No scan loaded")?;
+        confirm::normalize(&ids)
+            .into_iter()
+            .filter(|id| tree.node(*id).is_some_and(|node| !node.deleted))
+            .count()
+    };
+    if remaining == 0 {
+        return Err("Those items were already removed".to_string());
+    }
+    let ticket = inner.permanent.issue(&ids);
+    Ok(PermanentDeleteTicket {
+        token: ticket.token().to_string(),
+        expires_in_ms: confirm::TTL.as_millis() as u64,
+        count: ticket.count(),
+    })
+}
+
+#[tauri::command]
 pub async fn delete_items(
     state: State<'_, AppState>,
     ids: Vec<NodeId>,
     mode: Option<String>,
     dry_run: Option<bool>,
+    confirmation: Option<String>,
 ) -> Result<DeleteResult, String> {
     let inner = state.inner.clone();
-    tauri::async_runtime::spawn_blocking(move || delete_inner(&inner, ids, mode, dry_run))
-        .await
-        .map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || {
+        delete_inner(&inner, ids, mode, dry_run, confirmation)
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
 fn delete_inner(
@@ -746,6 +801,7 @@ fn delete_inner(
     ids: Vec<NodeId>,
     mode: Option<String>,
     dry_run: Option<bool>,
+    confirmation: Option<String>,
 ) -> Result<DeleteResult, String> {
     if inner.has_running_scan() {
         return Err("Wait for the current scan to finish before deleting".to_string());
@@ -767,6 +823,9 @@ fn delete_inner(
     }
     if ids.len() > 10_000 {
         return Err("Too many items selected (limit: 10,000)".to_string());
+    }
+    if mode == DeleteMode::Permanent && !dry_run {
+        inner.permanent.take(confirmation.as_deref(), &ids)?;
     }
 
     let rules = Rules::load().rules;

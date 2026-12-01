@@ -382,8 +382,10 @@ advisory; it never deletes anything and cannot bypass the Recycle Bin flow. See
   are never sent to the webview, written to settings or logged.
 - AI answers are advisory; local risk rules are authoritative and the app never auto-deletes.
 - Deletions go to the Recycle Bin by default.
-- Permanent deletion requires explicit UI confirmation (`DELETE`), is blocked for
-  protected paths and the scan root, and is logged.
+- Permanent deletion requires the typed `DELETE` phrase, which the backend checks when it
+  issues a single-use ticket bound to the exact selection; `delete_items` refuses a
+  permanent delete without it. It is blocked for protected paths and the scan root, and is
+  logged.
 - Paths are resolved from the tree, not from user input, and checked against the scan
   root before deletion.
 - Reparse points are never followed, preventing scans or permanent deletes from escaping

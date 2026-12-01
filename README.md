@@ -284,7 +284,7 @@ npm run build
 .\scripts\e2e.ps1 -Release
 ```
 
-**138 tests pass** (100 core + 38 backend), covering classification, aggregation, rules,
+**144 tests pass** (100 core + 44 backend), covering classification, aggregation, rules,
 grouping, snapshots, the deletion planner, protection rules and the local risk engine. The
 release executable is also driven end-to-end through WebView2 DevTools. Evidence:
 [docs/VERIFICATION.md](docs/VERIFICATION.md).
