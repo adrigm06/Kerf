@@ -416,8 +416,9 @@ shell_integration::tests (4). Manual checks on a disposable folder:
 
 - **Changes** - run two scans with a file added, one removed and one grown between them.
   Overview shows the net delta and the three folders that moved; the modal lists the
-  categories and the largest files, and clicking a folder drills into its children. A
-  second scan with the same tree shows   B and no folder chips.
+  categories and the largest files, and clicking a folder drills into its children. Each file
+  row has reveal and Recycle Bin actions, and the dialog scrolls inside the viewport. A
+  second scan with the same tree shows 0 B and no folder chips.
 - **Duplicates** - copy two files with the same content into the folder, scan, then run
   the finder from Cleanup. The group lists both paths, "Keep the oldest" selects the newer
   copy, and the footer total matches that file size. Deleting goes through the normal
